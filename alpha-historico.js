@@ -56,16 +56,16 @@
 
   const css = document.createElement("style");
   css.textContent = `
-.hist{position:fixed;top:12px;right:12px;z-index:900;max-width:min(340px,calc(100vw - 24px));text-align:right;font-size:13px;color:#eee}
-.hist button{background:#1b1116;color:#f3d9a4;border:1px solid #8b2e2e;border-radius:6px;padding:6px 10px;cursor:pointer}
-.hist ol{list-style:none;margin:6px 0 0;padding:6px;width:320px;max-width:100%;max-height:60vh;overflow:auto;text-align:left;background:#120c10f2;border:1px solid #8b2e2e;border-radius:8px}
-.hist li{padding:8px;border-bottom:1px solid #ffffff1f;overflow-wrap:anywhere}
-.hist small{display:block;opacity:.65}`;
+.hist{position:fixed;right:16px;top:16px;z-index:900;color:#eee;font-size:13px}
+.hist>button{display:grid;place-items:center;width:52px;height:52px;margin-left:auto;border-radius:50%;background:#1b1116;color:#f3d9a4;border:2px solid #b8282f;box-shadow:0 4px 14px #0009;cursor:pointer}
+.hist ol{list-style:none;margin:8px 0 0;padding:4px 12px;width:min(340px,calc(100vw - 56px));max-height:60vh;overflow:auto;background:#151317f7;border:1px solid #b8282f;border-radius:12px}
+.hist li{padding:10px 0;border-bottom:1px solid #ffffff1a;overflow-wrap:anywhere}.hist li div{margin:4px 0;line-height:1.4}
+.hist small{color:#e0b35a}.hist li button{background:none;border:1px solid #ffffff40;border-radius:6px;color:#eee;padding:3px 10px;cursor:pointer}`;
   document.head.appendChild(css);
 
   const caixa = document.createElement("aside");
   caixa.className = "hist";
-  caixa.innerHTML = '<button type="button" aria-expanded="false">📜 Histórico</button><ol hidden></ol>';
+  caixa.innerHTML = '<button type="button" aria-expanded="false" aria-label="Histórico de alterações" title="Histórico de alterações"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v13M6 9h3M6 12h3M15 9h3M15 12h3"/></svg></button><ol hidden></ol>';
   app.appendChild(caixa);
   const botao = caixa.firstChild, lista = caixa.lastChild;
   botao.onclick = () => {
@@ -80,7 +80,22 @@
     const s = typeof v === "object" ? JSON.stringify(v) : String(v);
     return s.length > 80 ? s.slice(0, 80) + "…" : s;
   };
-  const nome = p => p.map(k => /^\d+$/.test(k) ? "#" + (+k + 1) : k).join(" › ");
+  const NOMES = { hpAtual: "HP atual", hpMax: "HP máximo", stAtual: "Estamina atual", stMax: "Estamina máxima", attributes: "Atributo", base: "valor", bonus: "bônus", enabledSkills: "Habilidades ativas", memorySkills: "Memória", learnableSkills: "A aprender", galeria: "Galeria", retratoId: "Retrato", fundoId: "Imagem de fundo", moonPhase: "Fase da lua", name: "nome", desc: "descrição" };
+  const nome = p => p.map(k => /^\d+$/.test(k) ? "#" + (+k + 1) : NOMES[k] || k).join(" · ");
+  function frases(mudancas) {
+    return mudancas.flatMap(([p, a, b]) => {
+      const rotulo = nome(p);
+      if (/Id$/.test(p.at(-1))) return [`${rotulo}: ${b ? "imagem trocada" : "voltou ao padrão"}`];
+      if (Array.isArray(a) || Array.isArray(b)) {
+        const itens = l => (l || []).map(i => i?.name || i?.nome || txt(i));
+        const antigos = itens(a), novos = itens(b);
+        const out = [...novos.filter(x => !antigos.includes(x)).map(x => `➕ ${x} entrou em ${rotulo}`),
+          ...antigos.filter(x => !novos.includes(x)).map(x => `➖ ${x} saiu de ${rotulo}`)];
+        return out.length ? out : [`${rotulo}: lista editada`];
+      }
+      return [`${rotulo}: ${txt(a)} → ${txt(b)}`];
+    });
+  }
   const novoEl = (tag, texto) => { const e = document.createElement(tag); e.textContent = texto; return e; };
 
   function desenhar() {
@@ -89,7 +104,7 @@
     lista.replaceChildren(...itens.map(e => {
       const li = document.createElement("li");
       li.append(novoEl("small", (e.r === "master" ? "👑 " : "") + new Date(e.t).toLocaleString("pt-BR")));
-      e.c.forEach(([p, a, b]) => li.append(novoEl("div", `${nome(p)}: ${txt(a)} → ${txt(b)}`)));
+      frases(e.c).forEach(f => li.append(novoEl("div", f)));
       const b = novoEl("button", "Desfazer");
       b.type = "button"; b.onclick = () => desfazer(e);
       li.append(b);
@@ -97,5 +112,10 @@
     }));
     if (!itens.length) lista.append(novoEl("li", "Nenhuma alteração ainda."));
   }
+  // Fica logo abaixo do cabeçalho e sobe junto até o topo ao rolar.
+  const barra = document.getElementById("btn-lock")?.closest("header, .topbar, .app-header");
+  const posicionar = () => caixa.style.top = Math.max(16, (barra?.getBoundingClientRect().bottom || 80) + 12) + "px";
+  addEventListener("scroll", posicionar, { passive: true }); addEventListener("resize", posicionar);
+  new MutationObserver(posicionar).observe(app, { attributeFilter: ["hidden"] }); posicionar();
   new MutationObserver(desenhar).observe(app, { subtree: true, attributeFilter: ["hidden"], childList: false });
 })();

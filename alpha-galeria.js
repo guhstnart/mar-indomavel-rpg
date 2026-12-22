@@ -20,9 +20,16 @@
   const lista = () => state.galeria || [];
 
   const st = document.createElement("style");
-  st.textContent = `.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
-.gal figure{margin:0;display:flex;flex-direction:column;gap:4px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in}
-.gal input,.gal textarea{width:100%;box-sizing:border-box;background:#0004;color:inherit;border:1px solid #fff3;border-radius:4px;padding:4px}
+  st.textContent = `.gal-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.gal-add{margin-right:auto}.gal-add input{display:none}
+.gal-add,#tab-galeria button{font:600 13px system-ui,sans-serif;background:#232127;color:#eee;border:1px solid #ffffff24;border-radius:8px;padding:9px 14px;cursor:pointer}
+.gal-add{background:#b8282f;border-color:#e0b35a}#tab-galeria button:hover{border-color:#e0b35a}#tab-galeria button.on{background:#e0b35a;color:#17120a}#tab-galeria button.perigo{color:#ff8a8a}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:16px;min-height:120px}
+.gal:empty::after{content:"Arraste imagens para cá ou use Adicionar imagens.";grid-column:1/-1;border:2px dashed #ffffff30;border-radius:12px;padding:36px;text-align:center;opacity:.7}
+.gal figure{margin:0;display:flex;flex-direction:column;gap:8px;padding:10px;background:#1a181d;border:1px solid #ffffff1c;border-radius:12px}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.gal input,.gal textarea{box-sizing:border-box;width:100%;background:#0005;color:#eee;border:1px solid #ffffff1c;border-radius:6px;padding:8px;font:13px system-ui,sans-serif;resize:vertical}
+.gal .acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gal .acoes .perigo{grid-column:1/-1}
 .gal-ver{position:fixed;inset:0;z-index:9500;background:#000e;display:grid;place-items:center}.gal-ver img{max-width:95vw;max-height:95vh}`;
   document.head.appendChild(st);
 
@@ -31,7 +38,7 @@
   abas.appendChild(aba);
   const painel = document.createElement("section");
   painel.id = "tab-galeria"; painel.className = "tab-panel";
-  painel.innerHTML = '<label>Adicionar imagens <input type="file" accept="image/png,image/jpeg,image/webp" multiple></label> <button type="button">Retrato padrão</button> <button type="button">Fundo padrão</button><div class="gal"></div>';
+  painel.innerHTML = '<div class="gal-topo"><label class="gal-add">＋ Adicionar imagens<input type="file" accept="image/png,image/jpeg,image/webp" multiple></label><button type="button">Retrato padrão</button><button type="button">Fundo padrão</button></div><div class="gal"></div>';
   ultimo.after(painel);
   // Se a ficha já abriu, a aba nova ainda não tem o clique de setupTabs.
   aba.addEventListener("click", () => {
@@ -66,15 +73,21 @@
       n.onchange = () => mudar(() => lista().find(i => i.id === id).nome = n.value);
       d.onchange = () => mudar(() => lista().find(i => i.id === id).desc = d.value);
       const botao = (t, fn) => novo("button", { type: "button", textContent: t, onclick: () => mudar(fn) });
-      fig.append(img, n, d,
-        botao("Usar como retrato", () => state.retratoId = id),
-        botao("Usar como fundo", () => state.fundoId = id),
+      const acoes = novo("div", { className: "acoes" });
+      const marca = (chave, texto) => {
+        const b = botao(state[chave] === id ? "✓ " + texto : "Usar como " + texto.toLowerCase(), () => state[chave] = id);
+        if (state[chave] === id) b.className = "on";
+        return b;
+      };
+      fig.append(img, n, d, acoes);
+      acoes.append(marca("retratoId", "Retrato"), marca("fundoId", "Fundo"),
         // A imagem fica no banco para o Desfazer funcionar.
         botao("Excluir", () => {
           state.galeria = lista().filter(i => i.id !== id);
           if (state.retratoId === id) state.retratoId = null;
           if (state.fundoId === id) state.fundoId = null;
         }));
+      acoes.lastChild.className = "perigo";
       return fig;
     }));
     grade.replaceChildren(...cartoes);
@@ -89,8 +102,8 @@
     c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
     return c.toDataURL("image/webp", .85);
   }
-  campo.onchange = async () => {
-    for (const a of campo.files) {
+  const adicionar = async arquivos => {
+    for (const a of [...arquivos].filter(f => /^image\/(png|jpeg|webp)$/.test(f.type))) {
       try {
         const id = crypto.randomUUID();
         await gravar(id, await comprimir(a));
@@ -99,6 +112,9 @@
     }
     campo.value = "";
   };
+  campo.onchange = () => adicionar(campo.files);
+  painel.ondragover = e => e.preventDefault();
+  painel.ondrop = e => { e.preventDefault(); adicionar(e.dataTransfer.files); };
 
   async function exportar() {
     const imagens = [];
