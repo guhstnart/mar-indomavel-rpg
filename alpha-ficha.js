@@ -1,7 +1,7 @@
 const STORAGE_KEY = "mar_indomavel_ficha_alpha_v1";
 const AUTH_SESSION_KEY = "mar_indomavel_auth_alpha_v1";
-const PLAYER_PASSWORD = "RaitoRaijin";
-const MASTER_PASSWORD = "ChaveMestra";
+const PLAYER_PASSWORD = null; // login feito pelo Firebase
+const MASTER_PASSWORD = null; // login feito pelo Firebase
 
 const MOON_PHASES = {
   "noite-1": {

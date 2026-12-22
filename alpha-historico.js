@@ -51,7 +51,7 @@
       if (velho === undefined) delete pai[k]; else pai[k] = clone(velho);
     });
     state.historico.splice(state.historico.indexOf(entrada), 1);
-    antes = foto(); salvar(); init(); desenhar();
+    antes = foto(); window.saveState(); init(); desenhar();
   }
 
   const css = document.createElement("style");
