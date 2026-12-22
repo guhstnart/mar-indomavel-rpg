@@ -5,7 +5,7 @@
   const st = document.createElement("style");
   st.textContent = `.rola{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#05070ee8;color:#f3e6c4;text-align:center;cursor:pointer;--c:#e0b35a}
 .rola section{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;background:radial-gradient(circle,#e0b35a33,transparent 65%)}.rola.fim section{animation:pulso .5s}@keyframes pulso{40%{transform:scale(1.12)}}
-.rola canvas{width:min(280px,42vw);filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
+.rola canvas{width:min(280px,42vw,900px / var(--n));filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
 .rola.crit{--c:#3aa8ff}.rola.falha{--c:#ff3b3b}`;
   document.head.appendChild(st);
 
@@ -43,14 +43,20 @@
       return f.sort((a, b) => ang(a) - ang(b));
     });
     const m = meio(lista[0]);
-    return { lista, ay: -Math.atan2(m[0], m[2]), ax: Math.atan2(m[1], Math.hypot(m[0], m[2])) };
+    const ay = -Math.atan2(m[0], m[2]), ax = Math.atan2(m[1], Math.hypot(m[0], m[2]));
+    // Gira a face da frente até ficar simétrica: ponta para cima (d6 fica reto).
+    const longe = p => Math.hypot(...sub(p, m));
+    const ponta = lista[0].reduce((a, b) => longe(b) > longe(a) + 1e-6 ? b : a);
+    const v0 = rx(ry(ponta, ay), ax);
+    const az = -Math.PI / 2 - Math.atan2(v0[1], v0[0]) + (lados === 6 ? Math.PI / 4 : 0);
+    return { lista, ay, ax, az };
   }
 
   function desenhar(g, so, resto, numero, cor) {
     g.clearRect(0, 0, 300, 300);
-    const gira = p => ry(rx(ry(rx(rx(ry(p, so.ay), so.ax), resto * 13), resto * 9), .25), .2);
+    const rz = ([x, y, z], t) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t), z];
+    const gira = p => ry(rx(rz(rx(ry(p, so.ay), so.ax), so.az), resto * 13), resto * 9);
     const faces = so.lista.map(f => f.map(gira));
-    const frente = meio(faces[0]);
     [...faces].sort((a, b) => meio(a)[2] - meio(b)[2]).forEach(f => {
       g.beginPath();
       f.forEach((p, i) => g[i ? "lineTo" : "moveTo"](150 + p[0] * 120, 150 + p[1] * 120));
@@ -60,7 +66,7 @@
     });
     g.fillStyle = "#fff"; g.font = "bold 46px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.shadowColor = cor; g.shadowBlur = 14;
-    g.fillText(numero, 150 + frente[0] * 120, 150 + frente[1] * 120);
+    g.fillText(numero, 150, 150);
     g.shadowBlur = 0;
   }
 
@@ -98,11 +104,12 @@
     const [titulo, mesa, fim, detalhe] = el.children;
     titulo.textContent = `${qtd}d${lados}`;
     const valores = simples ? [soma] : d[3].split("=")[0].split("+").map(Number);
-    const dados = valores.slice(0, 6).map(valor => {
+    const dados = valores.slice(0, 12).map(valor => {
       const tela = mesa.appendChild(document.createElement("canvas"));
       tela.width = tela.height = 300;
       return { valor, g: tela.getContext("2d") };
     });
+    el.style.setProperty("--n", Math.min(6, Math.max(3, dados.length)));
     el.onclick = () => el.remove();
     document.body.appendChild(el);
     const so = solido(lados), dur = 1800, ini = performance.now();
@@ -118,4 +125,30 @@
       setTimeout(() => el.remove(), 3200);
     })(ini);
   };
+
+  // Campo de rolagem livre: 3d4+2 = três d4 mais 2.
+  const barra = document.getElementById("btn-ataque-basico")?.parentElement;
+  if (!barra) return;
+  st.textContent += `.livre{display:inline-flex;gap:6px}.livre input{width:150px;background:#0005;color:#eee;border:1px solid #ffffff30;border-radius:8px;padding:8px}.livre button{background:#b8282f;color:#fff;border:1px solid #e0b35a;border-radius:8px;padding:8px 14px;cursor:pointer}`;
+  const caixa = document.createElement("span");
+  caixa.className = "livre";
+  caixa.innerHTML = '<input type="text" placeholder="Ex.: 3d4+2" aria-label="Rolagem livre, por exemplo 3d4+2"><button type="button">Rolar</button>';
+  barra.appendChild(caixa);
+  const [campo, botao] = caixa.children;
+  function rolar() {
+    const m = campo.value.replace(/\s/g, "").match(/^(\d*)d(\d+)((?:[+-]\d+)*)$/i);
+    const qtd = m && +(m[1] || 1), lados = m && +m[2];
+    if (!m || qtd < 1 || qtd > 30 || ![4, 6, 8, 10, 12, 20].includes(lados)) {
+      alert("Escreva assim: 3d4+2 ou 1d20-1. Até 30 dados: d4, d6, d8, d10, d12 ou d20.");
+      return;
+    }
+    const mod = (m[3].match(/[+-]\d+/g) || []).reduce((a, b) => a + Number(b), 0);
+    const v = Array.from({ length: qtd }, () => 1 + Math.floor(Math.random() * lados));
+    const soma = v.reduce((a, b) => a + b, 0), total = soma + mod;
+    const det = qtd > 1 ? `${v.join(" + ")} = ${soma}` : soma;
+    const sinal = mod ? ` ${mod > 0 ? "+" : ""}${mod}` : "";
+    window.showDiceResult(`Rolagem livre — ${qtd}d${lados} (${det})${sinal} = ${total}`, `${qtd}d${lados}${sinal}: ${total}`);
+  }
+  botao.onclick = rolar;
+  campo.onkeydown = e => { if (e.key === "Enter") rolar(); };
 })();
