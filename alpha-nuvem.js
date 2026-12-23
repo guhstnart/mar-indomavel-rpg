@@ -31,15 +31,15 @@
   });
   const auth = firebase.auth();
   const doc = firebase.firestore().collection("fichas").doc(PERSONAGEM);
-  let parar = null, pronto = false, aplicando = false, vista = "", timer, rolagens = [];
+  let parar = null, pronto = false, aplicando = false, vista = "", timer;
 
   // Só as rolagens do jogador vão para o mural do Mestre.
   const mostrar = window.showDiceResult;
   window.showDiceResult = function (texto, curto) {
     mostrar(texto, curto);
     if (!auth.currentUser || auth.currentUser.email !== PERSONAGEM + DOMINIO) return;
-    rolagens = [...rolagens, { t: Date.now(), texto }].slice(-30);
-    doc.set({ rolagens }, { merge: true }).catch(() => status("Rolagem não enviada"));
+    doc.set({ rolagens: firebase.firestore.FieldValue.arrayUnion({ t: Date.now(), texto }) }, { merge: true })
+      .then(() => status("Rolagem enviada ✓")).catch(e => status("Rolagem não enviada: " + e.code));
   };
 
   entrar = async () => {
@@ -60,14 +60,17 @@
     LOCAIS.forEach(k => delete copia[k]);
     return JSON.stringify(copia);
   };
-  const status = texto => { const b = document.getElementById("save-status"); if (b) b.textContent = texto; };
+  const selo = document.body.appendChild(document.createElement("div"));
+  selo.style.cssText = "position:fixed;left:8px;bottom:70px;z-index:800;font:12px system-ui;background:#000c;color:#eee;padding:4px 8px;border-radius:6px";
+  selo.textContent = "Nuvem: aguardando login";
+  const status = texto => selo.textContent = "Nuvem: " + texto;
   function enviar() {
     const json = compartilhado();
     if (json === vista) return;
     vista = json;
     doc.set({ json, atualizado: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
       .then(() => status("Sincronizado ✓"))
-      .catch(() => { vista = ""; status("Falha ao sincronizar"); });
+      .catch(e => { vista = ""; status("falhou: " + e.code); });
   }
 
   const salvar = window.saveState;
@@ -85,7 +88,6 @@
       if (!snap.metadata.fromCache) { pronto = true; enviar(); }
       return;
     }
-    rolagens = snap.data().rolagens || rolagens;
     pronto = true;
     const json = snap.data().json;
     if (json === vista || json === compartilhado()) { vista = json; return; }
@@ -103,7 +105,7 @@
     if (parar) { parar(); parar = null; }
     pronto = false; vista = ""; clearTimeout(timer);
     if (user) {
-      const espera = setTimeout(() => { parar = doc.onSnapshot(receber, () => alert("Sem permissão para sincronizar. Confira as regras do Firestore.")); }, 1600);
+      const espera = setTimeout(() => { parar = doc.onSnapshot(receber, e => status("falhou: " + e.code)); }, 1600);
       parar = () => clearTimeout(espera);
     } else if (sessionStorage.getItem(AUTH_SESSION_KEY)) window.lockSheet();
   });

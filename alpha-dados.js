@@ -7,6 +7,8 @@
 .rola section{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;background:radial-gradient(circle,#e0b35a33,transparent 65%)}.rola.fim section{animation:pulso .5s}@keyframes pulso{40%{transform:scale(1.12)}}
 .rola canvas{width:min(280px,42vw,900px / var(--n));filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
 .rola.crit{--c:#3aa8ff}.rola.falha{--c:#ff3b3b}`;
+  st.textContent += `.rola{overflow:hidden}.rola>*{position:relative}.rola::before{content:"ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ";position:absolute;width:min(420px,90vw);aspect-ratio:1;border:2px dashed var(--c);border-radius:50%;box-shadow:0 0 40px var(--c),inset 0 0 40px var(--c);display:grid;place-items:start center;padding-top:14px;color:var(--c);font-size:22px;opacity:.55;animation:runas 6s linear infinite}
+.rola i{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:faisca 1.4s ease-out forwards}@keyframes faisca{to{transform:translate(var(--x),var(--y));opacity:0}}@keyframes runas{to{transform:rotate(360deg)}}.rola.falha{animation:treme .12s 5}@keyframes treme{50%{transform:translateX(12px)}}`;
   document.head.appendChild(st);
 
   const F = (1 + Math.sqrt(5)) / 2, G = 1 / F, S = [-1, 1];
@@ -119,6 +121,11 @@
       dados.forEach(x => desenhar(x.g, so, Math.pow(1 - t, 3), t < .8 ? 1 + Math.floor(Math.random() * lados) : x.valor, cor));
       if (t < 1) return requestAnimationFrame(quadro);
       el.classList.add("fim"); if (classe) el.classList.add(classe);
+      const cores = { crit: "#3aa8ff", falha: "#777" };
+      for (let i = 0; i < (classe ? 90 : 30); i++) {
+        const p = el.appendChild(document.createElement("i")), a = Math.random() * 6.3, r = 100 + Math.random() * 300;
+        p.style.cssText = `background:${cores[classe] || "#ffd47a"};--x:${Math.cos(a) * r}px;--y:${classe === "falha" ? 150 + Math.random() * 250 : Math.sin(a) * r}px`;
+      }
       fim.textContent = classe === "crit" ? "SUCESSO CRÍTICO" : classe ? "FALHA CRÍTICA" : `Total: ${total}`;
       detalhe.textContent = `Natural ${soma} | Modificador ${total - soma >= 0 ? "+" : ""}${total - soma} | Total ${total}`;
       som(classe === "crit" ? [523, 659, 784, 1047] : classe ? [220, 165, 110] : [440, 660], classe === "falha" ? "sawtooth" : "triangle");

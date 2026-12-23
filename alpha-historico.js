@@ -80,7 +80,7 @@
     const s = typeof v === "object" ? JSON.stringify(v) : String(v);
     return s.length > 80 ? s.slice(0, 80) + "…" : s;
   };
-  const NOMES = { hpAtual: "HP atual", hpMax: "HP máximo", stAtual: "Estamina atual", stMax: "Estamina máxima", attributes: "Atributo", base: "valor", bonus: "bônus", enabledSkills: "Habilidades ativas", memorySkills: "Memória", learnableSkills: "A aprender", galeria: "Galeria", retratoId: "Retrato", fundoId: "Imagem de fundo", moonPhase: "Fase da lua", name: "nome", desc: "descrição" };
+  const NOMES = { condicoes: "Condições", turnos: "turnos", hpAtual: "HP atual", hpMax: "HP máximo", stAtual: "Estamina atual", stMax: "Estamina máxima", attributes: "Atributo", base: "valor", bonus: "bônus", enabledSkills: "Habilidades ativas", memorySkills: "Memória", learnableSkills: "A aprender", galeria: "Galeria", retratoId: "Retrato", fundoId: "Imagem de fundo", moonPhase: "Fase da lua", name: "nome", desc: "descrição" };
   const nome = p => p.map(k => /^\d+$/.test(k) ? "#" + (+k + 1) : NOMES[k] || k).join(" · ");
   function frases(mudancas) {
     return mudancas.flatMap(([p, a, b]) => {
