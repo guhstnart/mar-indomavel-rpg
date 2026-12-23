@@ -168,8 +168,8 @@
       copia.removeAttribute("id");
       copia.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
       copia.setAttribute("inert", "");
-      const campo = copia.querySelector("input");
-      if (campo && senha) campo.value = senha.value;
+      const originais = lock.querySelectorAll("input");
+      copia.querySelectorAll("input").forEach((c, n) => c.value = originais[n].value);
       copia.classList.add("garra-faixa", "garra-f" + i);
       wrap.appendChild(copia);
     }

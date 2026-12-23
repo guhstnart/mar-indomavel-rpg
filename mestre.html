@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa do Mestre · Mar Indomável</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 0 100%,#3a0f18,#0c0809 55%);min-height:100vh;color:#f1e9e4;font:14px "Segoe UI",system-ui,sans-serif}
+header,.painel,form{background:#151012e6;border:1px solid #ffffff14;border-radius:12px}
+header{display:flex;align-items:center;gap:14px;margin:12px;padding:10px 18px}header img{height:44px}h1{font-size:20px;margin:0;flex:1}
+button,input,a.btn{font:inherit;color:inherit;background:#221a1d;border:1px solid #ffffff1f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none}
+.forte{background:#7a1f2a;border-color:#e0404f}
+form{max-width:340px;margin:12vh auto;padding:24px;display:grid;gap:10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 12px 12px}
+.painel{padding:16px}h2{font-size:15px;margin:0 0 12px}
+.banner{width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.barra{height:8px;border-radius:4px;background:#ffffff14;margin:4px 0 10px;overflow:hidden}.barra i{display:block;height:100%;background:#e0404f}.barra.st i{background:#e0b35a}
+.baixo{animation:p .9s infinite}@keyframes p{50%{box-shadow:0 0 14px #ff2b2b;opacity:.5}}
+.attr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin:10px 0;font-size:11px}.attr b{display:block;font-size:15px}
+.dados{display:flex;flex-wrap:wrap;gap:6px}#mural{max-height:50vh;overflow:auto;padding:0;list-style:none}
+#mural li{padding:8px 0;border-bottom:1px solid #ffffff14}#mural small{display:block;opacity:.6}.crit{color:#55b4ff}.falha{color:#ff5a5a}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style></head><body>
+<form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
+<div id="app" hidden>
+<header><img src="logo.png" alt="" onerror="this.remove()"><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
+<main><div><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><h2>Tripulação</h2><div id="fichas">Carregando…</div></section></div>
+<aside><section class="painel"><h2>Seus dados (só você vê)</h2><div class="dados" id="dados"></div></section><br>
+<section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBF42hdlgOSQ1BzglKiagCQi06VZgrxsCQ",authDomain:"mar-indomavel.firebaseapp.com",projectId:"mar-indomavel",appId:"1:363636624356:web:3c76c72d13d0a9097dd5f1"});
+const auth = firebase.auth(), $ = id => document.getElementById(id);
+const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent: texto, className: classe });
+let parar, minhas = [], deles = [];
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    await auth.signInWithEmailAndPassword("mestre@marindomavel.com", $("senha").value);
+  } catch (x) { $("erro").textContent = "Não foi possível entrar. Confira a senha e a internet."; }
+};
+$("sair").onclick = () => auth.signOut();
+
+function mural() {
+  $("mural").replaceChildren(...[...minhas, ...deles].sort((a, b) => b.t - a.t).slice(0, 50).map(r => {
+    const nat = r.texto.match(/\b1d20 \((\d+)\)/);
+    const li = el("li", "", nat?.[1] === "20" ? "crit" : nat?.[1] === "1" ? "falha" : "");
+    li.append(el("small", `${r.quem} · ${new Date(r.t).toLocaleTimeString("pt-BR")}`), r.texto);
+    return li;
+  }));
+}
+function recurso(rotulo, atual, max, tipo) {
+  const barra = el("div", "", `barra ${tipo}` + (tipo === "hp" && atual <= max * .25 ? " baixo" : ""));
+  barra.appendChild(el("i")).style.width = Math.max(0, Math.min(100, atual / max * 100 || 0)) + "%";
+  return [el("div", `${rotulo} ${atual} / ${max}`), barra];
+}
+function cartao(id, f) {
+  const c = el("article", "", "painel"), attr = el("div", "", "attr");
+  Object.entries(f.attributes || {}).forEach(([k, v]) => {
+    const d = el("div", k);
+    d.append(el("b", v.base), `${v.bonus >= 0 ? "+" : ""}${v.bonus}`);
+    attr.append(d);
+  });
+  const link = el("a", "Abrir ficha", "btn");
+  link.href = encodeURIComponent(id) + ".html";
+  c.append(el("h2", f.name || id), ...recurso("HP", f.hpAtual, f.hpMax, "hp"), ...recurso("Estamina", f.stAtual, f.stMax, "st"),
+    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", `Condições: ${f.tempStatus || "nenhuma"}`), attr, link);
+  return c;
+}
+[4, 6, 8, 10, 12, 20].forEach(l => {
+  const b = el("button", "d" + l);
+  b.onclick = () => {
+    const n = 1 + Math.floor(Math.random() * l);
+    minhas.push({ t: Date.now(), quem: "👑 Mestre", texto: `1d${l} (${n})` }); mural();
+  };
+  $("dados").append(b);
+});
+auth.onAuthStateChanged(user => {
+  const ok = user?.email === "mestre@marindomavel.com";
+  $("app").hidden = !ok; $("login").hidden = ok;
+  parar?.(); parar = null;
+  if (!ok) return;
+  parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
+    deles = [];
+    const cartoes = [];
+    todas.forEach(d => {
+      const f = JSON.parse(d.data().json || "null");
+      (d.data().rolagens || []).forEach(r => deles.push({ ...r, quem: f?.name || d.id }));
+      if (f) cartoes.push(cartao(d.id, f));
+    });
+    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", "Nenhuma ficha sincronizada ainda.")]));
+    mural();
+  }, () => $("fichas").textContent = "Sem acesso. Confira as regras do Firestore.");
+});
+</script></body></html>

@@ -31,7 +31,16 @@
   });
   const auth = firebase.auth();
   const doc = firebase.firestore().collection("fichas").doc(PERSONAGEM);
-  let parar = null, pronto = false, aplicando = false, vista = "", timer;
+  let parar = null, pronto = false, aplicando = false, vista = "", timer, rolagens = [];
+
+  // Só as rolagens do jogador vão para o mural do Mestre.
+  const mostrar = window.showDiceResult;
+  window.showDiceResult = function (texto, curto) {
+    mostrar(texto, curto);
+    if (!auth.currentUser || auth.currentUser.email !== PERSONAGEM + DOMINIO) return;
+    rolagens = [...rolagens, { t: Date.now(), texto }].slice(-30);
+    doc.set({ rolagens }, { merge: true }).catch(() => status("Rolagem não enviada"));
+  };
 
   entrar = async () => {
     const nome = usuario.value.trim().toLowerCase();
@@ -56,7 +65,7 @@
     const json = compartilhado();
     if (json === vista) return;
     vista = json;
-    doc.set({ json, atualizado: firebase.firestore.FieldValue.serverTimestamp() })
+    doc.set({ json, atualizado: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
       .then(() => status("Sincronizado ✓"))
       .catch(() => { vista = ""; status("Falha ao sincronizar"); });
   }
@@ -71,11 +80,12 @@
 
   function receber(snap) {
     if (snap.metadata.hasPendingWrites) return;
-    if (!snap.exists) {
+    if (!snap.exists || !snap.data().json) {
       // Primeiro acesso: a ficha deste PC vira a ficha da nuvem.
       if (!snap.metadata.fromCache) { pronto = true; enviar(); }
       return;
     }
+    rolagens = snap.data().rolagens || rolagens;
     pronto = true;
     const json = snap.data().json;
     if (json === vista || json === compartilhado()) { vista = json; return; }
@@ -92,8 +102,10 @@
   auth.onAuthStateChanged(user => {
     if (parar) { parar(); parar = null; }
     pronto = false; vista = ""; clearTimeout(timer);
-    if (user) parar = doc.onSnapshot(receber, () => alert("Sem permissão para sincronizar. Confira as regras do Firestore."));
-    else if (sessionStorage.getItem(AUTH_SESSION_KEY)) window.lockSheet();
+    if (user) {
+      const espera = setTimeout(() => { parar = doc.onSnapshot(receber, () => alert("Sem permissão para sincronizar. Confira as regras do Firestore.")); }, 1600);
+      parar = () => clearTimeout(espera);
+    } else if (sessionStorage.getItem(AUTH_SESSION_KEY)) window.lockSheet();
   });
   document.getElementById("btn-lock")?.addEventListener("click", () => auth.signOut());
 })();

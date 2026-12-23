@@ -98,9 +98,16 @@
   }
   const novoEl = (tag, texto) => { const e = document.createElement(tag); e.textContent = texto; return e; };
 
+  let aba = "player";
   function desenhar() {
     if (lista.hidden) return;
-    const itens = (state.historico || []).filter(e => e.r === "player" || papel() === "master");
+    const itens = (state.historico || []).filter(e => e.r === (papel() === "master" ? aba : "player"));
+    const abas = document.createElement("li");
+    if (papel() === "master") [["player", "Jogador"], ["master", "👑 Mestre"]].forEach(([r, t]) => {
+      const b = novoEl("button", (aba === r ? "● " : "") + t);
+      b.type = "button"; b.onclick = ev => { ev.stopPropagation(); aba = r; desenhar(); };
+      abas.append(b, " ");
+    });
     lista.replaceChildren(...itens.map(e => {
       const li = document.createElement("li");
       li.append(novoEl("small", (e.r === "master" ? "👑 " : "") + new Date(e.t).toLocaleString("pt-BR")));
@@ -110,6 +117,7 @@
       li.append(b);
       return li;
     }));
+    if (papel() === "master") lista.prepend(abas);
     if (!itens.length) lista.append(novoEl("li", "Nenhuma alteração ainda."));
   }
   // Fica logo abaixo do cabeçalho e sobe junto até o topo ao rolar.
@@ -118,4 +126,16 @@
   addEventListener("scroll", posicionar, { passive: true }); addEventListener("resize", posicionar);
   new MutationObserver(posicionar).observe(app, { attributeFilter: ["hidden"] }); posicionar();
   new MutationObserver(desenhar).observe(app, { subtree: true, attributeFilter: ["hidden"], childList: false });
+})();
+
+// Aviso de HP baixo: pulsa com 25% ou menos.
+(function () {
+  const barra = document.getElementById("hp-bar");
+  if (!barra) return;
+  const st = document.createElement("style");
+  st.textContent = "#hp-bar.baixo{background:#ff2b2b;animation:hp-baixo .9s ease-in-out infinite}@keyframes hp-baixo{50%{opacity:.35;box-shadow:0 0 16px #ff2b2b}}";
+  document.head.appendChild(st);
+  const ver = () => barra.classList.toggle("baixo", state.hpAtual <= state.hpMax * .25);
+  new MutationObserver(ver).observe(barra, { attributeFilter: ["style"] });
+  ver();
 })();
