@@ -24,7 +24,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 1
 <div id="app" hidden>
 <header><img src="logo.png" alt="" onerror="this.remove()"><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
 <main><div><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><h2>Tripulação</h2><div id="fichas">Carregando…</div></section></div>
-<aside><section class="painel"><h2>Seus dados (só você vê)</h2><div class="dados" id="dados"></div></section><br>
+<aside><section class="painel"><h2>Seus dados (só você vê)</h2><div class="dados" id="dados"><span id="btn-ataque-basico" hidden></span></div></section><br>
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -34,6 +34,7 @@ firebase.initializeApp({apiKey:"AIzaSyBF42hdlgOSQ1BzglKiagCQi06VZgrxsCQ",authDom
 const auth = firebase.auth(), $ = id => document.getElementById(id);
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent: texto, className: classe });
 let parar, minhas = [], deles = [];
+window.showDiceResult = texto => { minhas.push({ t: Date.now(), quem: "👑 Mestre", texto }); mural(); };
 
 $("login").onsubmit = async e => {
   e.preventDefault();
@@ -46,7 +47,7 @@ $("sair").onclick = () => auth.signOut();
 
 function mural() {
   $("mural").replaceChildren(...[...minhas, ...deles].sort((a, b) => b.t - a.t).slice(0, 50).map(r => {
-    const nat = r.texto.match(/\b1d20 \((\d+)\)/);
+    const nat = r.texto.match(/\b1d20(?: \(|: )(\d+)/);
     const li = el("li", "", nat?.[1] === "20" ? "crit" : nat?.[1] === "1" ? "falha" : "");
     li.append(el("small", `${r.quem} · ${new Date(r.t).toLocaleTimeString("pt-BR")}`), r.texto);
     return li;
@@ -67,14 +68,13 @@ function cartao(id, f) {
   const link = el("a", "Abrir ficha", "btn");
   link.href = encodeURIComponent(id) + ".html";
   c.append(el("h2", f.name || id), ...recurso("HP", f.hpAtual, f.hpMax, "hp"), ...recurso("Estamina", f.stAtual, f.stMax, "st"),
-    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", `Condições: ${f.tempStatus || "nenhuma"}`), attr, link);
+    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", `Condições: ${(f.condicoes || []).map(c => `${c.nome} (${c.turnos}t)`).join(", ") || "nenhuma"}`), attr, link);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {
   const b = el("button", "d" + l);
   b.onclick = () => {
-    const n = 1 + Math.floor(Math.random() * l);
-    minhas.push({ t: Date.now(), quem: "👑 Mestre", texto: `1d${l} (${n})` }); mural();
+    window.showDiceResult(`Rolagem 1d${l}: ${1 + Math.floor(Math.random() * l)}`);
   };
   $("dados").append(b);
 });
@@ -95,4 +95,4 @@ auth.onAuthStateChanged(user => {
     mural();
   }, () => $("fichas").textContent = "Sem acesso. Confira as regras do Firestore.");
 });
-</script></body></html>
+</script><script src="alpha-dados.js"></script></body></html>
