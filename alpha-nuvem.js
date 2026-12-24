@@ -62,8 +62,9 @@
   };
   const selo = document.body.appendChild(document.createElement("div"));
   selo.style.cssText = "position:fixed;left:8px;bottom:70px;z-index:800;font:12px system-ui;background:#000c;color:#eee;padding:4px 8px;border-radius:6px";
-  selo.textContent = "Nuvem: aguardando login";
-  const status = texto => selo.textContent = "Nuvem: " + texto;
+  selo.hidden = true;
+  // Só aparece quando algo falha.
+  const status = texto => { selo.textContent = "Nuvem: " + texto; selo.hidden = !/falhou|não enviada/i.test(texto); };
   function enviar() {
     const json = compartilhado();
     if (json === vista) return;

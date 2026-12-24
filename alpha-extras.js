@@ -1,4 +1,4 @@
-// Som de dano, condições, habilidades de um clique e barra do celular.
+// Som de dano, condições, barra do celular.
 (function () {
   const novo = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   function somDano() {
@@ -23,12 +23,13 @@
   document.head.appendChild(novo("style", { textContent: `.extra{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .extra button,.extra input{font:600 13px system-ui;background:#232127;color:#eee;border:1px solid #ffffff30;border-radius:8px;padding:7px 10px}
 .tag{display:inline-flex;gap:6px;align-items:center;border:2px solid;border-radius:20px;padding:3px 6px 3px 12px}.tag button{padding:1px 8px}
+.extra input[type=color]{width:36px;height:36px;padding:3px;border-radius:50%;cursor:pointer}.extra input[type=color]::-webkit-color-swatch-wrapper{padding:0}.extra input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.extra input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .rapida{display:none}@media(max-width:700px){body{padding-bottom:64px}.rapida{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:800;justify-content:space-around;align-items:center;background:#151317f5;border-top:1px solid #b8282f;padding:10px 6px;color:#eee;font:600 13px system-ui}}` }));
 
   const app = document.getElementById("sheet-app");
   const painel = novo("div");
-  painel.innerHTML = '<div class="extra"><input id="c-nome" placeholder="Condição (ex.: Envenenado)"><input id="c-turnos" type="number" min="1" value="3" style="width:70px" aria-label="Turnos"><input id="c-cor" type="color" value="#4caf50" aria-label="Cor"><button type="button">＋ Adicionar</button></div><div class="extra"></div><div class="extra"></div>';
-  const [form, tags, skills] = painel.children;
+  painel.innerHTML = '<div class="extra"><input id="c-nome" placeholder="Condição (ex.: Envenenado)"><input id="c-turnos" type="number" min="1" value="3" style="width:70px" aria-label="Turnos"><input id="c-cor" type="color" value="#4caf50" aria-label="Cor"><button type="button">＋ Adicionar</button></div><div class="extra"></div>';
+  const [form, tags] = painel.children;
   const antigo = document.getElementById("temp-status");
   if (!antigo) return;
   antigo.after(painel); antigo.hidden = true;
@@ -55,21 +56,6 @@
         b("+", () => state.condicoes[i].turnos = c.turnos + 1, "Mais um turno"),
         b("×", () => state.condicoes = state.condicoes.filter((_, j) => j !== i), "Excluir"));
       return t;
-    }));
-    skills.replaceChildren(...(state.enabledSkills || []).flatMap(s => {
-      const custo = String(s.cost).match(/(\d+)\s*(?:de\s+)?(st\b|estamina)/i);
-      if (!custo) return [];
-      const dado = String(s.desc).match(/(\d*)d(\d+)(\s*\+\s*\d+)?/i);
-      return novo("button", { type: "button", textContent: `⚡ ${s.name} (${custo[1]} ST)`, onclick: () => {
-        if (state.stAtual < +custo[1]) return alert("Estamina insuficiente.");
-        mudar(() => state.stAtual -= +custo[1]);
-        init();
-        if (!dado) return;
-        const qtd = +dado[1] || 1, mod = +(dado[3] || "").replace(/[\s+]/g, "");
-        const v = Array.from({ length: qtd }, () => 1 + Math.floor(Math.random() * +dado[2]));
-        const soma = v.reduce((a, x) => a + x, 0);
-        showDiceResult(`${s.name} — ${qtd}d${dado[2]} (${qtd > 1 ? v.join(" + ") + " = " : ""}${soma})${mod ? " +" + mod : ""} = ${soma + mod}`, `${s.name}: ${soma + mod}`);
-      } });
     }));
     rapida.replaceChildren(...[`❤ ${state.hpAtual}/${state.hpMax}`, `⚡ ${state.stAtual}/${state.stMax}`, `🛡 ${state.ca}`].map(x => novo("span", { textContent: x })),
       novo("button", { type: "button", textContent: "⚔ Ataque", onclick: () => document.getElementById("btn-ataque-basico").click() }));

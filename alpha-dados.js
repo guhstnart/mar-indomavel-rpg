@@ -121,11 +121,13 @@
       return { valor, g: tela.getContext("2d") };
     });
     el.style.setProperty("--n", Math.min(6, Math.max(3, dados.length)));
-    el.onclick = () => el.remove();
+    // 1º clique pula a animação; com o resultado na tela, o clique fecha.
+    let pular = false;
+    el.onclick = () => el.classList.contains("fim") ? el.remove() : (pular = true);
     document.body.appendChild(el);
     const so = solido(lados), dur = 1800, ini = performance.now();
     (function quadro(agora) {
-      const t = Math.min(1, Math.max(0, (agora - ini) / dur));
+      const t = pular ? 1 : Math.min(1, Math.max(0, (agora - ini) / dur));
       const cor = t < 1 ? "#e0b35a" : classe === "crit" ? "#3aa8ff" : classe ? "#ff3b3b" : "#ffd47a";
       dados.forEach(x => desenhar(x.g, so, Math.pow(1 - t, 3), t < .8 ? 1 + Math.floor(Math.random() * lados) : x.valor, cor));
       if (t < 1) return requestAnimationFrame(quadro);
@@ -138,7 +140,6 @@
       fim.textContent = classe === "crit" ? "SUCESSO CRÍTICO" : classe ? "FALHA CRÍTICA" : `Total: ${total}`;
       detalhe.textContent = `Natural ${soma} | Modificador ${total - soma >= 0 ? "+" : ""}${total - soma} | Total ${total}`;
       som(classe === "crit" ? [523, 659, 784, 1047] : classe ? [220, 165, 110] : [440, 660], classe === "falha" ? "sawtooth" : "triangle");
-      setTimeout(() => el.remove(), 3200);
     })(ini);
   };
 
