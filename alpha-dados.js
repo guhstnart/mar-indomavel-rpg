@@ -5,10 +5,11 @@
   const st = document.createElement("style");
   st.textContent = `.rola{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#05070ee8;color:#f3e6c4;text-align:center;cursor:pointer;--c:#e0b35a}
 .rola section{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;background:radial-gradient(circle,#e0b35a33,transparent 65%)}.rola.fim section{animation:pulso .5s}@keyframes pulso{40%{transform:scale(1.12)}}
-.rola canvas{width:min(280px,42vw,900px / var(--n));filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
+.rola canvas{width:min(260px,38vw,500px / var(--n));filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
 .rola.crit{--c:#3aa8ff}.rola.falha{--c:#ff3b3b}`;
-  st.textContent += `.rola{overflow:hidden}.rola>*{position:relative}.rola::before{content:"ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ";position:absolute;width:min(420px,90vw);aspect-ratio:1;border:2px dashed var(--c);border-radius:50%;box-shadow:0 0 40px var(--c),inset 0 0 40px var(--c);display:grid;place-items:start center;padding-top:14px;color:var(--c);font-size:22px;opacity:.55;animation:runas 6s linear infinite}
-.rola i{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:faisca 1.4s ease-out forwards}@keyframes faisca{to{transform:translate(var(--x),var(--y));opacity:0}}@keyframes runas{to{transform:rotate(360deg)}}.rola.falha{animation:treme .12s 5}@keyframes treme{50%{transform:translateX(12px)}}`;
+  st.textContent += `.rola{overflow:hidden}.rola>*{position:relative}.rola i{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:faisca 1.4s ease-out forwards}@keyframes faisca{from{transform:translate(calc(var(--x)*.45),calc(var(--y)*.45))}to{transform:translate(var(--x),var(--y));opacity:0}}.rola.falha{animation:treme .12s 5}@keyframes treme{50%{transform:translateX(12px)}}`;
+  st.textContent += `.rola article{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(560px,94vw);max-height:94vh;overflow:auto;padding:22px 16px;background:radial-gradient(circle at 50% 58%,#3b2f55,#14111f 65%);border:3px double #b8894a;border-radius:44px 44px 44px 44px/70px 70px 70px 70px;box-shadow:0 0 0 6px #14111f,0 0 0 7px #b8894a80,0 0 50px #000;font-family:Georgia,serif}
+.rola h3{margin:0;font-size:28px;font-weight:400;color:#f5ecd6}.rola small{letter-spacing:2px;color:#cbbd9c}.rola strong{font-size:38px;font-weight:400;color:#fff}.rola hr{width:80%;border:0;height:3px;background:linear-gradient(90deg,transparent,#b8894a,transparent)}.rola section{background:none}.rola.crit article{border-color:#3aa8ff}.rola.falha article{border-color:#ff3b3b}`;
   document.head.appendChild(st);
 
   const F = (1 + Math.sqrt(5)) / 2, G = 1 / F, S = [-1, 1];
@@ -63,10 +64,17 @@
       g.beginPath();
       f.forEach((p, i) => g[i ? "lineTo" : "moveTo"](150 + p[0] * 120, 150 + p[1] * 120));
       g.closePath();
-      g.fillStyle = `hsl(232 40% ${12 + Math.max(0, meio(f)[2]) * 26}%)`;
+      g.fillStyle = `hsl(258 18% ${18 + Math.max(0, meio(f)[2]) * 26}%)`;
       g.fill(); g.strokeStyle = cor; g.lineWidth = 2.5; g.stroke();
     });
-    g.fillStyle = "#fff"; g.font = "bold 46px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    faces.forEach((f, i) => {
+      const m = meio(f);
+      if (!i || m[2] < .25) return;
+      g.fillStyle = `rgba(230,225,255,${Math.min(.8, m[2])})`; g.font = "24px Georgia, serif";
+      g.fillText(1 + (i * 7) % so.lista.length, 150 + m[0] * 120, 150 + m[1] * 120);
+    });
+    g.fillStyle = "#fff"; g.font = "bold 46px Georgia, serif";
     g.shadowColor = cor; g.shadowBlur = 14;
     g.fillText(numero, 150, 150);
     g.shadowBlur = 0;
@@ -102,9 +110,10 @@
     document.querySelector(".rola")?.remove();
     const el = document.createElement("div");
     el.className = "rola"; el.setAttribute("role", "status");
-    el.innerHTML = '<div></div><section></section><b>Rolando…</b><div></div>';
-    const [titulo, mesa, fim, detalhe] = el.children;
-    titulo.textContent = `${qtd}d${lados}`;
+    el.innerHTML = '<article><h3></h3><small>TIPO DE DADO</small><strong></strong><hr><section></section><b>Rolando…</b><div></div></article>';
+    const [titulo, , tipo, , mesa, fim, detalhe] = el.firstChild.children;
+    titulo.textContent = simples ? "Rolagem" : texto.split(/:| — \d/)[0];
+    tipo.textContent = `${qtd}d${lados}`;
     const valores = simples ? [soma] : d[3].split("=")[0].split("+").map(Number);
     const dados = valores.slice(0, 12).map(valor => {
       const tela = mesa.appendChild(document.createElement("canvas"));
