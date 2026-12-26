@@ -23,10 +23,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 1
 .chave{display:flex;gap:10px;align-items:center;margin-bottom:10px}.chave input{appearance:none;width:46px;height:24px;border-radius:20px;padding:0;position:relative}.chave input::after{content:"";position:absolute;top:2px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.chave input:checked{background:#c0313f}.chave input:checked::after{left:23px}
 dialog{width:min(600px,94vw);max-height:85vh;background:#151012;color:inherit;border:1px solid #e0404f;border-radius:14px}dialog article{border-bottom:1px solid #ffffff14;padding:8px 0;white-space:pre-line}
 #mural li{font-size:15px}
+.ficha{background:linear-gradient(160deg,#241519,#141012);border:1px solid #e0404f55;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.topo{display:flex;gap:12px;align-items:center}.topo h2{margin:0;flex:1;font:20px Georgia,serif}.selo{border:2px solid #e0b35a;border-radius:10px;padding:4px 10px;text-align:center;font-size:11px}.selo b{display:block;font-size:18px}
+.ficha .barra{height:14px;margin:2px 0}.linha{display:flex;justify-content:space-between;font-weight:600}.caixa{background:#0006;border-radius:8px;padding:8px 10px}.rotulo{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b9a7a9;display:block}
+.ficha .attr{margin:0}.ficha .attr>div{background:#0006;border-radius:8px;padding:6px 0}.acoes{display:flex;gap:8px;margin-top:auto}.acoes>*{flex:1;text-align:center}
+dialog{padding:20px}dialog::backdrop{background:#000b}dialog article{background:#0006;border:1px solid #ffffff14;border-left:4px solid #e0404f;border-radius:10px;padding:12px;margin-top:10px;white-space:normal}dialog h3{margin:0 0 6px;font:18px Georgia,serif}dialog p{margin:8px 0 0;line-height:1.5;color:#d8cdca}.on{background:#7a1f2a;border-color:#e0404f}
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
-<header><img src="logo.png" alt="" onerror="this.remove()"><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
+<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
 <main><div><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><h2>Tripulação</h2><div id="fichas">Carregando…</div></section></div>
 <aside><section class="painel"><h2>Seus dados (só você vê)</h2><label class="chave"><input type="checkbox" id="geral">Mostrar para a mesa</label><div class="dados" id="dados"><span id="btn-ataque-basico" hidden></span></div></section><br>
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
@@ -50,26 +55,26 @@ window.showDiceResult = window.registrarRolagem;
 function detalhes(f) {
   const dlg = $("detalhe"), corpo = el("div"), abas = el("div", "", "dados");
   const itens = Object.entries(f).filter(([k, v]) => /inv|equip|item|itens/i.test(k) && Array.isArray(v)).flatMap(([, v]) => v);
-  const mostrar = lista => corpo.replaceChildren(...(lista.length ? lista.map(i => el("article",
-    typeof i === "object" ? Object.values(i).filter(v => v !== "").join("\n") : i)) : [el("p", "Nada aqui.")]));
-  [["Habilidades", f.enabledSkills || []], ["Itens", itens]].forEach(([nome, lista]) => {
-    const b = el("button", nome); b.onclick = () => mostrar(lista); abas.append(b);
+  const carta = i => {
+    const a = el("article"), nome = i.name || i.nome || String(i), texto = i.desc || i.description || "";
+    a.append(el("h3", nome), ...Object.entries(i).filter(([k, v]) => !["name", "nome", "desc", "description", "id"].includes(k) && !["", "-", "?"].includes(String(v)))
+      .map(([k, v]) => el("span", /qty|quant/i.test(k) ? `Qtd. ${v}` : String(v), "tag")));
+    if (texto) a.append(el("p", texto));
+    return a;
+  };
+  const listas = [["✦ Habilidades", f.enabledSkills || []], ["🎒 Itens", itens]].map(([nome, lista]) => {
+    const b = el("button", `${nome} (${lista.length})`);
+    b.onclick = () => {
+      [...abas.children].forEach(x => x.classList.toggle("on", x === b));
+      corpo.replaceChildren(...(lista.length ? lista.map(carta) : [el("p", "Nada aqui.")]));
+    };
+    abas.append(b); return b;
   });
-  const fechar = el("button", "Fechar"); fechar.onclick = () => dlg.close();
+  const fechar = el("button", "✕ Fechar"); fechar.onclick = () => dlg.close();
   abas.append(fechar);
   dlg.replaceChildren(el("h2", f.name), abas, corpo);
-  mostrar(f.enabledSkills || []); dlg.showModal();
+  listas[0].click(); dlg.showModal();
 }
-
-$("login").onsubmit = async e => {
-  e.preventDefault();
-  try {
-    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-    await auth.signInWithEmailAndPassword("mestre@marindomavel.com", $("senha").value);
-  } catch (x) { $("erro").textContent = "Não foi possível entrar. Confira a senha e a internet."; }
-};
-$("sair").onclick = () => auth.signOut();
-
 function mural() {
   $("mural").replaceChildren(...[...minhas, ...deles].sort((a, b) => b.t - a.t).slice(0, 50).map(r => {
     const nat = r.texto.match(/\b1d20(?: \(|: )(\d+)/);
@@ -84,21 +89,32 @@ function recurso(rotulo, atual, max, tipo) {
   return [el("div", `${rotulo} ${atual} / ${max}`), barra];
 }
 function cartao(id, f) {
-  const c = el("article", "", "painel"), attr = el("div", "", "attr");
+  const c = el("article", "", "ficha"), topo = el("div", "", "topo"), attr = el("div", "", "attr");
+  const ca = el("div", "CA", "selo"); ca.append(el("b", f.ca));
+  topo.append(el("h2", f.name || id), ca);
+  const barra = (rotulo, atual, max, tipo) => {
+    const [titulo, b] = recurso(rotulo, atual, max, tipo), linha = el("div", "", "linha"), caixa = el("div");
+    titulo.textContent = "";
+    linha.append(el("span", rotulo), el("span", `${atual} / ${max}`));
+    caixa.append(linha, b); return caixa;
+  };
   Object.entries(f.attributes || {}).forEach(([k, v]) => {
     const d = el("div", k);
     d.append(el("b", v.base), `${v.bonus >= 0 ? "+" : ""}${v.bonus}`);
     attr.append(d);
   });
-  const link = el("a", "Abrir ficha", "btn");
-  link.href = encodeURIComponent(id) + ".html";
-  c.append(el("h2", f.name || id), ...recurso("HP", f.hpAtual, f.hpMax, "hp"), ...recurso("Estamina", f.stAtual, f.stMax, "st"),
-    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", "Condições:" + (f.condicoes?.length ? "" : " nenhuma")), ...(f.condicoes || []).map(x => {
-      const t = el("span", `${x.nome} · ${x.turnos}t`, "tag"); t.style.borderColor = x.cor; return t;
-    }), attr, link);
-  const mais = el("button", "＋ Habilidades e itens");
+  const ataque = el("div", "", "caixa"); ataque.append(el("span", "⚔ Ataque básico", "rotulo"), f.aa || "—");
+  const cond = el("div", "", "caixa"); cond.append(el("span", "Condições", "rotulo"),
+    ...(f.condicoes?.length ? f.condicoes.map(x => {
+      const t = el("span", `${x.nome} · ${x.turnos} turno${x.turnos > 1 ? "s" : ""}`, "tag");
+      t.style.borderColor = x.cor; t.style.background = x.cor + "33"; t.title = x.desc || "";
+      return t;
+    }) : ["Nenhuma"]));
+  const acoes = el("div", "", "acoes"), mais = el("button", "＋ Detalhes", "forte"), link = el("a", "Abrir ficha", "btn");
   mais.onclick = () => detalhes(f);
-  c.append(" ", mais);
+  link.href = encodeURIComponent(id) + ".html";
+  acoes.append(mais, link);
+  c.append(topo, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {

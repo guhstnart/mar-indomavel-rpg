@@ -149,8 +149,14 @@
     document.querySelector(mini ? ".rola.mini" : ".rola:not(.mini)")?.remove();
     const el = document.createElement("div");
     el.className = mini ? "rola mini" : "rola";
-    el.innerHTML = '<article><h3>Cara ou Coroa</h3><small>MOEDA</small><hr><section><div class="moeda"><span>☠</span><span>♛</span></div></section><b>No ar…</b></article>';
+    const cunho = (desenho, legenda) => `<svg viewBox="0 0 200 200"><defs><radialGradient id="o" cx=".35" cy=".3"><stop offset="0" stop-color="#e8cf86"/><stop offset=".55" stop-color="#a87b2a"/><stop offset="1" stop-color="#4a3210"/></radialGradient><filter id="s"><feTurbulence baseFrequency=".045" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .13  0 0 0 0 .1  0 0 0 0 .04  0 0 0 3 -1.4"/><feComposite in2="SourceGraphic" operator="in"/></filter><path id="a" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0"/></defs><circle cx="100" cy="100" r="98" fill="url(#o)" stroke="#3b280c" stroke-width="3"/><circle cx="100" cy="100" r="90" fill="none" stroke="#3b280c" stroke-width="5" stroke-dasharray="3 5"/><circle cx="100" cy="100" r="60" fill="none" stroke="#5a3f12" stroke-width="3"/><text font-size="14" letter-spacing="3" fill="#2f2008"><textPath href="#a">${legenda}</textPath></text><g fill="#3a280a" stroke="#f1d993" stroke-width="1.5">${desenho}</g><circle cx="100" cy="100" r="98" filter="url(#s)"/><path d="M45 60l28 16M128 150l22-9M60 140l8 14" stroke="#f5e3a8" stroke-opacity=".5" fill="none"/></svg>`;
+    const caveira = '<path d="M62 62l76 76-7 8-76-76zM138 62l-76 76 7 8 76-76z"/><path d="M100 58c-23 0-36 15-36 33 0 12 6 18 13 22v15h46v-15c7-4 13-10 13-22 0-18-13-33-36-33z"/><circle cx="86" cy="93" r="9" fill="#d6b25a"/><circle cx="114" cy="93" r="9" fill="#d6b25a"/><path d="M100 103l-6 11h12zM88 128v-9M100 128v-9M112 128v-9"/>';
+    const coroa = '<path d="M58 125l-6-55 27 23 21-35 21 35 27-23-6 55z"/><path d="M58 131h84v12H58z"/><circle cx="52" cy="68" r="6"/><circle cx="100" cy="56" r="7"/><circle cx="148" cy="68" r="6"/><circle cx="100" cy="110" r="7" fill="#d6b25a"/>';
+    el.innerHTML = '<article><h3>Cara ou Coroa</h3><small>MOEDA</small><hr><section><div class="moeda"><span></span><span></span></div></section><b>No ar…</b></article>';
     document.body.appendChild(el);
+    const [f1, f2] = el.querySelectorAll(".moeda span");
+    f1.innerHTML = cunho(caveira, "MAR INDOMÁVEL ✦ CARA ✦");
+    f2.innerHTML = cunho(coroa, "MAR INDOMÁVEL ✦ COROA ✦");
     const fim = el.querySelector("b");
     const voo = el.querySelector(".moeda").animate([
       { transform: "translateY(40px) rotateX(0deg)" },
@@ -163,6 +169,7 @@
   }
   window.animarRemoto = texto => texto.startsWith("Moeda") ? moeda(texto.includes("CARA"), true) : animar(texto, true);
   st.textContent += `.moeda{position:relative;width:140px;height:140px;margin:70px 0 20px;transform-style:preserve-3d}.moeda span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-size:78px;color:#3a2a0c;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c8962f 55%,#6e4d12);border:6px double #5a3f10;backface-visibility:hidden}.moeda span+span{transform:rotateX(180deg)}
+.moeda{width:170px;height:170px}.moeda span{background:none;border:0;filter:drop-shadow(0 8px 6px #000a)}.moeda svg{width:100%}
 .rola.mini{inset:12px auto auto 12px;padding:0;background:none;z-index:9100;zoom:.5;width:440px}.rola.mini canvas{width:200px}`;
 
   // Campo de rolagem livre: 3d4+2 = três d4 mais 2.
