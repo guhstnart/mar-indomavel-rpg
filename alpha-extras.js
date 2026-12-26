@@ -28,8 +28,9 @@
 
   const app = document.getElementById("sheet-app");
   const painel = novo("div");
-  painel.innerHTML = '<div class="extra"><input id="c-nome" placeholder="Condição (ex.: Envenenado)"><input id="c-turnos" type="number" min="1" value="3" style="width:70px" aria-label="Turnos"><input id="c-cor" type="color" value="#4caf50" aria-label="Cor"><button type="button">＋ Adicionar</button></div><div class="extra"></div>';
-  const [form, tags] = painel.children;
+  painel.innerHTML = '<div class="extra"><input id="c-nome" placeholder="Condição (ex.: Envenenado)"><input id="c-turnos" type="number" min="1" value="3" style="width:70px" aria-label="Turnos"><input id="c-cor" type="color" value="#4caf50" aria-label="Cor"><button type="button">＋ Adicionar</button></div><div class="extra"></div><div class="extra"></div>';
+  const [form, tags, presets] = painel.children;
+  const bt = (textContent, onclick, title = "") => novo("button", { type: "button", textContent, onclick, title });
   const antigo = document.getElementById("temp-status");
   if (!antigo) return;
   antigo.after(painel); antigo.hidden = true;
@@ -43,6 +44,11 @@
     nome.value = "";
   };
 
+  const vivas = () => state.condicoes = (state.condicoes || []).filter(c => c.turnos > 0);
+  form.append(bt("Salvar predefinição", () => {
+    const n = nome.value.trim();
+    if (n) mudar(() => state.predefinicoes = [...(state.predefinicoes || []).filter(p => p.nome !== n), { nome: n, turnos: +turnos.value || 1, cor: cor.value }]);
+  }), bt("⏭ Passar turno", () => mudar(() => { state.condicoes = (state.condicoes || []).map(c => ({ ...c, turnos: c.turnos - 1 })); vivas(); })));
   const rapida = novo("div", { className: "rapida" });
   app.appendChild(rapida);
 
@@ -52,9 +58,17 @@
       t.style.borderColor = c.cor;
       const b = (texto, fn, titulo) => novo("button", { type: "button", textContent: texto, title: titulo, onclick: () => mudar(fn) });
       t.append(`${ICONES[c.nome.toLowerCase()] || "✦"} ${c.nome} · ${c.turnos}t`,
-        b("−", () => state.condicoes[i].turnos = Math.max(0, c.turnos - 1), "Menos um turno"),
+        b("−", () => { state.condicoes[i].turnos = c.turnos - 1; vivas(); }, "Menos um turno"),
         b("+", () => state.condicoes[i].turnos = c.turnos + 1, "Mais um turno"),
         b("×", () => state.condicoes = state.condicoes.filter((_, j) => j !== i), "Excluir"));
+      return t;
+    }));
+    presets.replaceChildren(...(state.predefinicoes || []).map(p => {
+      const t = novo("span", { className: "tag" });
+      t.style.borderColor = p.cor; t.style.borderStyle = "dashed";
+      t.append(bt(`＋ ${p.nome} (${p.turnos}t)`, () => mudar(() => state.condicoes = [...(state.condicoes || []), { ...p }])),
+        bt("✎", () => { nome.value = p.nome; turnos.value = p.turnos; cor.value = p.cor; }, "Editar: altere e salve"),
+        bt("×", () => mudar(() => state.predefinicoes = state.predefinicoes.filter(q => q.nome !== p.nome)), "Excluir"));
       return t;
     }));
     rapida.replaceChildren(...[`❤ ${state.hpAtual}/${state.hpMax}`, `⚡ ${state.stAtual}/${state.stMax}`, `🛡 ${state.ca}`].map(x => novo("span", { textContent: x })),

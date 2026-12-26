@@ -19,13 +19,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 1
 .dados{display:flex;flex-wrap:wrap;gap:6px}#mural{max-height:50vh;overflow:auto;padding:0;list-style:none}
 #mural li{padding:8px 0;border-bottom:1px solid #ffffff14}#mural small{display:block;opacity:.6}.crit{color:#55b4ff}.falha{color:#ff5a5a}
 @media(max-width:850px){main{grid-template-columns:1fr}}
+.tag{display:inline-block;border:2px solid;border-radius:20px;padding:2px 10px;margin:2px}
+.chave{display:flex;gap:10px;align-items:center;margin-bottom:10px}.chave input{appearance:none;width:46px;height:24px;border-radius:20px;padding:0;position:relative}.chave input::after{content:"";position:absolute;top:2px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.chave input:checked{background:#c0313f}.chave input:checked::after{left:23px}
+dialog{width:min(600px,94vw);max-height:85vh;background:#151012;color:inherit;border:1px solid #e0404f;border-radius:14px}dialog article{border-bottom:1px solid #ffffff14;padding:8px 0;white-space:pre-line}
+#mural li{font-size:15px}
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
 <header><img src="logo.png" alt="" onerror="this.remove()"><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
 <main><div><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><h2>Tripulação</h2><div id="fichas">Carregando…</div></section></div>
-<aside><section class="painel"><h2>Seus dados (só você vê)</h2><div class="dados" id="dados"><span id="btn-ataque-basico" hidden></span></div></section><br>
+<aside><section class="painel"><h2>Seus dados (só você vê)</h2><label class="chave"><input type="checkbox" id="geral">Mostrar para a mesa</label><div class="dados" id="dados"><span id="btn-ataque-basico" hidden></span></div></section><br>
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
+<dialog id="detalhe"></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -34,7 +39,27 @@ firebase.initializeApp({apiKey:"AIzaSyBF42hdlgOSQ1BzglKiagCQi06VZgrxsCQ",authDom
 const auth = firebase.auth(), $ = id => document.getElementById(id);
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent: texto, className: classe });
 let parar, minhas = [], deles = [];
-window.showDiceResult = texto => { minhas.push({ t: Date.now(), quem: "👑 Mestre", texto }); mural(); };
+let ids = [];
+window.registrarRolagem = texto => {
+  const geral = $("geral").checked, t = Date.now();
+  minhas.push({ t, quem: `👑 Mestre (${geral ? "mesa" : "secreta"})`, texto }); mural();
+  if (geral) ids.forEach(id => firebase.firestore().collection("fichas").doc(id).set({ mestreRolou: { t, texto } }, { merge: true })
+    .catch(() => alert("A rolagem não chegou aos jogadores.")));
+};
+window.showDiceResult = window.registrarRolagem;
+function detalhes(f) {
+  const dlg = $("detalhe"), corpo = el("div"), abas = el("div", "", "dados");
+  const itens = Object.entries(f).filter(([k, v]) => /inv|equip|item|itens/i.test(k) && Array.isArray(v)).flatMap(([, v]) => v);
+  const mostrar = lista => corpo.replaceChildren(...(lista.length ? lista.map(i => el("article",
+    typeof i === "object" ? Object.values(i).filter(v => v !== "").join("\n") : i)) : [el("p", "Nada aqui.")]));
+  [["Habilidades", f.enabledSkills || []], ["Itens", itens]].forEach(([nome, lista]) => {
+    const b = el("button", nome); b.onclick = () => mostrar(lista); abas.append(b);
+  });
+  const fechar = el("button", "Fechar"); fechar.onclick = () => dlg.close();
+  abas.append(fechar);
+  dlg.replaceChildren(el("h2", f.name), abas, corpo);
+  mostrar(f.enabledSkills || []); dlg.showModal();
+}
 
 $("login").onsubmit = async e => {
   e.preventDefault();
@@ -68,7 +93,12 @@ function cartao(id, f) {
   const link = el("a", "Abrir ficha", "btn");
   link.href = encodeURIComponent(id) + ".html";
   c.append(el("h2", f.name || id), ...recurso("HP", f.hpAtual, f.hpMax, "hp"), ...recurso("Estamina", f.stAtual, f.stMax, "st"),
-    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", `Condições: ${(f.condicoes || []).map(c => `${c.nome} (${c.turnos}t)`).join(", ") || "nenhuma"}`), attr, link);
+    el("div", `CA ${f.ca} · ${f.aa || ""}`), el("div", "Condições:" + (f.condicoes?.length ? "" : " nenhuma")), ...(f.condicoes || []).map(x => {
+      const t = el("span", `${x.nome} · ${x.turnos}t`, "tag"); t.style.borderColor = x.cor; return t;
+    }), attr, link);
+  const mais = el("button", "＋ Habilidades e itens");
+  mais.onclick = () => detalhes(f);
+  c.append(" ", mais);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {
@@ -84,7 +114,7 @@ auth.onAuthStateChanged(user => {
   parar?.(); parar = null;
   if (!ok) return;
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
-    deles = [];
+    deles = []; ids = todas.docs.map(d => d.id);
     const cartoes = [];
     todas.forEach(d => {
       const f = JSON.parse(d.data().json || "null");

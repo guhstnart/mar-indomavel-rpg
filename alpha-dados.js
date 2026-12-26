@@ -97,8 +97,7 @@
     } catch (e) {}
   }
 
-  window.showDiceResult = function (texto, curto) {
-    mostrar(texto, curto);
+  function animar(texto, mini) {
     const simples = texto.match(/^Rolagem 1d(\d+): (\d+)$/);
     const d = simples ? null : texto.match(/(\d+)d(\d+) \(([^)]*)\)/);
     if (!simples && !d) return;
@@ -107,9 +106,10 @@
     const total = simples ? soma : +texto.split("=").pop();
     const d20 = qtd === 1 && lados === 20;
     const classe = d20 && soma === 20 ? "crit" : d20 && soma === 1 ? "falha" : "";
-    document.querySelector(".rola")?.remove();
+    document.querySelector(mini ? ".rola.mini" : ".rola:not(.mini)")?.remove();
     const el = document.createElement("div");
-    el.className = "rola"; el.setAttribute("role", "status");
+    el.className = mini ? "rola mini" : "rola";
+    if (mini) setTimeout(() => el.remove(), 6000); el.setAttribute("role", "status");
     el.innerHTML = '<article><h3></h3><small>TIPO DE DADO</small><strong></strong><hr><section></section><b>Rolando…</b><div></div></article>';
     const [titulo, , tipo, , mesa, fim, detalhe] = el.firstChild.children;
     titulo.textContent = simples ? "Rolagem" : texto.split(/:| — \d/)[0];
@@ -141,7 +141,29 @@
       detalhe.textContent = `Natural ${soma} | Modificador ${total - soma >= 0 ? "+" : ""}${total - soma} | Total ${total}`;
       som(classe === "crit" ? [523, 659, 784, 1047] : classe ? [220, 165, 110] : [440, 660], classe === "falha" ? "sawtooth" : "triangle");
     })(ini);
-  };
+  }
+  window.showDiceResult = function (texto, curto) { mostrar(texto, curto); animar(texto); };
+
+  function moeda(cara, mini) {
+    const nome = cara ? "CARA" : "COROA";
+    document.querySelector(mini ? ".rola.mini" : ".rola:not(.mini)")?.remove();
+    const el = document.createElement("div");
+    el.className = mini ? "rola mini" : "rola";
+    el.innerHTML = '<article><h3>Cara ou Coroa</h3><small>MOEDA</small><hr><section><div class="moeda"><span>☠</span><span>♛</span></div></section><b>No ar…</b></article>';
+    document.body.appendChild(el);
+    const fim = el.querySelector("b");
+    const voo = el.querySelector(".moeda").animate([
+      { transform: "translateY(40px) rotateX(0deg)" },
+      { transform: "translateY(-90px) rotateX(1080deg) scale(1.35)", offset: .5 },
+      { transform: `translateY(0) rotateX(${2160 + (cara ? 0 : 180)}deg)` }
+    ], { duration: 2000, easing: "ease-in-out", fill: "forwards" });
+    voo.onfinish = () => { el.classList.add("fim"); fim.textContent = nome; som([1320, 1760], "triangle"); };
+    el.onclick = () => el.classList.contains("fim") ? el.remove() : voo.finish();
+    if (mini) setTimeout(() => el.remove(), 6000);
+  }
+  window.animarRemoto = texto => texto.startsWith("Moeda") ? moeda(texto.includes("CARA"), true) : animar(texto, true);
+  st.textContent += `.moeda{position:relative;width:140px;height:140px;margin:70px 0 20px;transform-style:preserve-3d}.moeda span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-size:78px;color:#3a2a0c;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c8962f 55%,#6e4d12);border:6px double #5a3f10;backface-visibility:hidden}.moeda span+span{transform:rotateX(180deg)}
+.rola.mini{inset:12px auto auto 12px;padding:0;background:none;z-index:9100;zoom:.5;width:440px}.rola.mini canvas{width:200px}`;
 
   // Campo de rolagem livre: 3d4+2 = três d4 mais 2.
   const barra = document.getElementById("btn-ataque-basico")?.parentElement;
@@ -167,5 +189,13 @@
     window.showDiceResult(`Rolagem livre — ${qtd}d${lados} (${det})${sinal} = ${total}`, `${qtd}d${lados}${sinal}: ${total}`);
   }
   botao.onclick = rolar;
+  const jogar = document.createElement("button");
+  jogar.type = "button"; jogar.textContent = "🪙 Moeda";
+  jogar.onclick = () => {
+    const cara = Math.random() < .5;
+    moeda(cara);
+    window.registrarRolagem?.(`Moeda: ${cara ? "CARA ☠" : "COROA ♛"}`);
+  };
+  caixa.appendChild(jogar);
   campo.onkeydown = e => { if (e.key === "Enter") rolar(); };
 })();
