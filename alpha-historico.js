@@ -16,7 +16,7 @@
     const lista = eventos();
     lista.unshift({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), t: Date.now(), r: papel(), tipo: String(tipo || "alteração"), descricao: String(descricao || "Evento registrado"), detalhes: clone(detalhes) });
     lista.length = Math.min(lista.length, 500);
-    salvar();
+    window.saveState();
     desenhar();
   };
   let ref = state, antes = foto();
