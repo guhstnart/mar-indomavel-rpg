@@ -929,7 +929,7 @@ function buildActionButtonsForZone(zone, idx) {
     const btnDelete = document.createElement("button");
     btnDelete.type = "button";
     btnDelete.className = "btn-mini skill-delete";
-    btnDelete.textContent = "🗑";
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
     btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
     btnDelete.title = "Excluir permanentemente";
     btnDelete.addEventListener("click", () => openRemoveConfirm("enabled", idx, true));
@@ -950,8 +950,9 @@ function buildActionButtonsForZone(zone, idx) {
     const btnDelete = document.createElement("button");
     btnDelete.type = "button";
     btnDelete.className = "btn-mini skill-delete";
-    btnDelete.textContent = "Excluir";
-    btnDelete.addEventListener("click", () => openRemoveConfirm("memory", idx, true));
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";    btnDelete.addEventListener("click", () => openRemoveConfirm("memory", idx, true));
     wrap.append(btnHab, btnRem, btnDelete);
   } else {
     const btnHab = document.createElement("button");
@@ -969,8 +970,9 @@ function buildActionButtonsForZone(zone, idx) {
     const btnDelete = document.createElement("button");
     btnDelete.type = "button";
     btnDelete.className = "btn-mini skill-delete";
-    btnDelete.textContent = "Excluir";
-    btnDelete.addEventListener("click", () => openRemoveConfirm("learnable", idx, true));
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";    btnDelete.addEventListener("click", () => openRemoveConfirm("learnable", idx, true));
     wrap.append(btnHab, btnMem, btnDelete);
   }
 
@@ -1091,6 +1093,7 @@ function renderSkills() {
 
   document.getElementById("enabled-count").textContent = state.enabledSkills.length;
   document.getElementById("memory-count").textContent = state.memorySkills.length;
+  document.getElementById("learnable-count").textContent = state.learnableSkills.length;
 
   renderSkillZone("enabled", state.enabledSkills,
     document.getElementById("enabled-skills-list"),
