@@ -50,10 +50,10 @@
           typeof c[0][2] === "string" && igual(u.c[0][0], c[0][0])) {
         u.c[0][2] = c[0][2]; u.t = t;
         if (igual(u.c[0][1], u.c[0][2])) h.shift();
-      } else h.unshift({ t, r, c });
+      } else h.unshift({ id: String(t) + "-" + Math.random().toString(36).slice(2), t, r, c });
       h.length = Math.min(h.length, 100);
       const lista = eventos();
-      lista.unshift({ id: String(t) + "-" + Math.random().toString(36).slice(2), t, r, tipo: "alteração", descricao: frases(c).join(" | "), detalhes: { quantidade: c.length } });
+      lista.unshift({ id: String(t) + "-" + Math.random().toString(36).slice(2), undoId: h[0]?.id || null, t, r, tipo: "alteração", descricao: frases(c).join(" | "), detalhes: { quantidade: c.length } });
       lista.length = Math.min(lista.length, 500);
     }
     salvar(); desenhar();
@@ -62,16 +62,38 @@
   const ler = p => p.reduce((o, k) => o?.[k], state);
 
   function desfazer(entrada) {
-    if (!entrada.c.every(([p, , novo]) => igual(ler(p), novo))) {
-      alert("Não dá para desfazer com segurança: esse dado mudou depois. Nada foi alterado.");
-      return;
+    try {
+      if (!entrada || !(state.historico || []).includes(entrada)) {
+        alert("Esta ação não está mais disponível para desfazer.");
+        return;
+      }
+      if (!entrada.c.every(([p, , novo]) => igual(ler(p), novo))) {
+        alert("Não foi possível desfazer: este dado mudou depois da ação. Nenhum valor foi alterado.");
+        return;
+      }
+      const resumo = frases(entrada.c).join(" | ");
+      entrada.c.forEach(([p, velho]) => {
+        const pai = ler(p.slice(0, -1)), k = p[p.length - 1];
+        if (!pai || typeof pai !== "object") throw new Error("O campo original não está mais disponível.");
+        if (velho === undefined) delete pai[k]; else pai[k] = clone(velho);
+      });
+      state.historico.splice(state.historico.indexOf(entrada), 1);
+      const t = Date.now();
+      const eventoOriginal = eventos().find(e => e.undoId === entrada.id);
+      if (eventoOriginal) eventoOriginal.desfeito = true;
+      eventos().unshift({
+        id: String(t) + "-undo-" + Math.random().toString(36).slice(2),
+        t, r: papel(), tipo: "desfazer", descricao: "Desfez: " + resumo
+      });
+      eventos().length = Math.min(eventos().length, 500);
+      antes = foto();
+      window.saveState();
+      if (typeof init === "function") init();
+      desenhar();
+    } catch (erro) {
+      console.error("Erro ao desfazer alteração:", erro);
+      alert("Ocorreu um erro ao desfazer esta alteração. Nenhum outro dado foi modificado. Confira o console ou avise o mestre.");
     }
-    entrada.c.forEach(([p, velho]) => {
-      const pai = ler(p.slice(0, -1)), k = p[p.length - 1];
-      if (velho === undefined) delete pai[k]; else pai[k] = clone(velho);
-    });
-    state.historico.splice(state.historico.indexOf(entrada), 1);
-    antes = foto(); window.saveState(); init(); desenhar();
   }
 
   const css = document.createElement("style");
@@ -80,7 +102,7 @@
 .hist>button{display:grid;place-items:center;width:52px;height:52px;margin-left:auto;border-radius:50%;background:#1b1116;color:#f3d9a4;border:2px solid #b8282f;box-shadow:0 4px 14px #0009;cursor:pointer}
 .hist ol{list-style:none;margin:8px 0 0;padding:4px 12px;width:min(340px,calc(100vw - 56px));max-height:60vh;overflow:auto;background:#151317f7;border:1px solid #b8282f;border-radius:12px}
 .hist li{padding:10px 0;border-bottom:1px solid #ffffff1a;overflow-wrap:anywhere}.hist li div{margin:4px 0;line-height:1.4}
-.hist small{color:#e0b35a}.hist li button{background:none;border:1px solid #ffffff40;border-radius:6px;color:#eee;padding:3px 10px;cursor:pointer}`;
+.hist small{color:#e0b35a}.hist li button{background:none;border:1px solid #ffffff40;border-radius:6px;color:#eee;padding:5px 12px;cursor:pointer}.hist li button.hist-undo{display:inline-flex;align-items:center;justify-content:center;margin-top:7px;background:#4b2026;border-color:#bd7777;color:#ffe5d0;font-weight:700}.hist li button.hist-undo:hover{background:#713039}.hist li button.hist-undo:disabled{opacity:.65;cursor:wait}`;
   document.head.appendChild(css);
 
   const caixa = document.createElement("aside");
@@ -121,33 +143,51 @@
   let aba = "player";
   function desenhar() {
     if (lista.hidden) return;
-    const itens = (state.historico || []).filter(e => e.r === (papel() === "master" ? aba : "player"));
-    const registros = eventos().filter(e => e.r === (papel() === "master" ? aba : "player"));
-    const abas = document.createElement("li");
-    if (papel() === "master") [["player", "Jogador"], ["master", "👑 Mestre"]].forEach(([r, t]) => {
-      const b = novoEl("button", (aba === r ? "● " : "") + t);
-      b.type = "button"; b.onclick = ev => { ev.stopPropagation(); aba = r; desenhar(); };
-      abas.append(b, " ");
-    });
-    const tituloEventos = novoEl("li", "REGISTRO DE EVENTOS");
-    tituloEventos.style.cssText = "font-weight:700;color:#e0b35a;letter-spacing:1px";
-    const cardsEventos = registros.map(e => {
+    const papelAtual = papel();
+    const itens = (state.historico || []).filter(e => e.r === (papelAtual === "master" ? aba : "player"));
+    const registros = eventos().filter(e => e.r === (papelAtual === "master" ? aba : "player"));
+    const cabecalho = novoEl("li", "REGISTRO DE EVENTOS");
+    cabecalho.style.cssText = "font-weight:700;color:#e0b35a;letter-spacing:1px";
+    const conteudo = [];
+    if (papelAtual === "master") {
+      const abas = document.createElement("li");
+      [["player", "Jogador"], ["master", "👑 Mestre"]].forEach(([r, t]) => {
+        const b = novoEl("button", (aba === r ? "● " : "") + t);
+        b.type = "button";
+        b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); aba = r; desenhar(); };
+        abas.append(b, " ");
+      });
+      conteudo.push(abas);
+    }
+    conteudo.push(cabecalho);
+    registros.forEach(e => {
       const li = document.createElement("li");
       li.append(novoEl("small", (e.tipo || "evento").toUpperCase() + " · " + new Date(e.t).toLocaleString("pt-BR")));
       li.append(novoEl("div", e.descricao));
-      return li;
+      const entrada = e.undoId
+        ? itens.find(x => x.id === e.undoId)
+        : itens.find(x => x.t === e.t && x.r === e.r);
+      if (entrada && !e.desfeito) {
+        const b = novoEl("button", "Desfazer");
+        b.type = "button";
+        b.className = "hist-undo";
+        b.onclick = ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          b.disabled = true;
+          b.textContent = "Desfazendo…";
+          desfazer(entrada);
+        };
+        li.append(b);
+      } else if (e.desfeito) {
+        const status = novoEl("small", "✓ Ação desfeita");
+        status.style.color = "#9bd49b";
+        li.append(status);
+      }
+      conteudo.push(li);
     });
-    lista.replaceChildren(tituloEventos, ...cardsEventos, novoEl("li", "ALTERAÇÕES DESFAZÍVEIS"), ...itens.map(e => {
-      const li = document.createElement("li");
-      li.append(novoEl("small", (e.r === "master" ? "👑 " : "") + new Date(e.t).toLocaleString("pt-BR")));
-      frases(e.c).forEach(f => li.append(novoEl("div", f)));
-      const b = novoEl("button", "Desfazer");
-      b.type = "button"; b.onclick = () => desfazer(e);
-      li.append(b);
-      return li;
-    }));
-    if (papel() === "master") lista.prepend(abas);
-    if (!itens.length && !registros.length) lista.append(novoEl("li", "Nenhuma alteração ainda."));
+    if (!registros.length) conteudo.push(novoEl("li", "Nenhum evento registrado ainda."));
+    lista.replaceChildren(...conteudo);
   }
   // Fica logo abaixo do cabeçalho e sobe junto até o topo ao rolar.
   const barra = document.getElementById("btn-lock")?.closest("header, .topbar, .app-header");
