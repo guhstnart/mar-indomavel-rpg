@@ -411,7 +411,7 @@ function renderSimpleFields() {
     });
   });
   updateBars();
-  refreshBasicAttackButton();
+  if (typeof refreshBasicAttackButton === "function") refreshBasicAttackButton();
 }
 
 
