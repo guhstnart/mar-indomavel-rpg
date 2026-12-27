@@ -787,6 +787,7 @@ function openRemoveConfirm(zone, idx, permanentDelete = false) {
   } else {
     textEl.textContent = `Tem certeza de que deseja remover "${sk.name}" de Skills Habilitadas e devolvê-la para a Árvore de Skills?`;
   }
+  document.getElementById("btn-confirm-remove").textContent = permanentDelete ? "Excluir definitivamente" : "Sim, Remover";
   document.getElementById("confirm-modal").hidden = false;
 }
 
@@ -800,6 +801,7 @@ function openEditSkillModal(zone, idx) {
   document.getElementById("btn-save-skill").textContent = "Salvar Alterações";
   document.getElementById("edit-skill-name").value = sk.name || "";
   document.getElementById("edit-skill-type").value = sk.type || "";
+  document.getElementById("edit-skill-category").value = sk.category || "";
   document.getElementById("edit-skill-cost").value = sk.cost || "";
   document.getElementById("edit-skill-desc").value = sk.desc || "";
   document.getElementById("edit-skill-modal").hidden = false;
@@ -812,6 +814,7 @@ function openNewSkillModal() {
   document.getElementById("btn-save-skill").textContent = "Criar Habilidade";
   document.getElementById("edit-skill-name").value = "";
   document.getElementById("edit-skill-type").value = "Ativa";
+  document.getElementById("edit-skill-category").value = "";
   document.getElementById("edit-skill-cost").value = "";
   document.getElementById("edit-skill-desc").value = "";
   document.getElementById("edit-skill-modal").hidden = false;
@@ -859,6 +862,7 @@ function setupModals() {
       }
       pendingRemove = null;
     }
+    document.getElementById("btn-confirm-remove").textContent = "Sim, Remover";
     confirmModal.hidden = true;
   });
 
@@ -879,6 +883,7 @@ function setupModals() {
     const skillData = {
       name,
       type: document.getElementById("edit-skill-type").value.trim(),
+      category: document.getElementById("edit-skill-category").value,
       cost: document.getElementById("edit-skill-cost").value.trim(),
       desc: document.getElementById("edit-skill-desc").value
     };
@@ -913,7 +918,12 @@ function buildActionButtonsForZone(zone, idx) {
     btnRem.textContent = "Remover";
     btnRem.addEventListener("click", () => openRemoveConfirm("enabled", idx, false));
 
-    wrap.append(btnMem, btnRem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.textContent = "Excluir";
+    btnDelete.addEventListener("click", () => openRemoveConfirm("enabled", idx, true));
+    wrap.append(btnMem, btnRem, btnDelete);
   } else if (zone === "memory") {
     const btnHab = document.createElement("button");
     btnHab.type = "button";
@@ -927,7 +937,12 @@ function buildActionButtonsForZone(zone, idx) {
     btnRem.textContent = "Devolver p/ Árvore";
     btnRem.addEventListener("click", () => moveSkill("memory", idx, "learnable"));
 
-    wrap.append(btnHab, btnRem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.textContent = "Excluir";
+    btnDelete.addEventListener("click", () => openRemoveConfirm("memory", idx, true));
+    wrap.append(btnHab, btnRem, btnDelete);
   } else {
     const btnHab = document.createElement("button");
     btnHab.type = "button";
@@ -941,7 +956,12 @@ function buildActionButtonsForZone(zone, idx) {
     btnMem.textContent = "Guardar na Memória";
     btnMem.addEventListener("click", () => moveSkill("learnable", idx, "memory"));
 
-    wrap.append(btnHab, btnMem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.textContent = "Excluir";
+    btnDelete.addEventListener("click", () => openRemoveConfirm("learnable", idx, true));
+    wrap.append(btnHab, btnMem, btnDelete);
   }
 
   return wrap;
@@ -969,6 +989,7 @@ function createSkillCard(sk, zone, idx) {
 
   const tagHtml = sk.type ? `<span class="skill-tag">${formatColorText(sk.type)}</span>` : "";
   const costHtml = sk.cost ? `<div class="skill-cost">${formatColorText(sk.cost)}</div>` : "";
+  const categoryHtml = sk.category ? `<span class="skill-category-chip">${escapeHtml(sk.category)}</span>` : "";
 
   card.innerHTML = `
     <div>
@@ -977,6 +998,7 @@ function createSkillCard(sk, zone, idx) {
         <div class="skill-type-group">${tagHtml}</div>
       </div>
       ${costHtml}
+      ${categoryHtml}
       <p class="skill-desc">${formatColorText(sk.desc)}</p>
     </div>
   `;
@@ -1018,7 +1040,8 @@ function createSkillCard(sk, zone, idx) {
 function getSkillFilter(zone) {
   const search = (document.getElementById(`skill-search-${zone}`)?.value || "").trim().toLocaleLowerCase("pt-BR");
   const type = document.getElementById(`skill-type-filter-${zone}`)?.value || "all";
-  return { search, type };
+  const category = document.getElementById(`skill-category-filter-${zone}`)?.value || "all";
+  return { search, type, category };
 }
 
 function skillMatchesFilter(skill, filter) {
@@ -1028,7 +1051,9 @@ function skillMatchesFilter(skill, filter) {
   const normalizedType = String(skill.type || "").toLocaleLowerCase("pt-BR");
   if (filter.type === "active") return normalizedType.includes("ativa") && !normalizedType.includes("passiva");
   if (filter.type === "passive") return normalizedType.includes("passiva");
-  if (filter.type === "other") return !normalizedType.includes("ativa") && !normalizedType.includes("passiva");
+  if (filter.type === "other" && (normalizedType.includes("ativa") || normalizedType.includes("passiva"))) return false;
+  if (filter.category === "uncategorized" && skill.category) return false;
+  if (filter.category !== "all" && filter.category !== "uncategorized" && (skill.category || "") !== filter.category) return false;
   return true;
 }
 
@@ -1038,15 +1063,15 @@ function renderSkillZone(zone, skills, container, emptyMessage) {
     .filter(({ skill }) => skillMatchesFilter(skill, filter));
   container.innerHTML = "";
   if (!filtered.length) {
-    const hasFilters = filter.search || filter.type !== "all";
+    const hasFilters = filter.search || filter.type !== "all" || filter.category !== "all";
     const msg = hasFilters ? "Nenhuma habilidade corresponde à busca ou aos filtros." : emptyMessage;
     container.innerHTML = `<div class="empty-zone-msg">${msg}</div>`;
   } else {
     filtered.forEach(({ skill, index }) => container.appendChild(createSkillCard(skill, zone, index)));
   }
   const resultCount = document.getElementById(`skill-results-${zone}`);
-  if (resultCount) resultCount.textContent = filter.search || filter.type !== "all"
-    ? `${filtered.length} de ${skills.length}` : `${skills.length} habilidades`;
+  if (resultCount) resultCount.textContent = filter.search || filter.type !== "all" || filter.category !== "all"
+    ? `${filtered.length} de ${skills.length} habilidades` : `${skills.length} habilidades`;
 }
 
 function renderSkills() {
@@ -1239,8 +1264,10 @@ function setupActions() {
   ["enabled", "memory", "learnable"].forEach((zone) => {
     const search = document.getElementById(`skill-search-${zone}`);
     const typeFilter = document.getElementById(`skill-type-filter-${zone}`);
+    const categoryFilter = document.getElementById(`skill-category-filter-${zone}`);
     if (search) search.addEventListener("input", renderSkills);
     if (typeFilter) typeFilter.addEventListener("change", renderSkills);
+    if (categoryFilter) categoryFilter.addEventListener("change", renderSkills);
   });
 
   document.getElementById("btn-export").addEventListener("click", () => {
