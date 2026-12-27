@@ -100,10 +100,24 @@
     clearTimeout(timer);
     const locais = Object.fromEntries(LOCAIS.map(k => [k, state[k]]));
     state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(json), ...locais };
+
+    // A nuvem pode conter bônus salvos antes da fórmula oficial.
+    // Recalcula após mesclar os dados remotos para não restaurar valores antigos.
+    if (state.attributes && typeof state.attributes === "object") {
+      Object.values(state.attributes).forEach(data => {
+        if (data && data.base !== undefined) {
+          data.bonus = window.calcBonusFromBase(data.base);
+        }
+      });
+    }
+
     aplicando = true;
     window.saveState(); window.init();
     aplicando = false;
-    vista = compartilhado();
+
+    // Se a ficha remota tinha bônus antigos, grava a versão normalizada na nuvem.
+    vista = json;
+    enviar();
     status("Atualizado da nuvem ✓");
   }
 
