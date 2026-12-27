@@ -800,7 +800,15 @@ function openEditSkillModal(zone, idx) {
   document.getElementById("edit-skill-modal-title").textContent = "Editar Habilidade";
   document.getElementById("btn-save-skill").textContent = "Salvar Alterações";
   document.getElementById("edit-skill-name").value = sk.name || "";
-  document.getElementById("edit-skill-type").value = sk.type || "";
+  const typeSelect = document.getElementById("edit-skill-type");
+  const currentType = sk.type || "";
+  if (currentType && !Array.from(typeSelect.options).some(option => option.value === currentType)) {
+    const legacyOption = document.createElement("option");
+    legacyOption.value = currentType;
+    legacyOption.textContent = currentType + " (atual)";
+    typeSelect.appendChild(legacyOption);
+  }
+  typeSelect.value = currentType;
   document.getElementById("edit-skill-category").value = sk.category || "";
   document.getElementById("edit-skill-cost").value = sk.cost || "";
   document.getElementById("edit-skill-desc").value = sk.desc || "";
