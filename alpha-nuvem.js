@@ -31,7 +31,7 @@
   });
   const auth = firebase.auth();
   const doc = firebase.firestore().collection("fichas").doc(PERSONAGEM);
-  let parar = null, pronto = false, aplicando = false, vista = "", timer, ouvirMestre = null;
+  let parar = null, pronto = false, aplicando = false, timer, ouvirMestre = null;
 
   // Só as rolagens do jogador vão para o mural do Mestre.
   const mostrar = window.showDiceResult;
