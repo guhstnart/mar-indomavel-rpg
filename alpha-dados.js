@@ -142,7 +142,11 @@
       som(classe === "crit" ? [523, 659, 784, 1047] : classe ? [220, 165, 110] : [440, 660], classe === "falha" ? "sawtooth" : "triangle");
     })(ini);
   }
-  window.showDiceResult = function (texto, curto) { mostrar(texto, curto); animar(texto); };
+  window.showDiceResult = function (texto, curto) {
+    window.registrarEvento?.("rolagem", texto, { resumo: curto || "" });
+    mostrar(texto, curto);
+    animar(texto);
+  };
 
   function moeda(cara, mini) {
     const nome = cara ? "CARA" : "COROA";
