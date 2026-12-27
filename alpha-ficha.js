@@ -79,10 +79,10 @@ const DEFAULT_DATA = {
   attributes: {
     FOR: { base: 16, bonus: 3 },
     DES: { base: 20, bonus: 5 },
-    CON: { base: 14, bonus: 1 },
+    CON: { base: 14, bonus: 2 },
     INT: { base: 15, bonus: 2 },
-    SAB: { base: 17, bonus: 4 },
-    CAR: { base: 7, bonus: -1 }
+    SAB: { base: 17, bonus: 3 },
+    CAR: { base: 7, bonus: -2 }
   },
   racePassives: [
     {
@@ -320,7 +320,6 @@ function saveState() {
 function calcBonusFromBase(val) {
   const n = Number(val);
   if (Number.isNaN(n)) return 0;
-  if (n >= 10) return Math.floor((n - 11) / 2);
   return Math.floor((n - 10) / 2);
 }
 
