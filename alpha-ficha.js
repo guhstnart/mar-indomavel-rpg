@@ -1092,6 +1092,7 @@ function renderSkills() {
   if (!Array.isArray(state.learnableSkills)) state.learnableSkills = [];
 
   document.getElementById("enabled-count").textContent = state.enabledSkills.length;
+  document.getElementById("max-skills-value").textContent = Math.max(0, Number(state.maxSkills) || 0);
   document.getElementById("memory-count").textContent = state.memorySkills.length;
   document.getElementById("learnable-count").textContent = state.learnableSkills.length;
 
@@ -1273,6 +1274,14 @@ function setupActions() {
   });
 
   document.getElementById("btn-add-skill").addEventListener("click", openNewSkillModal);
+
+  const adjustSkillLimit = (amount) => {
+    state.maxSkills = Math.max(0, Number(state.maxSkills) || 0) + amount;
+    document.getElementById("max-skills-value").textContent = state.maxSkills;
+    saveState();
+  };
+  document.getElementById("btn-decrease-skill-limit").addEventListener("click", () => adjustSkillLimit(-1));
+  document.getElementById("btn-increase-skill-limit").addEventListener("click", () => adjustSkillLimit(1));
 
   ["enabled", "memory", "learnable"].forEach((zone) => {
     const toggle = document.getElementById(`skill-search-toggle-${zone}`);
