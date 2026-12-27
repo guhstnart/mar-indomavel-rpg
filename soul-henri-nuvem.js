@@ -1,7 +1,7 @@
 // Login e sincronização pelo Firebase. Carregar por último.
 (function () {
   const PERSONAGEM = "soul-henri", DOMINIO = "@marindomavel.com";
-  const SYNC_BASE_KEY = "mar_indomavel_sync_base_alpha_v1";
+  const SYNC_BASE_KEY = "mar_indomavel_sync_base_soul_henri_v1";
   const LOCAIS = ["galeria", "retratoId", "fundoId"]; // imagens ficam em cada PC
   window.FIREBASE_AUTH_ENABLED = true;
   const form = document.getElementById("lock-form");
