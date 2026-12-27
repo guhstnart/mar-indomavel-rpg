@@ -3486,3 +3486,84 @@ textarea::placeholder {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Refinos de especificidade para componentes que recebem CSS dinâmico após o carregamento. */
+#sheet-app #tab-galeria button {
+  min-height: 38px;
+  font: 700 .78rem Inter, "Segoe UI", sans-serif;
+  background: rgba(255, 255, 255, .045);
+  color: #dfe7e3;
+  border: 1px solid rgba(130, 162, 173, .25);
+  border-radius: 8px;
+  padding: .55rem .85rem;
+}
+
+#sheet-app #tab-galeria button:hover {
+  border-color: rgba(216, 185, 120, .62);
+  background: rgba(216, 185, 120, .08);
+}
+
+#sheet-app #tab-galeria button.on {
+  background: rgba(216, 185, 120, .17);
+  color: #f1d9a6;
+  border-color: rgba(216, 185, 120, .58);
+}
+
+#sheet-app #tab-galeria button.perigo {
+  color: #efa19a;
+  border-color: rgba(215, 105, 96, .3);
+}
+
+body .rola {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(45, 91, 110, .3), transparent 48%),
+    rgba(3, 13, 21, .94);
+  color: #f2eee5;
+}
+
+body .rola article {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(47, 88, 105, .8), transparent 68%),
+    linear-gradient(155deg, #173448, #0a1d2a 72%);
+  border: 2px solid #d8b978;
+  border-radius: 24px;
+  box-shadow: 0 0 0 5px rgba(8, 23, 34, .95), 0 0 0 6px rgba(216, 185, 120, .45), 0 24px 70px rgba(0, 0, 0, .68);
+}
+
+body .rola h3 {
+  color: #f0dfbd;
+  font-family: "Palatino Linotype", Georgia, serif;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+
+body .rola small {
+  color: #c0cdd0;
+  letter-spacing: .16em;
+  font-size: .68rem;
+}
+
+body .rola strong {
+  color: #fff8e9;
+  font-size: clamp(2rem, 6vw, 2.55rem);
+  font-variant-numeric: tabular-nums;
+}
+
+body .rola hr {
+  background: linear-gradient(90deg, transparent, rgba(216, 185, 120, .9), transparent);
+  height: 1px;
+}
+
+body .rola section {
+  background: radial-gradient(ellipse, rgba(216, 185, 120, .09), transparent 70%);
+}
+
+body .rola.crit article {
+  border-color: #6ab9f1;
+  box-shadow: 0 0 0 5px rgba(8, 23, 34, .95), 0 0 0 6px rgba(106, 185, 241, .55), 0 0 54px rgba(58, 168, 255, .22);
+}
+
+body .rola.falha article {
+  border-color: #e36d68;
+  box-shadow: 0 0 0 5px rgba(8, 23, 34, .95), 0 0 0 6px rgba(227, 109, 104, .48), 0 0 54px rgba(227, 109, 104, .2);
+}
