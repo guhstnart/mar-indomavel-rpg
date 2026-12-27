@@ -61,6 +61,20 @@
 
   const ler = p => p.reduce((o, k) => o?.[k], state);
 
+  function localizarDesfazer(id) {
+    return (state.historico || []).find(e => String(e.id) === String(id)) || null;
+  }
+  function executarDesfazer(id, botao) {
+    const entrada = localizarDesfazer(id);
+    if (!entrada) {
+      alert("Esta alteração não está mais disponível para desfazer. Atualize o histórico.");
+      return;
+    }
+    if (botao) { botao.disabled = true; botao.textContent = "Desfazendo…"; }
+    desfazer(entrada);
+  }
+
+
   function desfazer(entrada) {
     try {
       if (!entrada || !(state.historico || []).includes(entrada)) {
@@ -116,6 +130,14 @@
     desenhar();
   };
 
+  lista.addEventListener("click", ev => {
+    const alvo = ev.target instanceof Element ? ev.target.closest("button[data-undo-id]") : null;
+    if (!alvo || !lista.contains(alvo)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    executarDesfazer(alvo.dataset.undoId, alvo);
+  }, true);
+
   const txt = v => {
     if (v === undefined || v === "") return "vazio";
     if (Array.isArray(v)) return v.map(i => i?.name || i?.nome || txt(i)).join(", ") || "vazio";
@@ -168,16 +190,12 @@
         ? itens.find(x => x.id === e.undoId)
         : itens.find(x => x.t === e.t && x.r === e.r);
       if (entrada && !e.desfeito) {
+        if (!entrada.id) entrada.id = "hist-" + String(entrada.t) + "-" + Math.random().toString(36).slice(2);
         const b = novoEl("button", "Desfazer");
         b.type = "button";
         b.className = "hist-undo";
-        b.onclick = ev => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          b.disabled = true;
-          b.textContent = "Desfazendo…";
-          desfazer(entrada);
-        };
+        b.dataset.undoId = String(entrada.id);
+        b.setAttribute("aria-label", "Desfazer esta alteração");
         li.append(b);
       } else if (e.desfeito) {
         const status = novoEl("small", "✓ Ação desfeita");
