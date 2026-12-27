@@ -106,7 +106,7 @@
     if (state.attributes && typeof state.attributes === "object") {
       Object.values(state.attributes).forEach(data => {
         if (data && data.base !== undefined) {
-          data.bonus = window.calcBonusFromBase(data.base);
+          data.bonus = Math.floor((Number(data.base) - 10) / 2);
         }
       });
     }
