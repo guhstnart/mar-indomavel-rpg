@@ -8,6 +8,17 @@
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const foto = () => { const s = clone(state); delete s.historico; return s; };
   const papel = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "master" ? "master" : "player";
+  const eventos = () => {
+    if (!Array.isArray(state.registroEventos)) state.registroEventos = [];
+    return state.registroEventos;
+  };
+  window.registrarEvento = function (tipo, descricao, detalhes = {}) {
+    const lista = eventos();
+    lista.unshift({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), t: Date.now(), r: papel(), tipo: String(tipo || "alteração"), descricao: String(descricao || "Evento registrado"), detalhes: clone(detalhes) });
+    lista.length = Math.min(lista.length, 500);
+    salvar();
+    desenhar();
+  };
   let ref = state, antes = foto();
 
   const obj = v => v !== null && typeof v === "object";
@@ -22,7 +33,13 @@
 
   window.saveState = function () {
     // Importar/restaurar troca o objeto inteiro: não é uma edição.
-    if (state !== ref) { ref = state; antes = foto(); salvar(); desenhar(); return; }
+    if (state !== ref) {
+      ref = state; antes = foto();
+      const lista = eventos();
+      lista.unshift({ id: String(Date.now()) + "-import", t: Date.now(), r: papel(), tipo: "importação", descricao: "Ficha importada ou restaurada" });
+      lista.length = Math.min(lista.length, 500);
+      salvar(); desenhar(); return;
+    }
     const agora = foto(), c = diff(antes, agora, [], []);
     antes = agora;
     if (c.length) {
@@ -35,6 +52,9 @@
         if (igual(u.c[0][1], u.c[0][2])) h.shift();
       } else h.unshift({ t, r, c });
       h.length = Math.min(h.length, 100);
+      const lista = eventos();
+      lista.unshift({ id: String(t) + "-" + Math.random().toString(36).slice(2), t, r, tipo: "alteração", descricao: frases(c).join(" | "), detalhes: { quantidade: c.length } });
+      lista.length = Math.min(lista.length, 500);
     }
     salvar(); desenhar();
   };
@@ -102,13 +122,22 @@
   function desenhar() {
     if (lista.hidden) return;
     const itens = (state.historico || []).filter(e => e.r === (papel() === "master" ? aba : "player"));
+    const registros = eventos().filter(e => e.r === (papel() === "master" ? aba : "player"));
     const abas = document.createElement("li");
     if (papel() === "master") [["player", "Jogador"], ["master", "👑 Mestre"]].forEach(([r, t]) => {
       const b = novoEl("button", (aba === r ? "● " : "") + t);
       b.type = "button"; b.onclick = ev => { ev.stopPropagation(); aba = r; desenhar(); };
       abas.append(b, " ");
     });
-    lista.replaceChildren(...itens.map(e => {
+    const tituloEventos = novoEl("li", "REGISTRO DE EVENTOS");
+    tituloEventos.style.cssText = "font-weight:700;color:#e0b35a;letter-spacing:1px";
+    const cardsEventos = registros.map(e => {
+      const li = document.createElement("li");
+      li.append(novoEl("small", (e.tipo || "evento").toUpperCase() + " · " + new Date(e.t).toLocaleString("pt-BR")));
+      li.append(novoEl("div", e.descricao));
+      return li;
+    });
+    lista.replaceChildren(tituloEventos, ...cardsEventos, novoEl("li", "ALTERAÇÕES DESFAZÍVEIS"), ...itens.map(e => {
       const li = document.createElement("li");
       li.append(novoEl("small", (e.r === "master" ? "👑 " : "") + new Date(e.t).toLocaleString("pt-BR")));
       frases(e.c).forEach(f => li.append(novoEl("div", f)));
@@ -118,7 +147,7 @@
       return li;
     }));
     if (papel() === "master") lista.prepend(abas);
-    if (!itens.length) lista.append(novoEl("li", "Nenhuma alteração ainda."));
+    if (!itens.length && !registros.length) lista.append(novoEl("li", "Nenhuma alteração ainda."));
   }
   // Fica logo abaixo do cabeçalho e sobe junto até o topo ao rolar.
   const barra = document.getElementById("btn-lock")?.closest("header, .topbar, .app-header");
