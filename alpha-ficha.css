@@ -1101,6 +1101,44 @@ body.is-dragging-skill * {
   margin-bottom: 1.15rem;
 }
 
+.skill-limit-box {
+  max-width: 390px;
+  text-align: center;
+  border-top: 4px solid #d6a34a;
+  padding: 1.6rem;
+}
+
+.skill-limit-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d6a34a;
+  border-radius: 50%;
+  color: #f0c674;
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.skill-limit-box h3 {
+  color: #f0c674;
+  margin-bottom: 0.55rem;
+  font-size: 1.12rem;
+}
+
+.skill-limit-box p {
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
+}
+
+.skill-limit-box .modal-actions {
+  justify-content: center;
+}
+
 .edit-skill-box {
   max-width: 540px;
   border-top: 4px solid #2dd4bf;
