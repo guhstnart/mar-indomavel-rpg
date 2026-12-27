@@ -14,9 +14,10 @@
 @keyframes garra-clarao{from{opacity:1}to{opacity:0}}
 .garra-flash{position:absolute;inset:0;background:#bfeaff;opacity:0;animation:garra-flash .3s ease-out both}
 @keyframes garra-flash{30%{opacity:.28}100%{opacity:0}}
-.garra-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #38bdf8) drop-shadow(0 0 22px #0ea5e9);animation:garra-risca .18s ease-out var(--d) both,garra-some .4s ease-in calc(.55s + var(--d)) forwards}
+.garra-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 8px #38bdf8);will-change:clip-path,opacity;animation:garra-risca .18s ease-out var(--d) both,garra-some .4s ease-in calc(.55s + var(--d)) forwards}
 @keyframes garra-risca{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes garra-some{to{opacity:0}}
+.garra-wrap.espera *{animation-play-state:paused!important}.garra-wrap .garra-faixa *{backdrop-filter:none!important;animation:none!important}
 .garra-marca{fill:#eaf9ff}
 .garra-raio,.garra-nucleo,.garra-ramo{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:garra-pisca .26s steps(1) 3}
 .garra-raio{stroke:#38bdf8;stroke-width:4}
@@ -159,7 +160,7 @@
 
     const senha = lock.querySelector("input");
     const wrap = document.createElement("div");
-    wrap.className = "garra-wrap";
+    wrap.className = "garra-wrap espera";
     wrap.setAttribute("aria-hidden", "true");
     wrap.innerHTML = '<div class="garra-brilho"></div>';
 
@@ -177,9 +178,12 @@
     RISCOS.forEach((a, i) => wrap.insertAdjacentHTML("beforeend", svgDoRisco(a, i * 0.08)));
 
     document.body.appendChild(wrap);
-    somDaGarra();
-    abrirFicha(); // a ficha já aparece por baixo e é revelada pelas faixas
-    setTimeout(() => wrap.remove(), 1450);
+    abrirFicha(); // monta a ficha por baixo, com a animação ainda parada
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      wrap.classList.remove("espera");
+      somDaGarra();
+      setTimeout(() => wrap.remove(), 1450);
+    }));
   }
 
   const original = window.unlockSheet;

@@ -31,12 +31,15 @@
   });
   const auth = firebase.auth();
   const doc = firebase.firestore().collection("fichas").doc(PERSONAGEM);
-  let parar = null, pronto = false, aplicando = false, vista = "", timer;
+  let parar = null, pronto = false, aplicando = false, vista = "", timer, ouvirMestre = null;
 
   // Só as rolagens do jogador vão para o mural do Mestre.
   const mostrar = window.showDiceResult;
   window.showDiceResult = function (texto, curto) {
     mostrar(texto, curto);
+    window.registrarRolagem(texto);
+  };
+  window.registrarRolagem = texto => {
     if (!auth.currentUser || auth.currentUser.email !== PERSONAGEM + DOMINIO) return;
     doc.set({ rolagens: firebase.firestore.FieldValue.arrayUnion({ t: Date.now(), texto }) }, { merge: true })
       .then(() => status("Rolagem enviada ✓")).catch(e => status("Rolagem não enviada: " + e.code));
@@ -47,8 +50,10 @@
     if (nome !== PERSONAGEM && nome !== "mestre") return avisar("Este usuário não tem acesso a esta ficha.");
     try {
       erro.hidden = true;
+      avisar("Entrando…");
       await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
       await auth.signInWithEmailAndPassword(nome + DOMINIO, senha.value);
+      erro.hidden = true;
       window.unlockSheet(nome === "mestre" ? "master" : "player");
     } catch (e) {
       avisar(e.code === "auth/network-request-failed" ? "Sem internet." : "Usuário ou senha incorretos.");
@@ -104,9 +109,18 @@
 
   auth.onAuthStateChanged(user => {
     if (parar) { parar(); parar = null; }
-    pronto = false; vista = ""; clearTimeout(timer);
+    pronto = false; vista = "";
+    if (ouvirMestre) { ouvirMestre(); ouvirMestre = null; }
     if (user) {
-      const espera = setTimeout(() => { parar = doc.onSnapshot(receber, e => status("falhou: " + e.code)); }, 1600);
+      let ultima = null;
+      ouvirMestre = doc.onSnapshot(snap => {
+        const m = snap.data()?.mestreRolou;
+        if (ultima !== null && m && m.t !== ultima) window.animarRemoto(m.texto);
+        ultima = m?.t || 0;
+      }, e => status("falhou: " + e.code));
+    } clearTimeout(timer);
+    if (user) {
+      const espera = setTimeout(() => { parar = doc.onSnapshot(receber, e => status("falhou: " + e.code)); }, 2400);
       parar = () => clearTimeout(espera);
     } else if (sessionStorage.getItem(AUTH_SESSION_KEY)) window.lockSheet();
   });

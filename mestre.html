@@ -72,7 +72,11 @@ function detalhes(f) {
   });
   const fechar = el("button", "✕ Fechar"); fechar.onclick = () => dlg.close();
   abas.append(fechar);
-  dlg.replaceChildren(el("h2", f.name), abas, corpo);
+  const status = el("div", "", "dados");
+  [["PP", f.pp], ["FV", f.fv], ["Deslocamento", f.speed]].forEach(([r, v]) => {
+    const s = el("div", "", "selo"); s.append(r, el("b", v ?? "—")); status.append(s);
+  });
+  dlg.replaceChildren(el("h2", f.name), status, el("br"), abas, corpo);
   listas[0].click(); dlg.showModal();
 }
 function mural() {
@@ -114,7 +118,8 @@ function cartao(id, f) {
   mais.onclick = () => detalhes(f);
   link.href = encodeURIComponent(id) + ".html";
   acoes.append(mais, link);
-  c.append(topo, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
+  const bolsa = el("div", "", "caixa"); bolsa.append(el("span", "💰 Berries", "rotulo"), `B$ ${Number(f.berries || 0).toLocaleString("pt-BR")}`);
+  c.append(topo, bolsa, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {

@@ -167,10 +167,14 @@
     el.onclick = () => el.classList.contains("fim") ? el.remove() : voo.finish();
     if (mini) setTimeout(() => el.remove(), 6000);
   }
-  window.animarRemoto = texto => texto.startsWith("Moeda") ? moeda(texto.includes("CARA"), true) : animar(texto, true);
+  window.animarRemoto = texto => {
+    texto.startsWith("Moeda") ? moeda(texto.includes("CARA"), true) : animar(texto, true);
+    const titulo = document.querySelector(".rola.mini h3");
+    if (titulo) titulo.textContent = "👑 Mestre rolando";
+  };
   st.textContent += `.moeda{position:relative;width:140px;height:140px;margin:70px 0 20px;transform-style:preserve-3d}.moeda span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-size:78px;color:#3a2a0c;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c8962f 55%,#6e4d12);border:6px double #5a3f10;backface-visibility:hidden}.moeda span+span{transform:rotateX(180deg)}
 .moeda{width:170px;height:170px}.moeda span{background:none;border:0;filter:drop-shadow(0 8px 6px #000a)}.moeda svg{width:100%}
-.rola.mini{inset:12px auto auto 12px;padding:0;background:none;z-index:9100;zoom:.5;width:440px}.rola.mini canvas{width:200px}`;
+.rola.mini{inset:12px auto auto 12px;padding:0;background:none;z-index:10050;width:440px;transform:scale(.6);transform-origin:top left}.rola.mini canvas{width:200px}`;
 
   // Campo de rolagem livre: 3d4+2 = três d4 mais 2.
   const barra = document.getElementById("btn-ataque-basico")?.parentElement;
