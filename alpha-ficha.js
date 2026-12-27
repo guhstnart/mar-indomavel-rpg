@@ -684,7 +684,7 @@ function cleanupPointerDrag() {
 
 function setupGlobalPointerDrag() {
   document.addEventListener("selectstart", (e) => {
-    if (pointerDrag || e.target.closest(".skill-card")) {
+    if (pointerDrag || (e.target instanceof Element && e.target.closest(".skill-card"))) {
       e.preventDefault();
     }
   });
@@ -1414,7 +1414,7 @@ function attachItemRowDragHandlers() {
 
 function setupGlobalItemPointerDrag() {
   document.addEventListener("selectstart", (e) => {
-    if (pointerItemDrag || e.target.closest(".inv-row-draggable")) {
+    if (pointerItemDrag || (e.target instanceof Element && e.target.closest(".inv-row-draggable"))) {
       e.preventDefault();
     }
   });
