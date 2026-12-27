@@ -288,33 +288,40 @@
             </label>
             <span class="skill-results" id="skill-results-enabled" aria-live="polite"></span>
           </div>
-          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Skills habilitadas">
-            <label class="skill-search-wrap">
-              <span class="skill-tool-label">Pesquisar habilidade</span>
-              <input type="search" id="skill-search-enabled" class="skill-search" placeholder="Digite nome, efeito, custo..." autocomplete="off">
-            </label>
-            <label class="skill-filter-wrap">
-              <span class="skill-tool-label">Tipo</span>
-              <select id="skill-type-filter-enabled" class="skill-type-filter">
-                <option value="all">Todos os tipos</option><option value="active">Ativas</option><option value="passive">Passivas</option><option value="other">Outros</option>
-              </select>
-            </label>
-            <label class="skill-filter-wrap skill-category-filter-wrap">
-              <span class="skill-tool-label">Categoria</span>
-              <select id="skill-category-filter-enabled" class="skill-category-filter">
-                <option value="all">Todas as categorias</option><option value="uncategorized">Sem categoria</option>
-            <option value="Combate">Combate</option>
-            <option value="Defesa">Defesa</option>
-            <option value="Suporte">Suporte</option>
-            <option value="Movimentação">Movimentação</option>
-            <option value="Percepção">Percepção</option>
-            <option value="Utilidade">Utilidade</option>
-            <option value="Profissão">Profissão</option>
-            <option value="Outro">Outro</option>
-              </select>
-            </label>
-            <span class="skill-results" id="skill-results-enabled" aria-live="polite"></span>
-          </div>
+          <div class="skill-search-control">
+              <button type="button" class="btn btn-secondary skill-search-toggle" id="skill-search-toggle-enabled" aria-expanded="false" aria-controls="skill-tools-enabled">
+                <span aria-hidden="true">⌕</span> Buscar e filtrar
+              </button>
+              <div class="skill-tools" id="skill-tools-enabled" role="search" aria-label="Buscar e filtrar Skills habilitadas" hidden>
+                <label class="skill-search-wrap">
+                  <span class="skill-tool-label">Pesquisar habilidade</span>
+                  <input type="search" id="skill-search-enabled" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+                </label>
+                <label class="skill-filter-wrap">
+                  <span class="skill-tool-label">Tipo</span>
+                  <select id="skill-type-filter-enabled" class="skill-type-filter">
+                    <option value="all">Todos os tipos</option>
+                    <option value="active">Ativas</option>
+                    <option value="passive">Passivas</option>
+                    <option value="other">Outros</option>
+                  </select>
+                </label>
+                <label class="skill-filter-wrap skill-category-filter-wrap">
+                  <span class="skill-tool-label">Categoria</span>
+                  <select id="skill-category-filter-enabled" class="skill-category-filter"><option value="all">Todas as categorias</option>
+                  <option value="uncategorized">Sem categoria</option>
+                  <option value="Combate">Combate</option>
+                  <option value="Defesa">Defesa</option>
+                  <option value="Suporte">Suporte</option>
+                  <option value="Movimentação">Movimentação</option>
+                  <option value="Percepção">Percepção</option>
+                  <option value="Utilidade">Utilidade</option>
+                  <option value="Profissão">Profissão</option>
+                  <option value="Outro">Outro</option></select>
+                </label>
+                <span class="skill-results" id="skill-results-enabled" aria-live="polite"></span>
+              </div>
+            </div>
           <div id="enabled-skills-list" class="skills-grid drop-list" data-zone="enabled"></div>
         </div>
 
@@ -342,33 +349,40 @@
             </label>
             <span class="skill-results" id="skill-results-memory" aria-live="polite"></span>
           </div>
-          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Biblioteca de Memória">
-            <label class="skill-search-wrap">
-              <span class="skill-tool-label">Pesquisar habilidade</span>
-              <input type="search" id="skill-search-memory" class="skill-search" placeholder="Digite nome, efeito, custo..." autocomplete="off">
-            </label>
-            <label class="skill-filter-wrap">
-              <span class="skill-tool-label">Tipo</span>
-              <select id="skill-type-filter-memory" class="skill-type-filter">
-                <option value="all">Todos os tipos</option><option value="active">Ativas</option><option value="passive">Passivas</option><option value="other">Outros</option>
-              </select>
-            </label>
-            <label class="skill-filter-wrap skill-category-filter-wrap">
-              <span class="skill-tool-label">Categoria</span>
-              <select id="skill-category-filter-memory" class="skill-category-filter">
-                <option value="all">Todas as categorias</option><option value="uncategorized">Sem categoria</option>
-            <option value="Combate">Combate</option>
-            <option value="Defesa">Defesa</option>
-            <option value="Suporte">Suporte</option>
-            <option value="Movimentação">Movimentação</option>
-            <option value="Percepção">Percepção</option>
-            <option value="Utilidade">Utilidade</option>
-            <option value="Profissão">Profissão</option>
-            <option value="Outro">Outro</option>
-              </select>
-            </label>
-            <span class="skill-results" id="skill-results-memory" aria-live="polite"></span>
-          </div>
+          <div class="skill-search-control">
+              <button type="button" class="btn btn-secondary skill-search-toggle" id="skill-search-toggle-memory" aria-expanded="false" aria-controls="skill-tools-memory">
+                <span aria-hidden="true">⌕</span> Buscar e filtrar
+              </button>
+              <div class="skill-tools" id="skill-tools-memory" role="search" aria-label="Buscar e filtrar Biblioteca de Memória" hidden>
+                <label class="skill-search-wrap">
+                  <span class="skill-tool-label">Pesquisar habilidade</span>
+                  <input type="search" id="skill-search-memory" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+                </label>
+                <label class="skill-filter-wrap">
+                  <span class="skill-tool-label">Tipo</span>
+                  <select id="skill-type-filter-memory" class="skill-type-filter">
+                    <option value="all">Todos os tipos</option>
+                    <option value="active">Ativas</option>
+                    <option value="passive">Passivas</option>
+                    <option value="other">Outros</option>
+                  </select>
+                </label>
+                <label class="skill-filter-wrap skill-category-filter-wrap">
+                  <span class="skill-tool-label">Categoria</span>
+                  <select id="skill-category-filter-memory" class="skill-category-filter"><option value="all">Todas as categorias</option>
+                  <option value="uncategorized">Sem categoria</option>
+                  <option value="Combate">Combate</option>
+                  <option value="Defesa">Defesa</option>
+                  <option value="Suporte">Suporte</option>
+                  <option value="Movimentação">Movimentação</option>
+                  <option value="Percepção">Percepção</option>
+                  <option value="Utilidade">Utilidade</option>
+                  <option value="Profissão">Profissão</option>
+                  <option value="Outro">Outro</option></select>
+                </label>
+                <span class="skill-results" id="skill-results-memory" aria-live="polite"></span>
+              </div>
+            </div>
           <div id="memory-skills-list" class="skills-grid drop-list" data-zone="memory"></div>
         </div>
 
@@ -394,33 +408,40 @@
             </label>
             <span class="skill-results" id="skill-results-learnable" aria-live="polite"></span>
           </div>
-          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Árvore de Skills">
-            <label class="skill-search-wrap">
-              <span class="skill-tool-label">Pesquisar habilidade</span>
-              <input type="search" id="skill-search-learnable" class="skill-search" placeholder="Digite nome, efeito, custo..." autocomplete="off">
-            </label>
-            <label class="skill-filter-wrap">
-              <span class="skill-tool-label">Tipo</span>
-              <select id="skill-type-filter-learnable" class="skill-type-filter">
-                <option value="all">Todos os tipos</option><option value="active">Ativas</option><option value="passive">Passivas</option><option value="other">Outros</option>
-              </select>
-            </label>
-            <label class="skill-filter-wrap skill-category-filter-wrap">
-              <span class="skill-tool-label">Categoria</span>
-              <select id="skill-category-filter-learnable" class="skill-category-filter">
-                <option value="all">Todas as categorias</option><option value="uncategorized">Sem categoria</option>
-            <option value="Combate">Combate</option>
-            <option value="Defesa">Defesa</option>
-            <option value="Suporte">Suporte</option>
-            <option value="Movimentação">Movimentação</option>
-            <option value="Percepção">Percepção</option>
-            <option value="Utilidade">Utilidade</option>
-            <option value="Profissão">Profissão</option>
-            <option value="Outro">Outro</option>
-              </select>
-            </label>
-            <span class="skill-results" id="skill-results-learnable" aria-live="polite"></span>
-          </div>
+          <div class="skill-search-control">
+              <button type="button" class="btn btn-secondary skill-search-toggle" id="skill-search-toggle-learnable" aria-expanded="false" aria-controls="skill-tools-learnable">
+                <span aria-hidden="true">⌕</span> Buscar e filtrar
+              </button>
+              <div class="skill-tools" id="skill-tools-learnable" role="search" aria-label="Buscar e filtrar Árvore de Skills" hidden>
+                <label class="skill-search-wrap">
+                  <span class="skill-tool-label">Pesquisar habilidade</span>
+                  <input type="search" id="skill-search-learnable" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+                </label>
+                <label class="skill-filter-wrap">
+                  <span class="skill-tool-label">Tipo</span>
+                  <select id="skill-type-filter-learnable" class="skill-type-filter">
+                    <option value="all">Todos os tipos</option>
+                    <option value="active">Ativas</option>
+                    <option value="passive">Passivas</option>
+                    <option value="other">Outros</option>
+                  </select>
+                </label>
+                <label class="skill-filter-wrap skill-category-filter-wrap">
+                  <span class="skill-tool-label">Categoria</span>
+                  <select id="skill-category-filter-learnable" class="skill-category-filter"><option value="all">Todas as categorias</option>
+                  <option value="uncategorized">Sem categoria</option>
+                  <option value="Combate">Combate</option>
+                  <option value="Defesa">Defesa</option>
+                  <option value="Suporte">Suporte</option>
+                  <option value="Movimentação">Movimentação</option>
+                  <option value="Percepção">Percepção</option>
+                  <option value="Utilidade">Utilidade</option>
+                  <option value="Profissão">Profissão</option>
+                  <option value="Outro">Outro</option></select>
+                </label>
+                <span class="skill-results" id="skill-results-learnable" aria-live="polite"></span>
+              </div>
+            </div>
           <div id="learnable-skills-list" class="skills-grid drop-list" data-zone="learnable"></div>
         </div>
       </section>
@@ -561,7 +582,16 @@
         <div class="skill-form-grid">
           <div class="field-group">
             <label for="edit-skill-type">Tipo / Execução</label>
-            <input type="text" id="edit-skill-type" placeholder="Ex: Passiva, Ação Padrão...">
+            <select id="edit-skill-type" required>
+              <option value="Ativa">Ativa</option>
+              <option value="Habilidade Ativa">Habilidade Ativa</option>
+              <option value="Passiva">Passiva</option>
+              <option value="Habilidade Passiva">Habilidade Passiva</option>
+              <option value="Reação">Reação</option>
+              <option value="Ação Bônus">Ação Bônus</option>
+              <option value="Especial">Especial</option>
+              <option value="Outro">Outro</option>
+            </select>
           </div>
           <div class="field-group">
             <label for="edit-skill-category">Categoria</label>
