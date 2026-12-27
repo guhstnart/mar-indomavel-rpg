@@ -1560,3 +1560,49 @@ body.is-dragging-item * {
   .skill-actions { justify-content: stretch; }
   .skill-actions .btn-mini { flex: 1 1 auto; min-height: 36px; }
 }
+
+
+/* Modal de habilidades: centralização real, formulário e estados hidden */
+.modal-backdrop[hidden] { display: none !important; }
+#edit-skill-modal { overflow-y: auto; align-items: center; }
+.edit-skill-box {
+  width: min(100%, 650px);
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+  margin: auto;
+  border-top-color: var(--gold);
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+.edit-skill-box h3 { color: var(--gold); font-size: 1.25rem; }
+.edit-skill-form { gap: 1rem; }
+.skill-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.85rem; }
+.edit-skill-form .field-group { min-width: 0; }
+.edit-skill-form input, .edit-skill-form select, .edit-skill-form textarea {
+  width: 100%; box-sizing: border-box;
+}
+.edit-skill-form textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+.edit-skill-form label { display: block; margin-bottom: 0.35rem; font-weight: 650; color: #e5e7eb; }
+.edit-skill-form .modal-actions {
+  position: sticky; bottom: -1.65rem; background: var(--bg-card);
+  padding: 0.8rem 0 0.15rem; border-top: 1px solid var(--border-color);
+}
+.skill-category-filter-wrap { flex: 0 1 175px; }
+.skill-category-filter {
+  width: 100%; min-height: 38px; border: 1px solid var(--border-color);
+  border-radius: 7px; background: #151519; color: var(--text-main);
+  padding: 0.48rem 0.65rem; font: inherit; font-size: 0.84rem;
+}
+.skill-delete { border: 1px solid rgba(248,113,113,.5) !important; color: #fca5a5 !important; }
+.skill-delete:hover { background: rgba(127,29,29,.3) !important; border-color: #f87171 !important; }
+.skill-category-chip {
+  display: inline-flex; align-items: center; width: fit-content; margin-top: .45rem;
+  padding: .18rem .55rem; border-radius: 999px; border: 1px solid rgba(229,184,75,.28);
+  background: rgba(229,184,75,.08); color: #e8c978; font-size: .7rem; font-weight: 700;
+}
+@media (max-width: 600px) {
+  .skill-form-grid { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .edit-skill-box { max-height: 92vh; }
+  .edit-skill-form .modal-actions { bottom: -1rem; flex-direction: column-reverse; }
+  .edit-skill-form .modal-actions .btn { width: 100%; min-height: 42px; }
+  .skill-category-filter-wrap { flex: 1 1 130px; }
+}
