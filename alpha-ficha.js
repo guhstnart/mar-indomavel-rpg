@@ -353,7 +353,20 @@ function renderSimpleFields() {
     if (state[key] !== undefined) {
       el.value = state[key];
     }
-    el.addEventListener("input", () => {
+    const eventName = key === "slotsMax" ? "change" : "input";
+    el.addEventListener(eventName, () => {
+      if (key === "slotsMax") {
+        const novoLimite = Math.max(0, Number(el.value) || 0);
+        const ocupados = getPersonalSlotsUsed();
+        if (novoLimite < ocupados) {
+          el.value = state.slotsMax;
+          alert(`O limite não pode ser menor que os ${ocupados} slots já ocupados no inventário pessoal.`);
+          return;
+        }
+        state.slotsMax = novoLimite;
+        saveState();
+        return;
+      }
       state[key] = el.type === "number" ? Number(el.value) : el.value;
       if (key === "hpAtual" || key === "hpMax" || key === "stAtual" || key === "stMax") {
         updateBars();
@@ -1016,11 +1029,31 @@ function renderSkills() {
   }
 }
 
-function updateSlotCount() {
-  const totalSlots = state.inventory.reduce((acc, item) => {
+function getPersonalSlotsUsed() {
+  return (state.inventory || []).reduce((acc, item) => {
     if (item.status === "Equipado" || item.status === "Guardado no Navio") return acc;
-    return acc + (Number(item.slots) || 0);
+    return acc + Math.max(0, Number(item.slots) || 0);
   }, 0);
+}
+
+function canFitPersonalSlots(slots, excludeIndex = -1) {
+  const itemExcluido = excludeIndex >= 0 ? state.inventory[excludeIndex] : null;
+  const ocupadosSemItem = getPersonalSlotsUsed() -
+    (itemExcluido && itemExcluido.status !== "Equipado" && itemExcluido.status !== "Guardado no Navio"
+      ? Math.max(0, Number(itemExcluido.slots) || 0) : 0);
+  const limite = Math.max(0, Number(state.slotsMax) || 0);
+  return ocupadosSemItem + Math.max(0, Number(slots) || 0) <= limite;
+}
+
+function alertPersonalCapacity() {
+  const ocupados = getPersonalSlotsUsed();
+  const limite = Math.max(0, Number(state.slotsMax) || 0);
+  const disponiveis = Math.max(0, limite - ocupados);
+  alert(`Inventário pessoal cheio. Você ocupa ${ocupados}/${limite} slots e ainda tem ${disponiveis} disponíveis.`);
+}
+
+function updateSlotCount() {
+  const totalSlots = getPersonalSlotsUsed();
   document.getElementById("slots-used").textContent = totalSlots;
 
   const shipItems = state.inventory.filter((item) => item.status === "Guardado no Navio");
@@ -1062,10 +1095,31 @@ function buildInventoryRow(item, idx, rerenderOnStatusChange = false, zoneName =
   `;
 
   tr.querySelectorAll("input, select").forEach((inp) => {
-    const evtName = inp.tagName === "SELECT" ? "change" : "input";
+    const k = inp.dataset.k;
+    const evtName = inp.tagName === "SELECT" || k === "slots" ? "change" : "input";
     inp.addEventListener(evtName, () => {
-      const k = inp.dataset.k;
-      state.inventory[idx][k] = k === "slots" ? Number(inp.value) || 0 : inp.value;
+      const itemAtual = state.inventory[idx];
+      if (!itemAtual) return;
+      const valorAnterior = itemAtual[k];
+      const novoValor = k === "slots" ? Math.max(0, Number(inp.value) || 0) : inp.value;
+
+      if (k === "status" && novoValor === "No Inventário" &&
+          itemAtual.status !== "No Inventário" &&
+          !canFitPersonalSlots(itemAtual.slots, idx)) {
+        inp.value = itemAtual.status;
+        alertPersonalCapacity();
+        return;
+      }
+
+      if (k === "slots" && itemAtual.status !== "Equipado" &&
+          itemAtual.status !== "Guardado no Navio" &&
+          !canFitPersonalSlots(novoValor, idx)) {
+        inp.value = valorAnterior;
+        alertPersonalCapacity();
+        return;
+      }
+
+      itemAtual[k] = novoValor;
       updateSlotCount();
       saveState();
       if (rerenderOnStatusChange && k === "status") {
@@ -1089,12 +1143,15 @@ function renderInventory() {
 
   let shipCount = 0;
   state.inventory.forEach((item, idx) => {
-    tbody.appendChild(buildInventoryRow(item, idx, true, "personal"));
-
-    if (item.status === "Guardado no Navio" && shipTbody) {
-      shipCount += 1;
-      shipTbody.appendChild(buildInventoryRow(item, idx, true, "ship"));
+    if (item.status === "Guardado no Navio") {
+      if (shipTbody) {
+        shipCount += 1;
+        shipTbody.appendChild(buildInventoryRow(item, idx, true, "ship"));
+      }
+      return;
     }
+
+    tbody.appendChild(buildInventoryRow(item, idx, true, "personal"));
   });
 
   attachItemRowDragHandlers();
@@ -1121,6 +1178,10 @@ function setupActions() {
   document.getElementById("btn-lock").addEventListener("click", lockSheet);
 
   document.getElementById("btn-add-item").addEventListener("click", () => {
+    if (!canFitPersonalSlots(1)) {
+      alertPersonalCapacity();
+      return;
+    }
     state.inventory.push({
       name: "Novo Item",
       category: "Equipamento",
@@ -1375,6 +1436,10 @@ function moveInventoryItemToZone(itemIdx, targetZone) {
     }
   } else if (targetZone === "personal") {
     if (item.status === "Guardado no Navio") {
+      if (!canFitPersonalSlots(item.slots, itemIdx)) {
+        alertPersonalCapacity();
+        return;
+      }
       item.status = "No Inventário";
       saveState();
       renderInventory();
