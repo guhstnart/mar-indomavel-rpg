@@ -921,7 +921,9 @@ function buildActionButtonsForZone(zone, idx) {
     const btnDelete = document.createElement("button");
     btnDelete.type = "button";
     btnDelete.className = "btn-mini skill-delete";
-    btnDelete.textContent = "Excluir";
+    btnDelete.textContent = "🗑";
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";
     btnDelete.addEventListener("click", () => openRemoveConfirm("enabled", idx, true));
     wrap.append(btnMem, btnRem, btnDelete);
   } else if (zone === "memory") {
@@ -994,7 +996,7 @@ function createSkillCard(sk, zone, idx) {
   card.innerHTML = `
     <div>
       <div class="skill-top">
-        <span class="skill-title"><span class="drag-grip" title="Segure e arraste para mover">⋮⋮</span>${formatColorText(sk.name)}</span>
+        <span class="skill-title"><span class="drag-grip" title="Segure e arraste para mover" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="skill-name">${formatColorText(sk.name)}</span></span>
         <div class="skill-type-group">${tagHtml}</div>
       </div>
       ${costHtml}
@@ -1262,6 +1264,14 @@ function setupActions() {
   document.getElementById("btn-add-skill").addEventListener("click", openNewSkillModal);
 
   ["enabled", "memory", "learnable"].forEach((zone) => {
+    const toggle = document.getElementById(`skill-search-toggle-${zone}`);
+    const panel = document.getElementById(`skill-tools-${zone}`);
+    if (toggle && panel) toggle.addEventListener("click", () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      toggle.setAttribute("aria-expanded", String(opening));
+      if (opening) document.getElementById(`skill-search-${zone}`)?.focus();
+    });
     const search = document.getElementById(`skill-search-${zone}`);
     const typeFilter = document.getElementById(`skill-type-filter-${zone}`);
     const categoryFilter = document.getElementById(`skill-category-filter-${zone}`);
