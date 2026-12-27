@@ -292,12 +292,25 @@ function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      return {
+      const merged = {
         ...structuredClone(DEFAULT_DATA),
         ...parsed,
         moonPhase: parsed.moonPhase || DEFAULT_DATA.moonPhase,
         memorySkills: Array.isArray(parsed.memorySkills) ? parsed.memorySkills : []
       };
+
+      // Recalcula os bônus ao carregar para atualizar fichas salvas com a fórmula antiga.
+      merged.attributes = Object.fromEntries(
+        Object.entries({ ...DEFAULT_DATA.attributes, ...(parsed.attributes || {}) }).map(([abbr, data]) => [
+          abbr,
+          {
+            ...data,
+            bonus: calcBonusFromBase(data.base)
+          }
+        ])
+      );
+
+      return merged;
     }
   } catch (e) {
     console.error("Erro ao carregar ficha:", e);
