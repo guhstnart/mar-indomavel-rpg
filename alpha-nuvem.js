@@ -1,6 +1,7 @@
 // Login e sincronização pelo Firebase. Carregar por último.
 (function () {
   const PERSONAGEM = "alpha", DOMINIO = "@marindomavel.com";
+  const SYNC_BASE_KEY = "mar_indomavel_sync_base_alpha_v1";
   const LOCAIS = ["galeria", "retratoId", "fundoId"]; // imagens ficam em cada PC
   const form = document.getElementById("lock-form");
   const senha = document.getElementById("lock-password");
@@ -119,6 +120,7 @@
       aplicando = false;
     }
     vista = json;
+    localStorage.setItem(SYNC_BASE_KEY, json);
     clearTimeout(timer);
   }
 
@@ -192,6 +194,7 @@
         return;
       }
       vista = json;
+      localStorage.setItem(SYNC_BASE_KEY, json);
       tentativa = 0;
       clearTimeout(retryTimer); retryTimer = null;
       status("Sincronizado ✓");
@@ -232,6 +235,26 @@
     if (!inicializado) {
       inicializado = true;
       pronto = true;
+      const baseAnterior = localStorage.getItem(SYNC_BASE_KEY);
+      const localInicial = compartilhado();
+
+      // Protege alterações locais/offline feitas desde a última sincronização confirmada.
+      if (baseAnterior !== null && localInicial !== baseAnterior &&
+          json !== baseAnterior && json !== localInicial) {
+        vista = baseAnterior;
+        abrirConflito(json, dados.atualizado);
+        return;
+      }
+      if (baseAnterior !== null && localInicial !== baseAnterior && json === baseAnterior) {
+        vista = baseAnterior;
+        enviar();
+        return;
+      }
+      if (localInicial === json) {
+        vista = json;
+        localStorage.setItem(SYNC_BASE_KEY, json);
+        return;
+      }
       aplicarNuvem(json);
       status("Atualizado da nuvem ✓");
       return;
@@ -263,7 +286,7 @@
 
   auth.onAuthStateChanged(user => {
     if (parar) { parar(); parar = null; }
-    pronto = false; vista = "";
+    pronto = false; inicializado = false; vista = null; fecharConflito();
     if (ouvirMestre) { ouvirMestre(); ouvirMestre = null; }
     if (user) {
       let ultima = null;
