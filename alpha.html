@@ -272,6 +272,22 @@
               <button type="button" class="btn btn-primary" id="btn-add-skill">+ Nova Skill</button>
             </div>
           </div>
+          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Skills habilitadas">
+            <label class="skill-search-wrap">
+              <span class="skill-tool-label">Buscar</span>
+              <input type="search" id="skill-search-enabled" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+            </label>
+            <label class="skill-filter-wrap">
+              <span class="skill-tool-label">Tipo</span>
+              <select id="skill-type-filter-enabled" class="skill-type-filter">
+                <option value="all">Todos</option>
+                <option value="active">Ativas</option>
+                <option value="passive">Passivas</option>
+                <option value="other">Outros</option>
+              </select>
+            </label>
+            <span class="skill-results" id="skill-results-enabled" aria-live="polite"></span>
+          </div>
           <div id="enabled-skills-list" class="skills-grid drop-list" data-zone="enabled"></div>
         </div>
 
@@ -283,6 +299,22 @@
             </div>
             <span class="hint-text">Solte aqui habilidades extras aprendidas para habilitar depois</span>
           </div>
+          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Biblioteca de Memória">
+            <label class="skill-search-wrap">
+              <span class="skill-tool-label">Buscar</span>
+              <input type="search" id="skill-search-memory" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+            </label>
+            <label class="skill-filter-wrap">
+              <span class="skill-tool-label">Tipo</span>
+              <select id="skill-type-filter-memory" class="skill-type-filter">
+                <option value="all">Todos</option>
+                <option value="active">Ativas</option>
+                <option value="passive">Passivas</option>
+                <option value="other">Outros</option>
+              </select>
+            </label>
+            <span class="skill-results" id="skill-results-memory" aria-live="polite"></span>
+          </div>
           <div id="memory-skills-list" class="skills-grid drop-list" data-zone="memory"></div>
         </div>
 
@@ -291,6 +323,22 @@
           <div class="card-header-flex">
             <h2 class="section-title">Árvore de Skills (Aprendíveis)</h2>
             <span class="hint-text">Arraste ou use os botões para mover entre Habilitadas, Biblioteca de Memória e Aprendíveis</span>
+          </div>
+          <div class="skill-tools" role="search" aria-label="Buscar e filtrar Árvore de Skills">
+            <label class="skill-search-wrap">
+              <span class="skill-tool-label">Buscar</span>
+              <input type="search" id="skill-search-learnable" class="skill-search" placeholder="Nome, efeito, custo..." autocomplete="off">
+            </label>
+            <label class="skill-filter-wrap">
+              <span class="skill-tool-label">Tipo</span>
+              <select id="skill-type-filter-learnable" class="skill-type-filter">
+                <option value="all">Todos</option>
+                <option value="active">Ativas</option>
+                <option value="passive">Passivas</option>
+                <option value="other">Outros</option>
+              </select>
+            </label>
+            <span class="skill-results" id="skill-results-learnable" aria-live="polite"></span>
           </div>
           <div id="learnable-skills-list" class="skills-grid drop-list" data-zone="learnable"></div>
         </div>
@@ -423,7 +471,7 @@
   <!-- MODAL DE EDIÇÃO LIVRE DE SKILL -->
   <div id="edit-skill-modal" class="modal-backdrop" hidden>
     <div class="modal-box edit-skill-box">
-      <h3>Editar Habilidade</h3>
+      <h3 id="edit-skill-modal-title">Editar Habilidade</h3>
       <form id="edit-skill-form" class="edit-skill-form">
         <div class="field-group">
           <label for="edit-skill-name">Nome da Habilidade</label>
@@ -456,7 +504,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" id="btn-cancel-edit-skill" class="btn btn-secondary">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+          <button type="submit" id="btn-save-skill" class="btn btn-primary">Salvar Alterações</button>
         </div>
       </form>
     </div>
