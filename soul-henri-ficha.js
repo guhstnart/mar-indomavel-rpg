@@ -583,15 +583,21 @@ function setupDiceRoller() {
 
 function renderSpiritualBondFeature(feature) {
   return `
-    <article class="feature-item feature-item-spiritual">
-      <div class="spiritual-card-header">
+    <details class="feature-item feature-item-spiritual">
+      <summary class="spiritual-card-header">
         <div class="spiritual-card-title-group">
           <span class="spiritual-eyebrow">Companheiro espiritual</span>
           <h3>${escapeHtml(feature.name || "Vínculo Espiritual: Fen")}</h3>
         </div>
         <span class="spiritual-type-badge">PASSIVA</span>
-      </div>
+        <span class="spiritual-toggle-label">
+          <span class="when-closed">Ver detalhes</span>
+          <span class="when-open">Recolher</span>
+        </span>
+        <span class="spiritual-toggle-icon" aria-hidden="true">⌄</span>
+      </summary>
 
+      <div class="spiritual-card-content">
       <p class="spiritual-intro">
         A conexão entre Soul Henri e Fen vai além do adestramento. Eles compartilham o mesmo instinto de caça.
       </p>
@@ -664,7 +670,8 @@ function renderSpiritualBondFeature(feature) {
           <p>Soul perde 6 PE (ou 1d4 na Estamina) e não pode reinvocá-lo no mesmo combate.</p>
         </section>
       </div>
-    </article>
+      </div>
+    </details>
   `;
 }
 
