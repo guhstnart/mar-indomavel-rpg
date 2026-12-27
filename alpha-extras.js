@@ -1,23 +1,14 @@
 // Som de dano, condições, barra do celular.
 (function () {
   const novo = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  const audioDano = new Audio("dano.mp3");
   function somDano() {
-    try {
-      let vol = .6;
-      try { const v = JSON.parse(localStorage.getItem("mi-som")); if (typeof v.vol === "number") vol = v.vol; } catch (e) {}
-      if (!vol) return;
-      const c = new AudioContext(), t = c.currentTime, f = c.createBiquadFilter(), g = c.createGain();
-      f.type = "lowpass"; f.frequency.value = 850;
-      g.gain.setValueAtTime(vol * vol * .7, t); g.gain.exponentialRampToValueAtTime(.001, t + .32);
-      f.connect(g).connect(c.destination);
-      const o = c.createOscillator(); o.type = "square";
-      o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(55, t + .25);
-      const b = c.createBuffer(1, c.sampleRate * .15, c.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-      const r = c.createBufferSource(); r.buffer = b;
-      o.connect(f); r.connect(f); o.start(); r.start(); o.stop(t + .32);
-      setTimeout(() => c.close(), 600);
-    } catch (e) {}
+    let vol = .6;
+    try { const v = JSON.parse(localStorage.getItem("mi-som")); if (typeof v.vol === "number") vol = v.vol; } catch (e) {}
+    if (!vol) return;
+    audioDano.volume = Math.min(1, vol);
+    audioDano.currentTime = 0;
+    audioDano.play().catch(() => {});
   }
 
   document.head.appendChild(novo("style", { textContent: `.extra{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}

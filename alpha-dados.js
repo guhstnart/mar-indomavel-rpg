@@ -7,7 +7,7 @@
 .rola section{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;background:radial-gradient(circle,#e0b35a33,transparent 65%)}.rola.fim section{animation:pulso .5s}@keyframes pulso{40%{transform:scale(1.12)}}
 .rola canvas{width:min(260px,38vw,500px / var(--n));filter:drop-shadow(0 0 24px var(--c))}.rola b{font-size:clamp(26px,7vw,44px);color:var(--c);text-shadow:0 0 18px var(--c)}
 .rola.crit{--c:#3aa8ff}.rola.falha{--c:#ff3b3b}`;
-  st.textContent += `.rola{overflow:hidden}.rola>*{position:relative}.rola i{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:faisca 1.4s ease-out forwards}@keyframes faisca{from{transform:translate(calc(var(--x)*.45),calc(var(--y)*.45))}to{transform:translate(var(--x),var(--y));opacity:0}}.rola.falha{animation:treme .12s 5}@keyframes treme{50%{transform:translateX(12px)}}`;
+  st.textContent += `.rola{overflow:hidden}.rola>*{position:relative}.rola i{position:absolute;left:50%;top:45%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:faisca 1.4s ease-out forwards}@keyframes faisca{from{transform:translate(calc(var(--x)*.45),calc(var(--y)*.45))}to{transform:translate(var(--x),var(--y));opacity:0}}.rola.falha{animation:treme .12s 5}@keyframes treme{50%{translate:12px}}`;
   st.textContent += `.rola article{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(560px,94vw);max-height:94vh;overflow:auto;padding:22px 16px;background:radial-gradient(circle at 50% 58%,#3b2f55,#14111f 65%);border:3px double #b8894a;border-radius:44px 44px 44px 44px/70px 70px 70px 70px;box-shadow:0 0 0 6px #14111f,0 0 0 7px #b8894a80,0 0 50px #000;font-family:Georgia,serif}
 .rola h3{margin:0;font-size:28px;font-weight:400;color:#f5ecd6}.rola small{letter-spacing:2px;color:#cbbd9c}.rola strong{font-size:38px;font-weight:400;color:#fff}.rola hr{width:80%;border:0;height:3px;background:linear-gradient(90deg,transparent,#b8894a,transparent)}.rola section{background:none}.rola.crit article{border-color:#3aa8ff}.rola.falha article{border-color:#ff3b3b}`;
   document.head.appendChild(st);
@@ -174,7 +174,7 @@
   };
   st.textContent += `.moeda{position:relative;width:140px;height:140px;margin:70px 0 20px;transform-style:preserve-3d}.moeda span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-size:78px;color:#3a2a0c;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c8962f 55%,#6e4d12);border:6px double #5a3f10;backface-visibility:hidden}.moeda span+span{transform:rotateX(180deg)}
 .moeda{width:170px;height:170px}.moeda span{background:none;border:0;filter:drop-shadow(0 8px 6px #000a)}.moeda svg{width:100%}
-.rola.mini{inset:12px auto auto 12px;padding:0;background:none;z-index:10050;width:440px;transform:scale(.6);transform-origin:top left}.rola.mini canvas{width:200px}`;
+.rola.mini{inset:110px auto auto 12px;padding:0;background:none;z-index:10050;width:440px;transform:scale(.6);transform-origin:top left}.rola.mini canvas{width:200px}`;
 
   // Campo de rolagem livre: 3d4+2 = três d4 mais 2.
   const barra = document.getElementById("btn-ataque-basico")?.parentElement;
