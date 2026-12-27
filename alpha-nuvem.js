@@ -238,11 +238,21 @@
       pronto = true;
       const baseAnterior = localStorage.getItem(SYNC_BASE_KEY);
       const localInicial = compartilhado();
+      const padrao = { ...structuredClone(DEFAULT_DATA) };
+      LOCAIS.forEach(k => delete padrao[k]);
+      const jsonPadrao = JSON.stringify(padrao);
 
       // Protege alterações locais/offline feitas desde a última sincronização confirmada.
       if (baseAnterior !== null && localInicial !== baseAnterior &&
           json !== baseAnterior && json !== localInicial) {
         vista = baseAnterior;
+        abrirConflito(json, dados.atualizado);
+        return;
+      }
+      // Na primeira execução desta versão ainda não existe uma referência local.
+      // Se ambos os lados já têm dados diferentes do padrão, não descarta nenhum deles.
+      if (baseAnterior === null && localInicial !== json && localInicial !== jsonPadrao) {
+        vista = null;
         abrirConflito(json, dados.atualizado);
         return;
       }
