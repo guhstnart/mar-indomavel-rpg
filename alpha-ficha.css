@@ -1690,3 +1690,98 @@ body.is-dragging-item * {
 }
 .skill-limit-adjust:hover { border-color:var(--gold); background:rgba(229,184,75,.12); }
 .skill-limit-adjust:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+
+/* PALETA REFORÇADA — vermelho vivo e dourado */
+:root {
+  --crimson: #e52b35;
+  --crimson-dark: #a31522;
+  --gold: #f5bd35;
+  --hp-color: #f04444;
+  --st-color: #f2b82e;
+  --gold-soft: rgba(245, 189, 53, .2);
+}
+
+/* Vida e energia: cores fortes, fáceis de distinguir. */
+.hp-box .vital-label {
+  color: #ff7777 !important;
+  text-shadow: 0 0 10px rgba(255, 65, 65, .18);
+}
+.st-box .vital-label {
+  color: #ffd15a !important;
+  text-shadow: 0 0 10px rgba(255, 190, 35, .16);
+}
+.hp-fill {
+  background: linear-gradient(90deg, #b91c2b 0%, #f04444 58%, #ff5b50 100%) !important;
+  box-shadow: 0 0 13px rgba(240, 68, 68, .38) !important;
+}
+.st-fill {
+  background: linear-gradient(90deg, #a96512 0%, #e6a91f 58%, #ffd04a 100%) !important;
+  box-shadow: 0 0 13px rgba(245, 189, 53, .3) !important;
+}
+
+/* Destaques dourados da interface. */
+.section-title,
+.top-header h1,
+.attr-name,
+.feature-item h3,
+.moon-header h3,
+.moon-effect-title,
+.stat-pill label {
+  color: #ffd166;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #f5bd35 !important;
+  box-shadow: 0 0 0 2px rgba(245, 189, 53, .24) !important;
+}
+.btn-secondary:hover {
+  border-color: #f5bd35 !important;
+  box-shadow: 0 0 0 1px rgba(245, 189, 53, .12);
+}
+.skill-category-chip {
+  border-color: rgba(245, 189, 53, .58);
+  background: rgba(245, 189, 53, .16);
+  color: #ffd166;
+}
+.skill-count-badge strong,
+.skill-count-badge,
+.skill-limit-adjust:hover {
+  color: #ffd166;
+}
+.skill-card .drag-grip {
+  border-color: rgba(245, 189, 53, .7);
+  background: rgba(245, 189, 53, .16);
+}
+
+/* Ações de exclusão: vermelho perceptível mesmo em repouso. */
+.skill-delete {
+  background: rgba(185, 28, 43, .28) !important;
+  color: #ff7777 !important;
+  border-color: rgba(255, 91, 91, .82) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 91, 91, .08);
+}
+.skill-delete:hover {
+  background: #b91c2b !important;
+  border-color: #ff7777 !important;
+  color: #ffffff !important;
+}
+.btn-danger {
+  background: rgba(185, 28, 43, .32) !important;
+  color: #ff8585 !important;
+  border: 1px solid rgba(255, 91, 91, .76) !important;
+}
+.btn-danger:hover {
+  background: #b91c2b !important;
+  border-color: #ff8585 !important;
+  color: #ffffff !important;
+}
+.btn-primary {
+  background: #a91f2b;
+  border-color: #e94a4a;
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: #d52b35;
+  border-color: #ff7777;
+}
