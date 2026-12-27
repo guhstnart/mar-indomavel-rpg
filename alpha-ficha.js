@@ -643,6 +643,16 @@ function renderStaticFeatures() {
     .join("");
 }
 
+function showSkillLimitModal() {
+  const modal = document.getElementById("skill-limit-modal");
+  const message = document.getElementById("skill-limit-message");
+  const used = state.enabledSkills.length;
+  const limit = Math.max(0, Number(state.maxSkills) || 0);
+  message.textContent = `Você já está utilizando todos os espaços disponíveis (${used}/${limit}). Aumente seu limite para habilitar ou criar outra skill.`;
+  modal.hidden = false;
+  document.getElementById("btn-close-skill-limit").focus();
+}
+
 function moveSkill(fromZone, fromIndex, toZone, targetIndex = null) {
   const sourceArr = getZoneArray(fromZone);
   const destArr = getZoneArray(toZone);
@@ -652,7 +662,7 @@ function moveSkill(fromZone, fromIndex, toZone, targetIndex = null) {
   if (toZone === "enabled" && fromZone !== "enabled") {
     const limite = Math.max(0, Number(state.maxSkills) || 0);
     if (state.enabledSkills.length >= limite) {
-      alert(`Limite de Skills Habilitadas atingido (${state.enabledSkills.length}/${limite}). Aumente o limite para habilitar outra skill.`);
+      showSkillLimitModal();
       return;
     }
   }
@@ -882,6 +892,14 @@ function setupModals() {
     confirmModal.hidden = true;
   });
 
+  const skillLimitModal = document.getElementById("skill-limit-modal");
+  document.getElementById("btn-close-skill-limit").addEventListener("click", () => {
+    skillLimitModal.hidden = true;
+  });
+  skillLimitModal.addEventListener("click", (event) => {
+    if (event.target === skillLimitModal) skillLimitModal.hidden = true;
+  });
+
   const editModal = document.getElementById("edit-skill-modal");
   document.getElementById("btn-cancel-edit-skill").addEventListener("click", () => {
     pendingEdit = null;
@@ -906,7 +924,7 @@ function setupModals() {
     if (pendingEdit.isNew) {
       const limite = Math.max(0, Number(state.maxSkills) || 0);
       if (state.enabledSkills.length >= limite) {
-        alert(`Limite de Skills Habilitadas atingido (${state.enabledSkills.length}/${limite}). Aumente o limite para criar outra skill habilitada.`);
+        showSkillLimitModal();
         return;
       }
       state.enabledSkills.push(skillData);
