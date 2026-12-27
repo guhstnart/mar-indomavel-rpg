@@ -1503,3 +1503,60 @@ body.is-dragging-item * {
   transform: scale(1.04);
   opacity: 0.92;
 }
+
+
+/* Ferramentas de busca e organização da biblioteca de habilidades */
+.skill-tools {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.7rem 0.35rem 0.25rem;
+}
+.skill-search-wrap, .skill-filter-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.skill-search-wrap { flex: 1 1 230px; min-width: 0; }
+.skill-filter-wrap { flex: 0 1 150px; }
+.skill-tool-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.skill-search, .skill-type-filter {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: #151519;
+  color: var(--text-main);
+  padding: 0.48rem 0.65rem;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.skill-search:focus, .skill-type-filter:focus {
+  outline: 2px solid rgba(229, 184, 75, 0.5);
+  border-color: var(--gold);
+}
+.skill-results {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  padding: 0 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+.skill-desc { line-height: 1.5; overflow-wrap: anywhere; }
+.skill-card { min-width: 0; }
+.skill-title { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .skill-tools { align-items: stretch; }
+  .skill-search-wrap { flex-basis: 100%; }
+  .skill-filter-wrap { flex: 1 1 130px; }
+  .skill-results { align-self: center; padding-bottom: 0.35rem; }
+  .skills-grid { grid-template-columns: minmax(0, 1fr); }
+  .skill-actions { justify-content: stretch; }
+  .skill-actions .btn-mini { flex: 1 1 auto; min-height: 36px; }
+}
