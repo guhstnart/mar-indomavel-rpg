@@ -1,6 +1,7 @@
 // Login e sincronização pelo Firebase. Carregar por último.
 (function () {
   const PERSONAGEM = "alpha", DOMINIO = "@marindomavel.com";
+  const SYNC_BASE_KEY = "mar_indomavel_sync_base_alpha_v1";
   const LOCAIS = ["galeria", "retratoId", "fundoId"]; // imagens ficam em cada PC
   const form = document.getElementById("lock-form");
   const senha = document.getElementById("lock-password");
@@ -31,7 +32,7 @@
   });
   const auth = firebase.auth();
   const doc = firebase.firestore().collection("fichas").doc(PERSONAGEM);
-  let parar = null, pronto = false, aplicando = false, vista = "", timer, ouvirMestre = null;
+  let parar = null, pronto = false, aplicando = false, timer, ouvirMestre = null;
 
   // Só as rolagens do jogador vão para o mural do Mestre.
   const mostrar = window.showDiceResult;
@@ -65,65 +66,238 @@
     LOCAIS.forEach(k => delete copia[k]);
     return JSON.stringify(copia);
   };
+
   const selo = document.body.appendChild(document.createElement("div"));
   selo.style.cssText = "position:fixed;left:8px;bottom:70px;z-index:800;font:12px system-ui;background:#000c;color:#eee;padding:4px 8px;border-radius:6px";
   selo.hidden = true;
-  // Só aparece quando algo falha.
-  const status = texto => { selo.textContent = "Nuvem: " + texto; selo.hidden = !/falhou|não enviada/i.test(texto); };
-  function enviar() {
-    const json = compartilhado();
-    if (json === vista) return;
+  const status = texto => {
+    selo.textContent = "Nuvem: " + texto;
+    selo.hidden = !/falhou|não enviada|conflito|pendente/i.test(texto);
+  };
+
+  let vista = null, inicializado = false, conflito = null;
+  let retryTimer = null, tentativa = 0, enviando = false;
+
+  const dialogo = document.createElement("section");
+  dialogo.setAttribute("role", "alertdialog");
+  dialogo.setAttribute("aria-modal", "true");
+  dialogo.setAttribute("aria-labelledby", "sync-conflict-title");
+  dialogo.style.cssText = "display:none;position:fixed;inset:0;z-index:2000;background:#000b;align-items:center;justify-content:center;padding:20px";
+  dialogo.innerHTML = `
+    <div style="width:min(460px,100%);background:#211b20;color:#f7ead1;border:1px solid #b88a43;border-radius:12px;padding:22px;box-shadow:0 12px 40px #000a;font:14px system-ui">
+      <h2 id="sync-conflict-title" style="margin:0 0 10px;color:#f0c36b;font-size:19px">Conflito de sincronização</h2>
+      <p style="line-height:1.5">Esta ficha foi alterada neste computador e também em outro dispositivo. Para evitar perder dados, escolha qual versão deseja manter.</p>
+      <p id="sync-conflict-detail" style="color:#c9bdad;font-size:12px"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px">
+        <button type="button" id="sync-use-cloud" style="padding:10px 13px;border-radius:7px;border:1px solid #9b8059;background:#302a2d;color:#fff;cursor:pointer">Usar versão da nuvem</button>
+        <button type="button" id="sync-keep-local" style="padding:10px 13px;border-radius:7px;border:0;background:#a82b31;color:#fff;font-weight:700;cursor:pointer">Manter minha versão</button>
+      </div>
+    </div>`;
+  document.body.appendChild(dialogo);
+  const detalheConflito = dialogo.querySelector("#sync-conflict-detail");
+  const botaoNuvem = dialogo.querySelector("#sync-use-cloud");
+  const botaoLocal = dialogo.querySelector("#sync-keep-local");
+
+  function normalizar(json) {
+    const locais = Object.fromEntries(LOCAIS.map(k => [k, state[k]]));
+    const recebido = JSON.parse(json);
+    const novo = { ...structuredClone(DEFAULT_DATA), ...recebido, ...locais };
+    if (novo.attributes && typeof novo.attributes === "object") {
+      Object.values(novo.attributes).forEach(data => {
+        if (data && data.base !== undefined) data.bonus = Math.floor((Number(data.base) - 10) / 2);
+      });
+    }
+    return novo;
+  }
+
+  function aplicarNuvem(json) {
+    state = normalizar(json);
+    aplicando = true;
+    try {
+      window.saveState();
+      window.init();
+    } finally {
+      aplicando = false;
+    }
     vista = json;
-    doc.set({ json, atualizado: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
-      .then(() => status("Sincronizado ✓"))
-      .catch(e => { vista = ""; status("falhou: " + e.code); });
+    localStorage.setItem(SYNC_BASE_KEY, json);
+    clearTimeout(timer);
+    if (compartilhado() !== json) setTimeout(() => enviar(), 0);
+  }
+
+  function abrirConflito(jsonRemoto, atualizado) {
+    conflito = { jsonRemoto, atualizado: atualizado || null };
+    detalheConflito.textContent = atualizado
+      ? "A outra versão foi atualizada em " + atualizado.toDate().toLocaleString("pt-BR") + "."
+      : "Há alterações remotas que ainda não foram aplicadas.";
+    dialogo.style.display = "flex";
+    status("conflito: escolha qual versão manter");
+  }
+
+  function fecharConflito() {
+    conflito = null;
+    dialogo.style.display = "none";
+  }
+
+  botaoNuvem.addEventListener("click", () => {
+    if (!conflito) return;
+    const remoto = conflito.jsonRemoto;
+    fecharConflito();
+    try {
+      aplicarNuvem(remoto);
+      status("Versão da nuvem aplicada ✓");
+    } catch (e) {
+      status("falhou ao carregar a versão da nuvem");
+      console.error(e);
+    }
+  });
+
+  botaoLocal.addEventListener("click", async () => {
+    if (!conflito) return;
+    fecharConflito();
+    await enviar(true);
+  });
+
+  function agendarNovaTentativa() {
+    if (retryTimer || conflito || !pronto) return;
+    tentativa = Math.min(tentativa + 1, 6);
+    const espera = Math.min(30000, 2000 * (2 ** (tentativa - 1)));
+    status("pendente: nova tentativa em breve");
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      enviar();
+    }, espera);
+  }
+
+  async function enviar(forcar = false) {
+    if (!pronto || aplicando || enviando || conflito) return;
+    const json = compartilhado();
+    if (!forcar && json === vista) return;
+    if (!navigator.onLine) { agendarNovaTentativa(); return; }
+    enviando = true;
+    try {
+      const resultado = await firebase.firestore().runTransaction(async tx => {
+        const atual = await tx.get(doc);
+        const dados = atual.exists ? atual.data() : {};
+        const remoto = typeof dados.json === "string" ? dados.json : null;
+        if (!forcar && remoto !== vista && remoto !== json) {
+          return { conflito: true, remoto, atualizado: dados.atualizado || null };
+        }
+        tx.set(doc, {
+          json,
+          versao: Number(dados.versao || 0) + 1,
+          atualizado: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        return { salvo: true };
+      });
+      if (resultado.conflito) {
+        abrirConflito(resultado.remoto, resultado.atualizado);
+        return;
+      }
+      vista = json;
+      localStorage.setItem(SYNC_BASE_KEY, json);
+      tentativa = 0;
+      clearTimeout(retryTimer); retryTimer = null;
+      status("Sincronizado ✓");
+      // Se o jogador editou durante a gravação, envia a versão mais recente em seguida.
+      if (compartilhado() !== vista) setTimeout(() => enviar(), 0);
+    } catch (e) {
+      console.error("Falha ao sincronizar ficha:", e);
+      agendarNovaTentativa();
+    } finally {
+      enviando = false;
+    }
   }
 
   const salvar = window.saveState;
   window.saveState = function () {
     salvar();
-    if (!pronto || aplicando) return;
+    if (!pronto || aplicando || conflito) return;
     clearTimeout(timer);
-    timer = setTimeout(enviar, 800);
+    timer = setTimeout(() => enviar(), 800);
   };
 
   function receber(snap) {
     if (snap.metadata.hasPendingWrites) return;
-    if (!snap.exists || !snap.data().json) {
-      // Primeiro acesso: a ficha deste PC vira a ficha da nuvem.
-      if (!snap.metadata.fromCache) { pronto = true; enviar(); }
+    const dados = snap.exists ? snap.data() : {};
+    const json = typeof dados.json === "string" ? dados.json : null;
+
+    if (!json) {
+      if (snap.metadata.fromCache) return;
+      if (!inicializado) {
+        inicializado = true;
+        pronto = true;
+        vista = null;
+        enviar();
+      }
       return;
     }
-    pronto = true;
-    const json = snap.data().json;
-    if (json === vista || json === compartilhado()) { vista = json; return; }
-    clearTimeout(timer);
-    const locais = Object.fromEntries(LOCAIS.map(k => [k, state[k]]));
-    state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(json), ...locais };
 
-    // A nuvem pode conter bônus salvos antes da fórmula oficial.
-    // Recalcula após mesclar os dados remotos para não restaurar valores antigos.
-    if (state.attributes && typeof state.attributes === "object") {
-      Object.values(state.attributes).forEach(data => {
-        if (data && data.base !== undefined) {
-          data.bonus = Math.floor((Number(data.base) - 10) / 2);
-        }
-      });
+    if (!inicializado) {
+      inicializado = true;
+      pronto = true;
+      const baseAnterior = localStorage.getItem(SYNC_BASE_KEY);
+      const localInicial = compartilhado();
+      const padrao = { ...structuredClone(DEFAULT_DATA) };
+      LOCAIS.forEach(k => delete padrao[k]);
+      const jsonPadrao = JSON.stringify(padrao);
+
+      // Protege alterações locais/offline feitas desde a última sincronização confirmada.
+      if (baseAnterior !== null && localInicial !== baseAnterior &&
+          json !== baseAnterior && json !== localInicial) {
+        vista = baseAnterior;
+        abrirConflito(json, dados.atualizado);
+        return;
+      }
+      // Na primeira execução desta versão ainda não existe uma referência local.
+      // Se ambos os lados já têm dados diferentes do padrão, não descarta nenhum deles.
+      if (baseAnterior === null && localInicial !== json && localInicial !== jsonPadrao) {
+        vista = null;
+        abrirConflito(json, dados.atualizado);
+        return;
+      }
+      if (baseAnterior !== null && localInicial !== baseAnterior && json === baseAnterior) {
+        vista = baseAnterior;
+        enviar();
+        return;
+      }
+      if (localInicial === json) {
+        vista = json;
+        localStorage.setItem(SYNC_BASE_KEY, json);
+        return;
+      }
+      aplicarNuvem(json);
+      status("Atualizado da nuvem ✓");
+      return;
     }
 
-    aplicando = true;
-    window.saveState(); window.init();
-    aplicando = false;
-
-    // Se a ficha remota tinha bônus antigos, grava a versão normalizada na nuvem.
-    vista = json;
-    enviar();
-    status("Atualizado da nuvem ✓");
+    const local = compartilhado();
+    if (json === vista) return;
+    if (local === json) {
+      vista = json;
+      fecharConflito();
+      return;
+    }
+    if (local === vista) {
+      aplicarNuvem(json);
+      status("Atualizado da nuvem ✓");
+      return;
+    }
+    abrirConflito(json, dados.atualizado);
   }
+
+  window.addEventListener("online", () => {
+    tentativa = 0;
+    clearTimeout(retryTimer); retryTimer = null;
+    if (!conflito) enviar();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && navigator.onLine && !conflito) enviar();
+  });
 
   auth.onAuthStateChanged(user => {
     if (parar) { parar(); parar = null; }
-    pronto = false; vista = "";
+    pronto = false; inicializado = false; vista = null; fecharConflito();
     if (ouvirMestre) { ouvirMestre(); ouvirMestre = null; }
     if (user) {
       let ultima = null;
@@ -132,7 +306,7 @@
         if (ultima !== null && m && m.t !== ultima) window.animarRemoto(m.texto);
         ultima = m?.t || 0;
       }, e => status("falhou: " + e.code));
-    } clearTimeout(timer);
+    } clearTimeout(timer); clearTimeout(retryTimer); retryTimer = null; tentativa = 0;
     if (user) {
       const espera = setTimeout(() => { parar = doc.onSnapshot(receber, e => status("falhou: " + e.code)); }, 2400);
       parar = () => clearTimeout(espera);
