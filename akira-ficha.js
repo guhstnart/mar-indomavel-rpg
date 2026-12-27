@@ -546,13 +546,6 @@ function setupDiceRoller() {
     );
   });
 
-  document.getElementById("btn-habitat-maritimo").addEventListener("click", () => {
-    const d4 = Math.floor(Math.random() * 4) + 1;
-    showDiceResult(
-      `Habitat Marítimo (FOR/DES na água): +1d4 (${d4})`,
-      `Água +1d4 = ${d4}`
-    );
-  });
 
   const btnClearHistory = document.getElementById("btn-clear-history");
   if (btnClearHistory) {
