@@ -1059,6 +1059,10 @@ function createSkillCard(sk, zone, idx) {
     if (e.target.closest("button")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
 
+    // Em telas touch, iniciar o arraste somente pela alça dos quatro pontos.
+    // No restante do card, o gesto fica livre para rolar a página.
+    if (e.pointerType !== "mouse" && !e.target.closest(".drag-grip")) return;
+
     e.preventDefault();
     clearBrowserTextSelection();
 
