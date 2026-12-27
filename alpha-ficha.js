@@ -649,6 +649,14 @@ function moveSkill(fromZone, fromIndex, toZone, targetIndex = null) {
 
   if (!sourceArr[fromIndex]) return;
 
+  if (toZone === "enabled" && fromZone !== "enabled") {
+    const limite = Math.max(0, Number(state.maxSkills) || 0);
+    if (state.enabledSkills.length >= limite) {
+      alert(`Limite de Skills Habilitadas atingido (${state.enabledSkills.length}/${limite}). Aumente o limite para habilitar outra skill.`);
+      return;
+    }
+  }
+
   if (fromZone === toZone) {
     if (targetIndex === null || targetIndex === fromIndex) return;
     const [item] = sourceArr.splice(fromIndex, 1);
@@ -896,6 +904,11 @@ function setupModals() {
       desc: document.getElementById("edit-skill-desc").value
     };
     if (pendingEdit.isNew) {
+      const limite = Math.max(0, Number(state.maxSkills) || 0);
+      if (state.enabledSkills.length >= limite) {
+        alert(`Limite de Skills Habilitadas atingido (${state.enabledSkills.length}/${limite}). Aumente o limite para criar outra skill habilitada.`);
+        return;
+      }
       state.enabledSkills.push(skillData);
     } else {
       const arr = getZoneArray(pendingEdit.zone);
