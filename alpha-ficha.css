@@ -3567,3 +3567,354 @@ body .rola.falha article {
   border-color: #e36d68;
   box-shadow: 0 0 0 5px rgba(8, 23, 34, .95), 0 0 0 6px rgba(227, 109, 104, .48), 0 0 54px rgba(227, 109, 104, .2);
 }
+
+
+/* CAMADA DE CONTRASTE — hierarquia visual e leitura */
+:root {
+  --bg-dark: #07131d;
+  --bg-card: #10283a;
+  --bg-input: #071b2a;
+  --border-color: #496477;
+  --text-main: #f4f7f8;
+  --text-muted: #bdcbd3;
+  --gold: #f0ca78;
+  --electric: #69d2f5;
+}
+
+/* Separação clara entre fundo, cartões e áreas de edição. */
+body {
+  background: #07131d;
+  color: #f4f7f8;
+}
+
+.card {
+  background: linear-gradient(155deg, #153247 0%, #102638 100%);
+  border-color: #456276;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+.section-title,
+.top-header h1,
+.attr-name,
+.feature-item h3,
+.moon-header h3,
+.moon-effect-title {
+  color: #f3d58f;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .28);
+}
+
+.subtitle,
+.hint-text,
+.field-group label,
+.psyche-group label,
+.temp-status-box label,
+.dice-history-label,
+.attr-bonus-wrap {
+  color: #c4d1d8;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+textarea,
+select,
+.lock-form input[type="password"] {
+  background: #061a29;
+  color: #ffffff;
+  border-color: #587487;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a9bac4;
+  opacity: 1;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #f0ca78;
+  box-shadow: 0 0 0 2px rgba(240, 202, 120, .18);
+}
+
+/* Valores que precisam ser encontrados rapidamente. */
+.vital-box,
+.stat-pill,
+.attr-box,
+.dice-bar,
+.feature-item,
+.skill-card,
+.psyche-group {
+  background: #0a2030;
+  border-color: #496477;
+}
+
+.vital-box {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+
+.vital-fraction input,
+.attr-base,
+.stat-pill input {
+  color: #ffffff;
+  font-weight: 750;
+}
+
+.vital-label {
+  color: #f4f7f8;
+}
+
+.hp-box .vital-label { color: #ff9292; }
+.st-box .vital-label { color: #ffe078; }
+
+.attr-name,
+.stat-pill label {
+  color: #f3d58f;
+}
+
+.attr-bonus {
+  color: #7cddff !important;
+}
+
+.progress-bar {
+  background: #03111b;
+  border: 1px solid #496477;
+}
+
+/* Botões e navegação: estado ativo inequívoco. */
+.tab-btn {
+  background: #102638;
+  color: #d2dde2;
+  border-color: #526d80;
+}
+
+.tab-btn:hover {
+  color: #ffffff;
+  border-color: #a7c0cd;
+}
+
+.tab-btn.active {
+  background: #a63e3b;
+  color: #ffffff;
+  border-color: #f0ca78;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .25);
+}
+
+.btn-dice,
+.btn-secondary,
+#tab-galeria button,
+#sheet-app .extra button {
+  background: #17364b;
+  color: #f1f5f6;
+  border-color: #607d90;
+}
+
+.btn-dice:hover,
+.btn-secondary:hover,
+#tab-galeria button:hover,
+#sheet-app .extra button:hover {
+  background: #21465e;
+  color: #ffffff;
+  border-color: #f0ca78;
+}
+
+.btn-dice.special,
+.btn-roll-attr {
+  background: rgba(39, 151, 194, .2);
+  color: #8de0ff;
+  border-color: #55bfe7;
+}
+
+.dice-result {
+  color: #ffe09a;
+  font-size: .98rem;
+  font-weight: 750;
+}
+
+/* Cartões de habilidades e zonas com leitura mais definida. */
+.skills-grid {
+  background: rgba(3, 17, 27, .45);
+  border-color: #526d80;
+}
+
+.skill-card {
+  background: linear-gradient(145deg, #17364a, #10283a);
+  border-color: #526d80;
+}
+
+.skill-title {
+  color: #ffffff;
+}
+
+.skill-card.enabled {
+  border-left-color: #f0ca78;
+}
+
+.skill-card.memory {
+  border-left-color: #c39aff;
+}
+
+.skill-card.learnable {
+  border-left-color: #69d2f5;
+}
+
+.empty-zone-msg,
+.hint-text,
+.skill-description,
+.feature-item p,
+.moon-effect-desc {
+  color: #d0dce1;
+}
+
+/* Inventário: cabeçalho, linhas e campos mais distintos. */
+.table-wrapper {
+  background: #071b29;
+  border-color: #526d80;
+}
+
+.inv-table th {
+  background: #294b60;
+  color: #fff0c9;
+  border-bottom-color: #c5a968;
+}
+
+.inv-table td {
+  background: #10283a;
+  border-bottom-color: rgba(174, 199, 210, .2);
+  color: #f0f5f6;
+}
+
+.inv-table tbody tr:nth-child(even) td {
+  background: #173449;
+}
+
+.inv-table td input,
+.inv-table td select,
+.inv-table td textarea {
+  background: #061a29;
+  color: #ffffff;
+  border-color: #587487;
+}
+
+.empty-ship-row td {
+  color: #d0dce1;
+}
+
+/* Painéis secundários preservam a paleta, mas deixam de se confundir com o fundo. */
+.ship-storage-card {
+  background: linear-gradient(145deg, #153d53, #0d2a3d);
+  border-color: #5a899b;
+}
+
+.ship-storage-card .section-title {
+  color: #c8eff5;
+}
+
+.moon-phases-box {
+  background: linear-gradient(160deg, #12334a, #0b2233);
+  border-color: #4d9bb9;
+}
+
+.moon-active-banner {
+  color: #f0f8fb;
+  background: rgba(44, 151, 194, .2);
+  border-color: #55bfe7;
+}
+
+.moon-night-chip {
+  background: #10283a;
+  border-color: #526d80;
+  color: #e5edf0;
+}
+
+.moon-night-chip small {
+  color: #bdcbd3;
+}
+
+.rich-notes-preview {
+  background: #071b29;
+  color: #eaf1f3;
+  border-color: #526d80;
+}
+
+#tab-galeria .gal figure {
+  background: linear-gradient(150deg, #17364a, #102638);
+  border-color: #526d80;
+}
+
+#tab-galeria .gal input,
+#tab-galeria .gal textarea {
+  background: #061a29;
+  color: #ffffff;
+  border-color: #587487;
+}
+
+#sheet-app .hist ol {
+  background: #0b2233;
+  border-color: #a78d58;
+}
+
+#sheet-app .hist li {
+  color: #f0f5f6;
+}
+
+#sheet-app .hist small {
+  color: #f0d28e;
+}
+
+#sheet-app .extra button,
+#sheet-app .extra input {
+  background: #0a2030;
+  color: #f1f5f6;
+  border-color: #587487;
+}
+
+#sheet-app .combo .menu {
+  background: #0b2233;
+  border-color: #a78d58;
+}
+
+#sheet-app .tag {
+  background: #17364a;
+  color: #f4f7f8;
+  border: 1px solid #587487;
+}
+
+#sheet-app .rapida {
+  background: rgba(4, 19, 29, .98);
+  border-top-color: #a78d58;
+}
+
+#sheet-app .rapida span {
+  color: #f3d58f;
+}
+
+/* Mantém o destaque crítico sem depender apenas de cor. */
+body .rola article {
+  background: linear-gradient(155deg, #1b4056, #0a2030 75%);
+  color: #ffffff;
+}
+
+body .rola h3 {
+  color: #fff0c9;
+}
+
+body .rola small {
+  color: #d1e0e6;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-main: #ffffff;
+    --text-muted: #e1e9ed;
+    --border-color: #7893a3;
+  }
+
+  .card,
+  .skill-card,
+  .vital-box,
+  .stat-pill,
+  .attr-box {
+    border-width: 2px;
+  }
+}
