@@ -269,13 +269,14 @@
             <div class="skill-zone-heading">
               <h2 class="section-title">Skills Habilitadas</h2>
               <div class="skill-zone-meta">
-                <div class="skill-slots-indicator" aria-label="Slots de habilidades">
-                  <span class="skill-slot-value skill-slot-used"><strong id="enabled-count">3</strong><small>usados</small></span>
+                <div class="skill-slots-indicator" aria-label="Skills habilitadas e limite">
+                  <strong class="skill-slots-number" id="enabled-count">3</strong>
                   <span class="skill-slot-separator" aria-hidden="true">/</span>
-                  <label class="skill-slot-value skill-slot-limit">
-                    <input type="number" id="max-skills" data-field="maxSkills" class="inline-num" aria-label="Limite de slots de habilidades">
-                    <small>limite</small>
-                  </label>
+                  <strong class="skill-slots-number" id="max-skills-value">5</strong>
+                  <span class="skill-limit-controls">
+                    <button type="button" class="skill-limit-adjust" id="btn-decrease-skill-limit" aria-label="Diminuir limite de habilidades">−</button>
+                    <button type="button" class="skill-limit-adjust" id="btn-increase-skill-limit" aria-label="Aumentar limite de habilidades">+</button>
+                  </span>
                 </div>
                 <span class="hint-text">Segure e arraste para mover • Use o lápis para editar</span>
               </div>
