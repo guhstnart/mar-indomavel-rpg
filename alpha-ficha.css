@@ -3918,3 +3918,57 @@ body .rola small {
     border-width: 2px;
   }
 }
+
+
+/* Refinos solicitados: login, logo do lobby e alça de arraste mobile. */
+.lock-form input[type="password"] {
+  text-align: center;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: .12em;
+  padding-block: .85rem;
+}
+
+.rpg-logo {
+  height: 64px;
+  max-width: 98px;
+}
+
+@media (max-width: 700px) {
+  .rpg-logo {
+    height: 58px;
+    max-width: 88px;
+  }
+
+  /* A superfície do card continua permitindo a rolagem vertical da página. */
+  .skill-card {
+    touch-action: pan-y;
+  }
+
+  /* No toque, somente a alça recebe o gesto de arraste. */
+  .skill-card .drag-grip {
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    margin: -.3rem .1rem -.3rem -.35rem;
+    border: 1px solid rgba(240, 202, 120, .38);
+    border-radius: 7px;
+    background: rgba(240, 202, 120, .09);
+    display: inline-grid;
+    grid-template-columns: repeat(2, 4px);
+    grid-template-rows: repeat(2, 4px);
+    gap: 3px;
+    align-content: center;
+    justify-content: center;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .skill-card .drag-grip i {
+    width: 4px;
+    height: 4px;
+  }
+}
