@@ -1606,3 +1606,18 @@ body.is-dragging-item * {
   .edit-skill-form .modal-actions .btn { width: 100%; min-height: 42px; }
   .skill-category-filter-wrap { flex: 1 1 130px; }
 }
+
+
+/* Biblioteca: controles de busca recolhidos por padrão */
+.skill-search-control { display: flex; justify-content: flex-end; margin: .35rem 0 .65rem; }
+.skill-search-toggle { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .45rem .8rem; }
+.skill-tools[hidden] { display: none !important; }
+.skill-tools:not([hidden]) { margin-bottom: .55rem; padding: .8rem; border: 1px solid var(--border-color); border-radius: 9px; background: rgba(10,10,14,.38); }
+.skill-delete { min-width: 36px; width: 36px; height: 34px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; background: rgba(127,29,29,.18) !important; color: #ff6b6b !important; border: 1px solid rgba(248,113,113,.55) !important; font-size: 1rem; }
+.skill-delete:hover { background: rgba(185,28,28,.35) !important; border-color: #ef4444 !important; color: #ff4d4d !important; }
+.skill-top { min-width: 0; }
+.skill-title { flex: 1 1 auto; min-width: 0; align-items: flex-start; }
+.skill-name { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+.drag-grip { flex: 0 0 13px; width: 13px; min-width: 13px; height: 13px; padding: 0; margin-top: .22rem; display: grid; grid-template-columns: repeat(2, 3px); grid-template-rows: repeat(2, 3px); gap: 2px; align-content: center; justify-content: center; }
+.drag-grip i { display: block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.edit-skill-form select#edit-skill-type { cursor: pointer; }
