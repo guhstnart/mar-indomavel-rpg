@@ -3972,3 +3972,11 @@ body .rola small {
     height: 4px;
   }
 }
+
+
+/* Força o alinhamento do campo de acesso também em navegadores móveis. */
+#lock-password {
+  text-align: center !important;
+  text-indent: 0 !important;
+  direction: ltr;
+}
