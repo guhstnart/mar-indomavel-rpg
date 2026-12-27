@@ -6,7 +6,7 @@
   const salvar = window.saveState;
   const clone = v => v === undefined ? v : structuredClone(v);
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const foto = () => { const s = clone(state); delete s.historico; return s; };
+  const foto = () => { const s = clone(state); delete s.historico; delete s.registroEventos; return s; };
   const papel = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "master" ? "master" : "player";
   const eventos = () => {
     if (!Array.isArray(state.registroEventos)) state.registroEventos = [];
