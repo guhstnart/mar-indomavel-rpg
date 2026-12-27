@@ -795,11 +795,25 @@ function openEditSkillModal(zone, idx) {
   const sk = arr[idx];
   if (!sk) return;
 
-  pendingEdit = { zone, idx };
+  pendingEdit = { zone, idx, isNew: false };
+  document.getElementById("edit-skill-modal-title").textContent = "Editar Habilidade";
+  document.getElementById("btn-save-skill").textContent = "Salvar Alterações";
   document.getElementById("edit-skill-name").value = sk.name || "";
   document.getElementById("edit-skill-type").value = sk.type || "";
   document.getElementById("edit-skill-cost").value = sk.cost || "";
   document.getElementById("edit-skill-desc").value = sk.desc || "";
+  document.getElementById("edit-skill-modal").hidden = false;
+  document.getElementById("edit-skill-name").focus();
+}
+
+function openNewSkillModal() {
+  pendingEdit = { zone: "enabled", idx: null, isNew: true };
+  document.getElementById("edit-skill-modal-title").textContent = "Nova Habilidade";
+  document.getElementById("btn-save-skill").textContent = "Criar Habilidade";
+  document.getElementById("edit-skill-name").value = "";
+  document.getElementById("edit-skill-type").value = "Ativa";
+  document.getElementById("edit-skill-cost").value = "";
+  document.getElementById("edit-skill-desc").value = "";
   document.getElementById("edit-skill-modal").hidden = false;
   document.getElementById("edit-skill-name").focus();
 }
@@ -857,16 +871,26 @@ function setupModals() {
   document.getElementById("edit-skill-form").addEventListener("submit", (e) => {
     e.preventDefault();
     if (!pendingEdit) return;
-    const arr = getZoneArray(pendingEdit.zone);
-    const sk = arr[pendingEdit.idx];
-    if (sk) {
-      sk.name = document.getElementById("edit-skill-name").value.trim() || sk.name;
-      sk.type = document.getElementById("edit-skill-type").value.trim();
-      sk.cost = document.getElementById("edit-skill-cost").value.trim();
-      sk.desc = document.getElementById("edit-skill-desc").value;
-      saveState();
-      renderSkills();
+    const name = document.getElementById("edit-skill-name").value.trim();
+    if (!name) {
+      document.getElementById("edit-skill-name").focus();
+      return;
     }
+    const skillData = {
+      name,
+      type: document.getElementById("edit-skill-type").value.trim(),
+      cost: document.getElementById("edit-skill-cost").value.trim(),
+      desc: document.getElementById("edit-skill-desc").value
+    };
+    if (pendingEdit.isNew) {
+      state.enabledSkills.push(skillData);
+    } else {
+      const arr = getZoneArray(pendingEdit.zone);
+      const sk = arr[pendingEdit.idx];
+      if (sk) Object.assign(sk, skillData);
+    }
+    saveState();
+    renderSkills();
     pendingEdit = null;
     editModal.hidden = true;
   });
@@ -991,42 +1015,57 @@ function createSkillCard(sk, zone, idx) {
   return card;
 }
 
+function getSkillFilter(zone) {
+  const search = (document.getElementById(`skill-search-${zone}`)?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const type = document.getElementById(`skill-type-filter-${zone}`)?.value || "all";
+  return { search, type };
+}
+
+function skillMatchesFilter(skill, filter) {
+  const searchable = [skill.name, skill.type, skill.cost, skill.desc]
+    .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+  if (filter.search && !searchable.includes(filter.search)) return false;
+  const normalizedType = String(skill.type || "").toLocaleLowerCase("pt-BR");
+  if (filter.type === "active") return normalizedType.includes("ativa") && !normalizedType.includes("passiva");
+  if (filter.type === "passive") return normalizedType.includes("passiva");
+  if (filter.type === "other") return !normalizedType.includes("ativa") && !normalizedType.includes("passiva");
+  return true;
+}
+
+function renderSkillZone(zone, skills, container, emptyMessage) {
+  const filter = getSkillFilter(zone);
+  const filtered = skills.map((skill, index) => ({ skill, index }))
+    .filter(({ skill }) => skillMatchesFilter(skill, filter));
+  container.innerHTML = "";
+  if (!filtered.length) {
+    const hasFilters = filter.search || filter.type !== "all";
+    const msg = hasFilters ? "Nenhuma habilidade corresponde à busca ou aos filtros." : emptyMessage;
+    container.innerHTML = `<div class="empty-zone-msg">${msg}</div>`;
+  } else {
+    filtered.forEach(({ skill, index }) => container.appendChild(createSkillCard(skill, zone, index)));
+  }
+  const resultCount = document.getElementById(`skill-results-${zone}`);
+  if (resultCount) resultCount.textContent = filter.search || filter.type !== "all"
+    ? `${filtered.length} de ${skills.length}` : `${skills.length} habilidades`;
+}
+
 function renderSkills() {
   if (!Array.isArray(state.memorySkills)) state.memorySkills = [];
-
-  const enabledContainer = document.getElementById("enabled-skills-list");
-  const memoryContainer = document.getElementById("memory-skills-list");
-  const learnableContainer = document.getElementById("learnable-skills-list");
+  if (!Array.isArray(state.enabledSkills)) state.enabledSkills = [];
+  if (!Array.isArray(state.learnableSkills)) state.learnableSkills = [];
 
   document.getElementById("enabled-count").textContent = state.enabledSkills.length;
   document.getElementById("memory-count").textContent = state.memorySkills.length;
 
-  enabledContainer.innerHTML = "";
-  if (state.enabledSkills.length === 0) {
-    enabledContainer.innerHTML = `<div class="empty-zone-msg">Nenhuma skill habilitada no momento. Arraste uma habilidade para cá ou clique em "Habilitar Skill".</div>`;
-  } else {
-    state.enabledSkills.forEach((sk, idx) => {
-      enabledContainer.appendChild(createSkillCard(sk, "enabled", idx));
-    });
-  }
-
-  memoryContainer.innerHTML = "";
-  if (state.memorySkills.length === 0) {
-    memoryContainer.innerHTML = `<div class="empty-zone-msg">Biblioteca de Memória vazia (sem limite de capacidade). Arraste habilidades extras para cá para aprender depois.</div>`;
-  } else {
-    state.memorySkills.forEach((sk, idx) => {
-      memoryContainer.appendChild(createSkillCard(sk, "memory", idx));
-    });
-  }
-
-  learnableContainer.innerHTML = "";
-  if (state.learnableSkills.length === 0) {
-    learnableContainer.innerHTML = `<div class="empty-zone-msg">Todas as skills aprendíveis foram movidas.</div>`;
-  } else {
-    state.learnableSkills.forEach((sk, idx) => {
-      learnableContainer.appendChild(createSkillCard(sk, "learnable", idx));
-    });
-  }
+  renderSkillZone("enabled", state.enabledSkills,
+    document.getElementById("enabled-skills-list"),
+    'Nenhuma skill habilitada no momento. Use "Nova Habilidade" ou habilite uma habilidade de outra área.');
+  renderSkillZone("memory", state.memorySkills,
+    document.getElementById("memory-skills-list"),
+    "Biblioteca de Memória vazia. Guarde aqui habilidades aprendidas para usar depois.");
+  renderSkillZone("learnable", state.learnableSkills,
+    document.getElementById("learnable-skills-list"),
+    "Todas as skills aprendíveis foram movidas.");
 }
 
 function getPersonalSlotsUsed() {
@@ -1195,15 +1234,13 @@ function setupActions() {
     renderInventory();
   });
 
-  document.getElementById("btn-add-skill").addEventListener("click", () => {
-    const name = prompt("Nome da nova Skill:");
-    if (!name) return;
-    const type = prompt("Tipo (Passiva ou Ativa):", "Ativa") || "Ativa";
-    const cost = prompt("Custo (ex: Ação Padrão | 3 Estamina):", "Ação Padrão") || "-";
-    const desc = prompt("Descrição / Efeito:") || "";
-    state.enabledSkills.push({ name, type, cost, desc });
-    saveState();
-    renderSkills();
+  document.getElementById("btn-add-skill").addEventListener("click", openNewSkillModal);
+
+  ["enabled", "memory", "learnable"].forEach((zone) => {
+    const search = document.getElementById(`skill-search-${zone}`);
+    const typeFilter = document.getElementById(`skill-type-filter-${zone}`);
+    if (search) search.addEventListener("input", renderSkills);
+    if (typeFilter) typeFilter.addEventListener("change", renderSkills);
   });
 
   document.getElementById("btn-export").addEventListener("click", () => {
