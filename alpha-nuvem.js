@@ -122,6 +122,7 @@
     vista = json;
     localStorage.setItem(SYNC_BASE_KEY, json);
     clearTimeout(timer);
+    if (compartilhado() !== json) setTimeout(() => enviar(), 0);
   }
 
   function abrirConflito(jsonRemoto, atualizado) {
