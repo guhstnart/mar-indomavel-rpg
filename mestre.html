@@ -732,7 +732,7 @@ function abrirEditorSkill(id=""){
   $("npc-skill-title").textContent=s?"Editar habilidade":"Nova habilidade";
   $("npc-skill-dialog").showModal();
 }
-$("abrir-npcs").onclick=()=>{limparNpc();$("npcs-dialog").showModal();};
+$("abrir-npcs").onclick=()=>{limparNpc();$("npcs-dialog").showModal();window.mostrarAvisoMesa?.("Gerenciador de NPCs aberto.");};
 $("novo-npc-combate").onclick=()=>abrirEditorNpc("",true);
 $("npc-novo").onclick=()=>{limparNpc();window.mostrarAvisoMesa?.("Formulário para novo NPC aberto.");};
 $("npc-fechar").onclick=()=>$("npcs-dialog").close();
@@ -761,7 +761,7 @@ $("npc-form").onsubmit=e=>{
   const i=npcs.findIndex(x=>x.id===n.id);if(i<0)npcs.unshift(n);else npcs[i]=n;
   salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();preencherEditorNpc(n);window.mostrarAvisoMesa?.("NPC salvo: "+n.nome+".");
 };
-$("npc-skill-add").onclick=()=>abrirEditorSkill();
+$("npc-skill-add").onclick=()=>{abrirEditorSkill();window.mostrarAvisoMesa?.("Editor de habilidade aberto.");};
 $("npc-skill-close").onclick=()=>$("npc-skill-dialog").close();
 $("npc-skill-cancel").onclick=()=>$("npc-skill-dialog").close();
 $("npc-skill-form").onsubmit=e=>{
