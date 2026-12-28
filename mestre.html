@@ -706,9 +706,10 @@ npcAttrKeys.forEach(k=>$("npc-"+k).addEventListener("input",atualizarBonusEditor
 $("npc-form").onsubmit=e=>{
   e.preventDefault();
   const hpMax=Math.max(1,numeric($("npc-hp-max").value,30)),stMax=Math.max(1,numeric($("npc-st-max").value,20));
+  const existente=npcPorId($("npc-id").value);
   const n={id:$("npc-id").value||("npc-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
     nome:$("npc-nome").value.trim(),especie:$("npc-especie").value.trim(),cidade:$("npc-cidade").value.trim(),
-    origem:$("npc-origem").value.trim(),natureza:$("npc-natureza").value,emCena:$("npc-em-cena").value==="cena",funcao:$("npc-funcao").value.trim(),
+    origem:$("npc-origem").value.trim(),natureza:$("npc-natureza").value,emCena:existente?.emCombate?!!existente.emCena:$("npc-em-cena").value==="cena",emCombate:!!existente?.emCombate,funcao:$("npc-funcao").value.trim(),
     relacao:$("npc-relacao").value,ca:Math.max(0,numeric($("npc-ca").value,10)),
     hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric($("npc-hp-atual").value,hpMax))),
     stMax,stAtual:Math.max(0,Math.min(stMax,numeric($("npc-st-atual").value,stMax))),
