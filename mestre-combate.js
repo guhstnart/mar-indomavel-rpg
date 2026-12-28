@@ -7,7 +7,7 @@ var n=function(v){var x=Number(v);return Number.isFinite(x)?x:0;};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("Não foi possível salvar o combate neste navegador.");}}
-function desValue(attrs){if(!attrs)return 10;var keys=Object.keys(attrs),key=keys.find(function(k){return /^(des|dex|destreza|agilidade|agility)$/i.test(k);});if(!key)return 10;var v=attrs[key];return n(v&&typeof v==="object"?(v.base!=null?v.base:(v.valor!=null?v.valor:v.value)):v)||10;}
+function desValue(attrs){if(!attrs)return 10;var keys=Object.keys(attrs),key=keys.find(function(k){return /^(des|dex|agi|destreza|agilidade|agility|dexterity)$/i.test(k);});if(!key)return 10;var v=attrs[key];return n(v&&typeof v==="object"?(v.base!=null?v.base:(v.valor!=null?v.valor:v.value)):v)||10;}
 function mod(v){return Math.floor((n(v)-10)/2);}
 function player(id){return fichas.find(function(f){return f.id===id;});}
 function btn(label,fn,cls){var b=document.createElement("button");b.type="button";b.textContent=label;b.className=cls||"";b.addEventListener("click",fn);return b;}
