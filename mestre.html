@@ -449,12 +449,14 @@ auth.onAuthStateChanged(user => {
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
     deles = []; ids = todas.docs.map(d => d.id);
     const cartoes = [];
+    window.MI_PLAYER_DATA = [];
     todas.forEach(d => {
       const f = JSON.parse(d.data().json || "null");
       (d.data().rolagens || []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
-      if (f) cartoes.push(cartao(d.id, f));
+      if (f) { cartoes.push(cartao(d.id, f)); window.MI_PLAYER_DATA.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{}}); }
     });
     $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", "Nenhuma ficha sincronizada ainda.")]));
+    document.dispatchEvent(new Event("mi:fichas-atualizadas"));
     mural();
   }, () => $("fichas").textContent = "Sem acesso. Confira as regras do Firestore.");
 });
@@ -726,4 +728,5 @@ $("npc-skill-form").onsubmit=e=>{
   const i=npcSkillsDraft.findIndex(x=>x.id===id);if(i<0)npcSkillsDraft.push(s);else npcSkillsDraft[i]=s;
   renderNpcSkillsDraft();$("npc-skill-dialog").close();
 };
-</script><script src="alpha-dados.js"></script></body></html>
+</script><script src="alpha-dados.js"></script>
+<script src="mestre-combate.js"></script></body></html>
