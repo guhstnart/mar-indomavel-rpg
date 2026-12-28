@@ -492,12 +492,9 @@ function cartao(id, f) {
   };
   $("dados").append(b);
 });
-auth.onAuthStateChanged(user => {
-  const ok = user?.email === "mestre@marindomavel.com";
-  $("app").hidden = !ok; $("login").hidden = ok;
+function iniciarEscutaFichas(){
   parar?.(); parar = null;
-  if (!ok) return;
-  renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+  $("fichas").replaceChildren(el("p", "Conectando às fichas..."));
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
     // Um documento inválido não pode interromper o carregamento das outras fichas.
     deles = []; ids = todas.docs.map(d => d.id);
@@ -523,9 +520,20 @@ auth.onAuthStateChanged(user => {
   }, erro => {
     console.error("Falha ao sincronizar fichas da Mesa do Mestre:", erro);
     const aviso = el("p", "Não foi possível atualizar as fichas. Verifique a conexão e as permissões do Firestore; as fichas já exibidas foram mantidas.");
-    if (!$("fichas").querySelector(".ficha")) $("fichas").replaceChildren(aviso);
-    else $("fichas").append(aviso);
+    const retry = el("button", "Tentar novamente", "forte");
+    retry.type = "button";
+    retry.addEventListener("click", iniciarEscutaFichas);
+    if (!$("fichas").querySelector(".ficha")) $("fichas").replaceChildren(aviso, retry);
+    else $("fichas").append(aviso, retry);
   });
+}
+auth.onAuthStateChanged(user => {
+  const ok = user?.email === "mestre@marindomavel.com";
+  $("app").hidden = !ok; $("login").hidden = ok;
+  parar?.(); parar = null;
+  if (!ok) return;
+  renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+  iniciarEscutaFichas();
 });
 
 
