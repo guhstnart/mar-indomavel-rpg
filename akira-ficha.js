@@ -326,7 +326,7 @@ function setupLockScreen() {
     attemptUnlock(input.value);
   });
 
-  if (unlockBtn) {
+  if (unlockBtn && !window.FIREBASE_AUTH_ENABLED) {
     unlockBtn.addEventListener("click", () => {
       attemptUnlock(input.value);
     });
@@ -389,7 +389,20 @@ function renderSimpleFields() {
     if (state[key] !== undefined) {
       el.value = state[key];
     }
-    el.addEventListener("input", () => {
+    const eventName = key === "slotsMax" ? "change" : "input";
+    el.addEventListener(eventName, () => {
+      if (key === "slotsMax") {
+        const novoLimite = Math.max(0, Number(el.value) || 0);
+        const ocupados = getPersonalSlotsUsed();
+        if (novoLimite < ocupados) {
+          el.value = state.slotsMax;
+          alert(`O limite não pode ser menor que os ${ocupados} slots já ocupados no inventário pessoal.`);
+          return;
+        }
+        state.slotsMax = novoLimite;
+        saveState();
+        return;
+      }
       state[key] = el.type === "number" ? Number(el.value) : el.value;
       if (key === "hpAtual" || key === "hpMax" || key === "stAtual" || key === "stMax") {
         updateBars();
@@ -398,7 +411,9 @@ function renderSimpleFields() {
     });
   });
   updateBars();
+  if (typeof refreshBasicAttackButton === "function") refreshBasicAttackButton();
 }
+
 
 function renderAttributes() {
   const grid = document.getElementById("attr-grid");
@@ -531,13 +546,6 @@ function setupDiceRoller() {
     );
   });
 
-  document.getElementById("btn-habitat-maritimo").addEventListener("click", () => {
-    const d4 = Math.floor(Math.random() * 4) + 1;
-    showDiceResult(
-      `Habitat Marítimo (FOR/DES na água): +1d4 (${d4})`,
-      `Água +1d4 = ${d4}`
-    );
-  });
 
   const btnClearHistory = document.getElementById("btn-clear-history");
   if (btnClearHistory) {
@@ -601,6 +609,14 @@ function moveSkill(fromZone, fromIndex, toZone, targetIndex = null) {
 
   if (!sourceArr[fromIndex]) return;
 
+  if (toZone === "enabled" && fromZone !== "enabled") {
+    const limite = Math.max(0, Number(state.maxSkills) || 0);
+    if (state.enabledSkills.length >= limite) {
+      showSkillLimitModal();
+      return;
+    }
+  }
+
   if (fromZone === toZone) {
     if (targetIndex === null || targetIndex === fromIndex) return;
     const [item] = sourceArr.splice(fromIndex, 1);
@@ -618,6 +634,7 @@ function moveSkill(fromZone, fromIndex, toZone, targetIndex = null) {
   saveState();
   renderSkills();
 }
+
 
 function clearZoneHighlights() {
   document.querySelectorAll(".drop-zone-card.drag-over").forEach((el) => {
@@ -732,7 +749,6 @@ function openRemoveConfirm(zone, idx, permanentDelete = false) {
   const sk = arr[idx];
   if (!sk) return;
 
-  pendingItemRemove = null;
   pendingRemove = { zone, idx, permanentDelete };
   const textEl = document.getElementById("confirm-modal-text");
   if (permanentDelete) {
@@ -740,8 +756,10 @@ function openRemoveConfirm(zone, idx, permanentDelete = false) {
   } else {
     textEl.textContent = `Tem certeza de que deseja remover "${sk.name}" de Skills Habilitadas e devolvê-la para a Árvore de Skills?`;
   }
+  document.getElementById("btn-confirm-remove").textContent = permanentDelete ? "Excluir definitivamente" : "Sim, Remover";
   document.getElementById("confirm-modal").hidden = false;
 }
+
 
 function openItemRemoveConfirm(itemIdx) {
   const item = state.inventory[itemIdx];
@@ -760,14 +778,26 @@ function openEditSkillModal(zone, idx) {
   const sk = arr[idx];
   if (!sk) return;
 
-  pendingEdit = { zone, idx };
+  pendingEdit = { zone, idx, isNew: false };
+  document.getElementById("edit-skill-modal-title").textContent = "Editar Habilidade";
+  document.getElementById("btn-save-skill").textContent = "Salvar Alterações";
   document.getElementById("edit-skill-name").value = sk.name || "";
-  document.getElementById("edit-skill-type").value = sk.type || "";
+  const typeSelect = document.getElementById("edit-skill-type");
+  const currentType = sk.type || "";
+  if (currentType && !Array.from(typeSelect.options).some(option => option.value === currentType)) {
+    const legacyOption = document.createElement("option");
+    legacyOption.value = currentType;
+    legacyOption.textContent = currentType + " (atual)";
+    typeSelect.appendChild(legacyOption);
+  }
+  typeSelect.value = currentType;
+  document.getElementById("edit-skill-category").value = sk.category || "";
   document.getElementById("edit-skill-cost").value = sk.cost || "";
   document.getElementById("edit-skill-desc").value = sk.desc || "";
   document.getElementById("edit-skill-modal").hidden = false;
   document.getElementById("edit-skill-name").focus();
 }
+
 
 function setupModals() {
   const confirmModal = document.getElementById("confirm-modal");
@@ -798,7 +828,16 @@ function setupModals() {
       }
       pendingRemove = null;
     }
+    document.getElementById("btn-confirm-remove").textContent = "Sim, Remover";
     confirmModal.hidden = true;
+  });
+
+  const skillLimitModal = document.getElementById("skill-limit-modal");
+  document.getElementById("btn-close-skill-limit").addEventListener("click", () => {
+    skillLimitModal.hidden = true;
+  });
+  skillLimitModal.addEventListener("click", (event) => {
+    if (event.target === skillLimitModal) skillLimitModal.hidden = true;
   });
 
   const editModal = document.getElementById("edit-skill-modal");
@@ -810,20 +849,37 @@ function setupModals() {
   document.getElementById("edit-skill-form").addEventListener("submit", (e) => {
     e.preventDefault();
     if (!pendingEdit) return;
-    const arr = getZoneArray(pendingEdit.zone);
-    const sk = arr[pendingEdit.idx];
-    if (sk) {
-      sk.name = document.getElementById("edit-skill-name").value.trim() || sk.name;
-      sk.type = document.getElementById("edit-skill-type").value.trim();
-      sk.cost = document.getElementById("edit-skill-cost").value.trim();
-      sk.desc = document.getElementById("edit-skill-desc").value;
-      saveState();
-      renderSkills();
+    const name = document.getElementById("edit-skill-name").value.trim();
+    if (!name) {
+      document.getElementById("edit-skill-name").focus();
+      return;
     }
+    const skillData = {
+      name,
+      type: document.getElementById("edit-skill-type").value.trim(),
+      category: document.getElementById("edit-skill-category").value,
+      cost: document.getElementById("edit-skill-cost").value.trim(),
+      desc: document.getElementById("edit-skill-desc").value
+    };
+    if (pendingEdit.isNew) {
+      const limite = Math.max(0, Number(state.maxSkills) || 0);
+      if (state.enabledSkills.length >= limite) {
+        showSkillLimitModal();
+        return;
+      }
+      state.enabledSkills.push(skillData);
+    } else {
+      const arr = getZoneArray(pendingEdit.zone);
+      const sk = arr[pendingEdit.idx];
+      if (sk) Object.assign(sk, skillData);
+    }
+    saveState();
+    renderSkills();
     pendingEdit = null;
     editModal.hidden = true;
   });
 }
+
 
 function buildActionButtonsForZone(zone, idx) {
   const wrap = document.createElement("div");
@@ -842,7 +898,14 @@ function buildActionButtonsForZone(zone, idx) {
     btnRem.textContent = "Remover";
     btnRem.addEventListener("click", () => openRemoveConfirm("enabled", idx, false));
 
-    wrap.append(btnMem, btnRem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";
+    btnDelete.addEventListener("click", () => openRemoveConfirm("enabled", idx, true));
+    wrap.append(btnMem, btnRem, btnDelete);
   } else if (zone === "memory") {
     const btnHab = document.createElement("button");
     btnHab.type = "button";
@@ -856,7 +919,13 @@ function buildActionButtonsForZone(zone, idx) {
     btnRem.textContent = "Devolver p/ Árvore";
     btnRem.addEventListener("click", () => moveSkill("memory", idx, "learnable"));
 
-    wrap.append(btnHab, btnRem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";    btnDelete.addEventListener("click", () => openRemoveConfirm("memory", idx, true));
+    wrap.append(btnHab, btnRem, btnDelete);
   } else {
     const btnHab = document.createElement("button");
     btnHab.type = "button";
@@ -870,11 +939,18 @@ function buildActionButtonsForZone(zone, idx) {
     btnMem.textContent = "Guardar na Memória";
     btnMem.addEventListener("click", () => moveSkill("learnable", idx, "memory"));
 
-    wrap.append(btnHab, btnMem);
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-mini skill-delete";
+    btnDelete.innerHTML = '<svg class="skill-trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" /></svg>';
+    btnDelete.setAttribute("aria-label", "Excluir habilidade permanentemente");
+    btnDelete.title = "Excluir permanentemente";    btnDelete.addEventListener("click", () => openRemoveConfirm("learnable", idx, true));
+    wrap.append(btnHab, btnMem, btnDelete);
   }
 
   return wrap;
 }
+
 
 function createPencilButton(zone, idx) {
   const btn = document.createElement("button");
@@ -898,14 +974,16 @@ function createSkillCard(sk, zone, idx) {
 
   const tagHtml = sk.type ? `<span class="skill-tag">${formatColorText(sk.type)}</span>` : "";
   const costHtml = sk.cost ? `<div class="skill-cost">${formatColorText(sk.cost)}</div>` : "";
+  const categoryHtml = sk.category ? `<span class="skill-category-chip">${escapeHtml(sk.category)}</span>` : "";
 
   card.innerHTML = `
     <div>
       <div class="skill-top">
-        <span class="skill-title"><span class="drag-grip" title="Segure e arraste para mover">⋮⋮</span>${formatColorText(sk.name)}</span>
+        <span class="skill-title"><span class="drag-grip" title="Segure e arraste para mover" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="skill-name">${formatColorText(sk.name)}</span></span>
         <div class="skill-type-group">${tagHtml}</div>
       </div>
       ${costHtml}
+      ${categoryHtml}
       <p class="skill-desc">${formatColorText(sk.desc)}</p>
     </div>
   `;
@@ -922,6 +1000,10 @@ function createSkillCard(sk, zone, idx) {
   card.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
+
+    // Em telas touch, iniciar o arraste somente pela alça dos quatro pontos.
+    // No restante do card, o gesto fica livre para rolar a página.
+    if (e.pointerType !== "mouse" && !e.target.closest(".drag-grip")) return;
 
     e.preventDefault();
     clearBrowserTextSelection();
@@ -944,49 +1026,91 @@ function createSkillCard(sk, zone, idx) {
   return card;
 }
 
-function renderSkills() {
-  if (!Array.isArray(state.memorySkills)) state.memorySkills = [];
 
-  const enabledContainer = document.getElementById("enabled-skills-list");
-  const memoryContainer = document.getElementById("memory-skills-list");
-  const learnableContainer = document.getElementById("learnable-skills-list");
-
-  document.getElementById("enabled-count").textContent = state.enabledSkills.length;
-  document.getElementById("memory-count").textContent = state.memorySkills.length;
-
-  enabledContainer.innerHTML = "";
-  if (state.enabledSkills.length === 0) {
-    enabledContainer.innerHTML = `<div class="empty-zone-msg">Nenhuma skill habilitada no momento. Arraste uma habilidade para cá ou clique em "Habilitar Skill".</div>`;
-  } else {
-    state.enabledSkills.forEach((sk, idx) => {
-      enabledContainer.appendChild(createSkillCard(sk, "enabled", idx));
-    });
-  }
-
-  memoryContainer.innerHTML = "";
-  if (state.memorySkills.length === 0) {
-    memoryContainer.innerHTML = `<div class="empty-zone-msg">Biblioteca de Memória vazia (sem limite de capacidade). Arraste habilidades extras para cá para aprender depois.</div>`;
-  } else {
-    state.memorySkills.forEach((sk, idx) => {
-      memoryContainer.appendChild(createSkillCard(sk, "memory", idx));
-    });
-  }
-
-  learnableContainer.innerHTML = "";
-  if (state.learnableSkills.length === 0) {
-    learnableContainer.innerHTML = `<div class="empty-zone-msg">Todas as skills aprendíveis foram movidas.</div>`;
-  } else {
-    state.learnableSkills.forEach((sk, idx) => {
-      learnableContainer.appendChild(createSkillCard(sk, "learnable", idx));
-    });
-  }
+function showSkillLimitModal() {
+  const modal = document.getElementById("skill-limit-modal");
+  const message = document.getElementById("skill-limit-message");
+  const used = state.enabledSkills.length;
+  const limit = Math.max(0, Number(state.maxSkills) || 0);
+  message.textContent = `Você já está utilizando todos os espaços disponíveis (${used}/${limit}). Aumente seu limite para habilitar ou criar outra skill.`;
+  modal.hidden = false;
+  document.getElementById("btn-close-skill-limit").focus();
 }
 
+function openNewSkillModal() {
+  pendingEdit = { zone: "enabled", idx: null, isNew: true };
+  document.getElementById("edit-skill-modal-title").textContent = "Nova Habilidade";
+  document.getElementById("btn-save-skill").textContent = "Criar Habilidade";
+  document.getElementById("edit-skill-name").value = "";
+  document.getElementById("edit-skill-type").value = "Ativa";
+  document.getElementById("edit-skill-category").value = "";
+  document.getElementById("edit-skill-cost").value = "";
+  document.getElementById("edit-skill-desc").value = "";
+  document.getElementById("edit-skill-modal").hidden = false;
+  document.getElementById("edit-skill-name").focus();
+}
+
+function getSkillFilter(zone) {
+  const search = (document.getElementById(`skill-search-${zone}`)?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const type = document.getElementById(`skill-type-filter-${zone}`)?.value || "all";
+  const category = document.getElementById(`skill-category-filter-${zone}`)?.value || "all";
+  return { search, type, category };
+}
+
+function skillMatchesFilter(skill, filter) {
+  const searchable = [skill.name, skill.type, skill.cost, skill.desc]
+    .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+  if (filter.search && !searchable.includes(filter.search)) return false;
+  const normalizedType = String(skill.type || "").toLocaleLowerCase("pt-BR");
+  if (filter.type === "active") return normalizedType.includes("ativa") && !normalizedType.includes("passiva");
+  if (filter.type === "passive") return normalizedType.includes("passiva");
+  if (filter.type === "other" && (normalizedType.includes("ativa") || normalizedType.includes("passiva"))) return false;
+  if (filter.category === "uncategorized" && skill.category) return false;
+  if (filter.category !== "all" && filter.category !== "uncategorized" && (skill.category || "") !== filter.category) return false;
+  return true;
+}
+
+function renderSkillZone(zone, skills, container, emptyMessage) {
+  const filter = getSkillFilter(zone);
+  const filtered = skills.map((skill, index) => ({ skill, index }))
+    .filter(({ skill }) => skillMatchesFilter(skill, filter));
+  container.innerHTML = "";
+  if (!filtered.length) {
+    const hasFilters = filter.search || filter.type !== "all" || filter.category !== "all";
+    const msg = hasFilters ? "Nenhuma habilidade corresponde à busca ou aos filtros." : emptyMessage;
+    container.innerHTML = `<div class="empty-zone-msg">${msg}</div>`;
+  } else {
+    filtered.forEach(({ skill, index }) => container.appendChild(createSkillCard(skill, zone, index)));
+  }
+  const resultCount = document.getElementById(`skill-results-${zone}`);
+  if (resultCount) resultCount.textContent = filter.search || filter.type !== "all" || filter.category !== "all"
+    ? `${filtered.length} de ${skills.length} habilidades` : `${skills.length} habilidades`;
+}
+
+function renderSkills() {
+  if (!Array.isArray(state.memorySkills)) state.memorySkills = [];
+  if (!Array.isArray(state.enabledSkills)) state.enabledSkills = [];
+  if (!Array.isArray(state.learnableSkills)) state.learnableSkills = [];
+
+  document.getElementById("enabled-count").textContent = state.enabledSkills.length;
+  document.getElementById("max-skills-value").textContent = Math.max(0, Number(state.maxSkills) || 0);
+  document.getElementById("memory-count").textContent = state.memorySkills.length;
+  document.getElementById("learnable-count").textContent = state.learnableSkills.length;
+
+  renderSkillZone("enabled", state.enabledSkills,
+    document.getElementById("enabled-skills-list"),
+    'Nenhuma skill habilitada no momento. Use "Nova Habilidade" ou habilite uma habilidade de outra área.');
+  renderSkillZone("memory", state.memorySkills,
+    document.getElementById("memory-skills-list"),
+    "Biblioteca de Memória vazia. Guarde aqui habilidades aprendidas para usar depois.");
+  renderSkillZone("learnable", state.learnableSkills,
+    document.getElementById("learnable-skills-list"),
+    "Todas as skills aprendíveis foram movidas.");
+}
+
+
 function updateSlotCount() {
-  const totalSlots = state.inventory.reduce((acc, item) => {
-    if (item.status === "Equipado" || item.status === "Guardado no Navio") return acc;
-    return acc + (Number(item.slots) || 0);
-  }, 0);
+  const totalSlots = getPersonalSlotsUsed();
   document.getElementById("slots-used").textContent = totalSlots;
 
   const shipItems = state.inventory.filter((item) => item.status === "Guardado no Navio");
@@ -996,6 +1120,7 @@ function updateSlotCount() {
   if (shipCountEl) shipCountEl.textContent = shipItems.length;
   if (shipSlotsEl) shipSlotsEl.textContent = shipSlots;
 }
+
 
 function buildInventoryRow(item, idx, rerenderOnStatusChange = false, zoneName = "personal") {
   const tr = document.createElement("tr");
@@ -1028,10 +1153,31 @@ function buildInventoryRow(item, idx, rerenderOnStatusChange = false, zoneName =
   `;
 
   tr.querySelectorAll("input, select").forEach((inp) => {
-    const evtName = inp.tagName === "SELECT" ? "change" : "input";
+    const k = inp.dataset.k;
+    const evtName = inp.tagName === "SELECT" || k === "slots" ? "change" : "input";
     inp.addEventListener(evtName, () => {
-      const k = inp.dataset.k;
-      state.inventory[idx][k] = k === "slots" ? Number(inp.value) || 0 : inp.value;
+      const itemAtual = state.inventory[idx];
+      if (!itemAtual) return;
+      const valorAnterior = itemAtual[k];
+      const novoValor = k === "slots" ? Math.max(0, Number(inp.value) || 0) : inp.value;
+
+      if (k === "status" && novoValor === "No Inventário" &&
+          itemAtual.status !== "No Inventário" &&
+          !canFitPersonalSlots(itemAtual.slots, idx)) {
+        inp.value = itemAtual.status;
+        alertPersonalCapacity();
+        return;
+      }
+
+      if (k === "slots" && itemAtual.status !== "Equipado" &&
+          itemAtual.status !== "Guardado no Navio" &&
+          !canFitPersonalSlots(novoValor, idx)) {
+        inp.value = valorAnterior;
+        alertPersonalCapacity();
+        return;
+      }
+
+      itemAtual[k] = novoValor;
       updateSlotCount();
       saveState();
       if (rerenderOnStatusChange && k === "status") {
@@ -1047,6 +1193,30 @@ function buildInventoryRow(item, idx, rerenderOnStatusChange = false, zoneName =
   return tr;
 }
 
+
+function getPersonalSlotsUsed() {
+  return (state.inventory || []).reduce((acc, item) => {
+    if (item.status === "Equipado" || item.status === "Guardado no Navio") return acc;
+    return acc + Math.max(0, Number(item.slots) || 0);
+  }, 0);
+}
+
+function canFitPersonalSlots(slots, excludeIndex = -1) {
+  const itemExcluido = excludeIndex >= 0 ? state.inventory[excludeIndex] : null;
+  const ocupadosSemItem = getPersonalSlotsUsed() -
+    (itemExcluido && itemExcluido.status !== "Equipado" && itemExcluido.status !== "Guardado no Navio"
+      ? Math.max(0, Number(itemExcluido.slots) || 0) : 0);
+  const limite = Math.max(0, Number(state.slotsMax) || 0);
+  return ocupadosSemItem + Math.max(0, Number(slots) || 0) <= limite;
+}
+
+function alertPersonalCapacity() {
+  const ocupados = getPersonalSlotsUsed();
+  const limite = Math.max(0, Number(state.slotsMax) || 0);
+  const disponiveis = Math.max(0, limite - ocupados);
+  alert(`Inventário pessoal cheio. Você ocupa ${ocupados}/${limite} slots e ainda tem ${disponiveis} disponíveis.`);
+}
+
 function renderInventory() {
   const tbody = document.getElementById("inventory-tbody");
   const shipTbody = document.getElementById("ship-inventory-tbody");
@@ -1055,12 +1225,15 @@ function renderInventory() {
 
   let shipCount = 0;
   state.inventory.forEach((item, idx) => {
-    tbody.appendChild(buildInventoryRow(item, idx, true, "personal"));
-
-    if (item.status === "Guardado no Navio" && shipTbody) {
-      shipCount += 1;
-      shipTbody.appendChild(buildInventoryRow(item, idx, true, "ship"));
+    if (item.status === "Guardado no Navio") {
+      if (shipTbody) {
+        shipCount += 1;
+        shipTbody.appendChild(buildInventoryRow(item, idx, true, "ship"));
+      }
+      return;
     }
+
+    tbody.appendChild(buildInventoryRow(item, idx, true, "personal"));
   });
 
   attachItemRowDragHandlers();
@@ -1071,6 +1244,7 @@ function renderInventory() {
 
   updateSlotCount();
 }
+
 
 function setupTabs() {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1087,6 +1261,10 @@ function setupActions() {
   document.getElementById("btn-lock").addEventListener("click", lockSheet);
 
   document.getElementById("btn-add-item").addEventListener("click", () => {
+    if (!canFitPersonalSlots(1)) {
+      alertPersonalCapacity();
+      return;
+    }
     state.inventory.push({
       name: "Novo Item",
       category: "Equipamento",
@@ -1100,15 +1278,31 @@ function setupActions() {
     renderInventory();
   });
 
-  document.getElementById("btn-add-skill").addEventListener("click", () => {
-    const name = prompt("Nome da nova Skill:");
-    if (!name) return;
-    const type = prompt("Tipo (Passiva ou Ativa):", "Ativa") || "Ativa";
-    const cost = prompt("Custo (ex: Ação Padrão | 2 de Estamina):", "Ação Padrão") || "-";
-    const desc = prompt("Descrição / Efeito:") || "";
-    state.enabledSkills.push({ name, type, cost, desc });
+  document.getElementById("btn-add-skill").addEventListener("click", openNewSkillModal);
+
+  const adjustSkillLimit = (amount) => {
+    state.maxSkills = Math.max(0, Number(state.maxSkills) || 0) + amount;
+    document.getElementById("max-skills-value").textContent = state.maxSkills;
     saveState();
-    renderSkills();
+  };
+  document.getElementById("btn-decrease-skill-limit").addEventListener("click", () => adjustSkillLimit(-1));
+  document.getElementById("btn-increase-skill-limit").addEventListener("click", () => adjustSkillLimit(1));
+
+  ["enabled", "memory", "learnable"].forEach((zone) => {
+    const toggle = document.getElementById(`skill-search-toggle-${zone}`);
+    const panel = document.getElementById(`skill-tools-${zone}`);
+    if (toggle && panel) toggle.addEventListener("click", () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      toggle.setAttribute("aria-expanded", String(opening));
+      if (opening) document.getElementById(`skill-search-${zone}`)?.focus();
+    });
+    const search = document.getElementById(`skill-search-${zone}`);
+    const typeFilter = document.getElementById(`skill-type-filter-${zone}`);
+    const categoryFilter = document.getElementById(`skill-category-filter-${zone}`);
+    if (search) search.addEventListener("input", renderSkills);
+    if (typeFilter) typeFilter.addEventListener("change", renderSkills);
+    if (categoryFilter) categoryFilter.addEventListener("change", renderSkills);
   });
 
   document.getElementById("btn-export").addEventListener("click", () => {
@@ -1335,12 +1529,17 @@ function moveInventoryItemToZone(itemIdx, targetZone) {
     }
   } else if (targetZone === "personal") {
     if (item.status === "Guardado no Navio") {
+      if (!canFitPersonalSlots(item.slots, itemIdx)) {
+        alertPersonalCapacity();
+        return;
+      }
       item.status = "No Inventário";
       saveState();
       renderInventory();
     }
   }
 }
+
 
 function attachItemRowDragHandlers() {
   document.querySelectorAll(".inv-row-draggable").forEach((tr) => {
