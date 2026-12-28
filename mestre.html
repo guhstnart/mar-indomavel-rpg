@@ -530,7 +530,7 @@ salvarNpcs();
 
 let npcAvatarDraft="";
 let npcSkillsDraft=[];
-function botaoNpc(texto,acao,classe=""){const b=el("button",texto,classe);b.type="button";b.addEventListener("click",()=>{acao();window.mostrarAvisoMesa?.("Ação executada: "+texto);});return b;}
+function botaoNpc(texto,acao,classe=""){const b=el("button",texto,classe);b.type="button";b.addEventListener("click",()=>{acao();window.mostrarAvisoMesa?.("Comando acionado: "+texto);});return b;}
 function percentual(valor,max){return Math.max(0,Math.min(100,(numeric(valor)/Math.max(1,numeric(max,1)))*100));}
 function npcPorId(id){return npcs.find(n=>n.id===id);}
 function renderNpcAvatar(){
@@ -734,11 +734,11 @@ function abrirEditorSkill(id=""){
 }
 $("abrir-npcs").onclick=()=>{limparNpc();$("npcs-dialog").showModal();};
 $("novo-npc-combate").onclick=()=>abrirEditorNpc("",true);
-$("npc-novo").onclick=()=>limparNpc();
+$("npc-novo").onclick=()=>{limparNpc();window.mostrarAvisoMesa?.("Formulário para novo NPC aberto.");};
 $("npc-fechar").onclick=()=>$("npcs-dialog").close();
-$("npc-limpar").onclick=limparNpc;
+$("npc-limpar").onclick=()=>{limparNpc();window.mostrarAvisoMesa?.("Formulário do NPC limpo.");};
 $("npc-avatar-file").addEventListener("change",e=>processarImagemNpc(e.target.files?.[0]));
-$("npc-avatar-remove").onclick=()=>{npcAvatarDraft="";$("npc-avatar-file").value="";renderNpcAvatar();};
+$("npc-avatar-remove").onclick=()=>{npcAvatarDraft="";$("npc-avatar-file").value="";renderNpcAvatar();window.mostrarAvisoMesa?.("Imagem do NPC removida.");};
 $("npc-search").addEventListener("input",renderNpcsCombate);
 $("npc-filter-relation").addEventListener("change",renderNpcsCombate);
 $("npc-filter-nature").addEventListener("change",renderNpcsCombate);
