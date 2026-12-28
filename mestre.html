@@ -163,6 +163,63 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .npc-list-actions{flex-wrap:wrap}
 .npc-list-actions button{min-width:0}
 @media(max-width:620px){.npc-reserve-list{grid-template-columns:1fr}.npc-reserve-hint{display:none}.npc-reserve>summary{padding:11px}}
+
+/* Legibilidade e melhor aproveitamento do espaço no gerenciador de NPCs */
+.npc-manager{width:min(1180px,97vw)}
+.npc-manager-layout{grid-template-columns:230px minmax(0,1fr)}
+.npc-manager-side{padding:14px}
+.npc-editor{padding:16px 20px 20px}
+.npc-manager-head{padding:15px 20px}
+.npc-manager-head h2{font-size:23px}
+.npc-manager-head p{font-size:13px}
+.npc-side-heading{font-size:14px}
+.npc-list-item{padding:10px}
+.npc-list-item strong{font-size:14px}
+.npc-list-item small{font-size:12px;line-height:1.35}
+.npc-list-actions button{font-size:11px;min-height:32px}
+.npc-editor-heading h3{font-size:23px}
+.npc-local-chip{font-size:11px}
+.npc-form{gap:11px}
+.npc-form-section{padding:11px}
+.npc-form-section h4{font-size:14px;letter-spacing:.45px;margin-bottom:9px}
+.npc-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.npc-fields label{font-size:13px;line-height:1.3;gap:6px}
+.npc-fields input,.npc-fields select,.npc-fields textarea{font-size:14px;padding:8px 10px;min-height:38px}
+.npc-fields textarea{min-height:76px}
+.npc-fields .wide{grid-column:1/-1}
+.npc-help{font-size:12px;line-height:1.45}
+.npc-avatar-controls label{font-size:13px}
+.npc-avatar-controls input{font-size:12px}
+.npc-avatar-controls small{font-size:11px}
+.npc-bonus-live{font-size:12px}
+.npc-skill-editor-item{padding:8px 10px}
+.npc-skill-editor-item strong{font-size:14px}
+.npc-skill-editor-item small{font-size:12px}
+.npc-skill-editor-item button{font-size:11px;min-height:32px}
+.npc-no-skills{font-size:13px}
+.npc-form-actions button{font-size:13px;min-height:36px}
+@media(max-width:900px){
+  .npc-manager-layout{grid-template-columns:210px minmax(0,1fr)}
+  .npc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .npc-resource-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .npc-attribute-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .npc-manager{width:min(97vw,560px)}
+  .npc-manager-layout{grid-template-columns:1fr}
+  .npc-manager-side{padding:12px;max-height:210px}
+  .npc-editor{padding:12px}
+  .npc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .npc-fields .wide{grid-column:1/-1}
+  .npc-resource-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .npc-attribute-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .npc-manager-head{padding:13px}
+}
+@media(max-width:390px){
+  .npc-fields{grid-template-columns:1fr}
+  .npc-fields .wide{grid-column:auto}
+}
+
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
@@ -373,7 +430,7 @@ function cartao(id, f) {
   mais.onclick = () => detalhes(f);
   link.href = encodeURIComponent(id) + ".html";
   acoes.append(mais, link);
-  c.append(topo, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
+  c.append(topo, barra("HP", f.hpAtual, f.hpMax, "hp"), barra("Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {
