@@ -51,7 +51,7 @@ function npcPicker(list,late){
  q.addEventListener("input",draw);draw();return list;
 }
 function readNpcs(list){
- return Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){var x=npcs.find(function(z){return z.id===c.value;});var natural=1+Math.floor(Math.random()*20),des=mod(desValue(x.atributos));return {id:x.id,nome:x.nome,tipo:"npc",natural:natural,des:des,iniciativa:natural+des,seq:++state.seq,emCenaOriginal:!!x.emCena};});
+ return Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){var x=npcs.find(function(z){return z.id===c.value;});var natural=1+Math.floor(Math.random()*20),des=desValue(x.atributos),bonus=mod(des);return {id:x.id,nome:x.nome,tipo:"npc",natural:natural,des:des,bonus:bonus,iniciativa:natural+bonus,seq:++state.seq,emCenaOriginal:!!x.emCena};});
 }
 function startSetup(){
  var d=modal("Preparar combate","Selecione os jogadores já cadastrados e informe apenas o resultado de iniciativa que eles passaram. NPCs rolam em lote.");
