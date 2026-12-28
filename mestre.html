@@ -43,6 +43,28 @@ dialog{padding:20px}dialog::backdrop{background:#000b}dialog article{background:
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBF42hdlgOSQ1BzglKiagCQi06VZgrxsCQ",authDomain:"mar-indomavel.firebaseapp.com",projectId:"mar-indomavel",appId:"1:363636624356:web:3c76c72d13d0a9097dd5f1"});
 const auth = firebase.auth(), $ = id => document.getElementById(id);
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const botao = $("login").querySelector('button[type="submit"], button:not([type])');
+  const senha = $("senha").value;
+  $("erro").textContent = "";
+  if (botao) botao.disabled = true;
+  try {
+    await auth.signInWithEmailAndPassword("mestre@marindomavel.com", senha);
+  } catch (erro) {
+    const mensagens = {
+      "auth/invalid-credential": "Senha incorreta ou conta não encontrada. Confira os dados no Firebase.",
+      "auth/wrong-password": "Senha incorreta.",
+      "auth/user-not-found": "A conta do Mestre não existe no Firebase Authentication.",
+      "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+      "auth/network-request-failed": "Falha de conexão. Verifique sua internet e tente novamente."
+    };
+    $("erro").textContent = mensagens[erro.code] || "Não foi possível entrar. Verifique a senha e a configuração do Firebase.";
+  } finally {
+    if (botao) botao.disabled = false;
+  }
+});
+
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent: texto, className: classe });
 let parar, minhas = [], deles = [];
 let ids = [];
