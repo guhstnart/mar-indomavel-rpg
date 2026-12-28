@@ -300,7 +300,7 @@ function renderNpcsCombate(){
     const c=el("article","","npc-combat-card relation-"+n.relacao),top=el("div","","npc-card-head"),main=el("div","","npc-card-head-main");
     main.append(el("h3",n.nome,"npc-card-name"),el("div",[n.especie,n.funcao,n.cidade].filter(Boolean).join(" · ")||"NPC","npc-meta"));
     const rel=el("span",({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao],"npc-relation "+n.relacao);
-    const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca||"—")));top.append(main,rel,ca);
+    const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(main,rel,ca);
     const vitals=el("div","","npc-vitals");vitals.append(recursoNpc(n,"hp","❤ Vida"),recursoNpc(n,"st","⚡ Estamina"));
     const attrs=el("div","","npc-attributes");
     npcAttrKeys.forEach(k=>{const item=el("div",npcAttrLabels[k]);item.append(el("b",String(n.atributos?.[k]??10)));attrs.append(item);});
