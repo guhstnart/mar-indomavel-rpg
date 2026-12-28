@@ -156,8 +156,8 @@ function lateSetup(){
  var nh=document.createElement("h4");nh.textContent="NPCs";d.append(nh);var list=document.createElement("div");list.className="battle-picker";d.append(list);npcPicker(list,true);
  var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Cancelar",function(){d.close();}),btn("Adicionar à fila",function(){
   try{var ps=readPlayers(players),ns=readNpcs(list);if(!ps.length&&!ns.length){alert("Selecione pelo menos um participante.");return;}
-   var current=ordered()[state.atual],currentId=current&&current.id;ns.forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;if(state.snapshot)state.snapshot.estados[p.id]={emCena:p.emCenaOriginal};});
-   state.participantes.push.apply(state.participantes,ps.concat(ns));state.ordemManual=false;ordered();var idx=participants().findIndex(function(p){return p.id===currentId;});state.atual=idx<0?0:idx;save();d.close();render();refreshNpcs();notifyMaster("Participantes adicionados e iniciativa reordenada automaticamente.");
+   var current=ordered()[state.atual],currentKey=current&&current.tipo+":"+current.id;ns.forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;if(state.snapshot)state.snapshot.estados[p.id]={emCena:p.emCenaOriginal};});
+   state.participantes.push.apply(state.participantes,ps.concat(ns));state.ordemManual=false;var sortedNow=ordered();var idx=sortedNow.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});state.atual=idx<0?0:idx;save();d.close();render();refreshNpcs();notifyMaster("Participantes adicionados e iniciativa reordenada automaticamente.");
   }catch(e){alert(e.message);}
  },"forte"));d.append(actions);
 }
