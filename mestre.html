@@ -220,6 +220,48 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .npc-fields .wide{grid-column:auto}
 }
 
+
+/* Ajustes do editor de NPCs: altura natural, agrupamento e controles legíveis */
+.npc-manager-layout{grid-template-columns:260px minmax(0,1fr);align-items:start}
+.npc-manager-side{min-width:0;align-self:start}
+.npc-editor{min-width:0;align-self:start;height:auto;min-height:0}
+.npc-form{height:auto;align-content:start;align-items:start;gap:8px}
+.npc-form-section{height:auto;min-height:0;align-self:start;padding:10px}
+.npc-form-section>.npc-side-heading{margin:0 0 8px;align-items:center}
+.npc-form-section>.npc-side-heading .npc-help{margin:4px 0 0}
+.npc-fields{align-content:start;align-items:start;gap:8px}
+.npc-fields label{align-content:start}
+.npc-resource-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.npc-list-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.npc-list-actions>button:first-child{grid-column:1/-1}
+.npc-list-actions>button{width:100%;min-width:0;min-height:34px;flex:none;white-space:normal;line-height:1.2}
+.npc-list-actions>.npc-order-tools{grid-column:1/-1;display:flex;width:100%;gap:6px;margin:0}
+.npc-list-actions>.npc-order-tools button{flex:1;min-width:0;min-height:30px}
+.npc-list-item{min-width:0}
+.npc-manager-list{grid-template-columns:1fr}
+#npc-skills-list{align-content:start}
+.npc-form-actions{position:static;justify-content:flex-end;flex-wrap:wrap;padding:5px 0 2px;background:none}
+.npc-form-actions button{min-width:0}
+@media(max-width:900px){
+ .npc-manager-layout{grid-template-columns:230px minmax(0,1fr)}
+ .npc-resource-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .npc-manager-layout{grid-template-columns:minmax(0,1fr);align-items:start}
+ .npc-manager-side{width:100%;max-height:230px;overflow:auto}
+ .npc-manager-list{grid-template-columns:1fr}
+ .npc-editor{width:100%;padding:12px}
+ .npc-form{gap:8px}
+ .npc-form-section{padding:10px}
+ .npc-resource-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .npc-form-actions button{width:100%;white-space:normal}
+}
+@media(max-width:390px){
+ .npc-resource-fields{grid-template-columns:1fr 1fr}
+ .npc-list-actions>button{font-size:11px;padding:7px 6px}
+}
+
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
@@ -488,7 +530,7 @@ salvarNpcs();
 
 let npcAvatarDraft="";
 let npcSkillsDraft=[];
-function botaoNpc(texto,acao,classe=""){const b=el("button",texto,classe);b.type="button";b.addEventListener("click",acao);return b;}
+function botaoNpc(texto,acao,classe=""){const b=el("button",texto,classe);b.type="button";b.addEventListener("click",()=>{acao();window.mostrarAvisoMesa?.("Ação executada: "+texto);});return b;}
 function percentual(valor,max){return Math.max(0,Math.min(100,(numeric(valor)/Math.max(1,numeric(max,1)))*100));}
 function npcPorId(id){return npcs.find(n=>n.id===id);}
 function renderNpcAvatar(){
@@ -543,7 +585,7 @@ function alterarRecursoNpc(id,chave,valor){
   const n=npcPorId(id);if(!n)return;
   const maxKey=chave==="hpAtual"?"hpMax":"stMax";
   n[chave]=Math.max(0,Math.min(n[maxKey],Math.round(numeric(valor,0))));
-  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.mostrarAvisoMesa?.("Recurso de "+n.nome+" atualizado: "+n[chave]+"/"+n[maxKey]+".");
 }
 function filtrarNpcs(){
   const nome=$("npc-search").value.trim().toLocaleLowerCase("pt-BR");
@@ -717,7 +759,7 @@ $("npc-form").onsubmit=e=>{
     atributos:Object.fromEntries(npcAttrKeys.map(k=>[k,numeric($("npc-"+k).value,10)])),
     habilidades:npcSkillsDraft.map(s=>({...s})),lore:$("npc-lore").value.trim(),notas:$("npc-notas").value.trim()};
   const i=npcs.findIndex(x=>x.id===n.id);if(i<0)npcs.unshift(n);else npcs[i]=n;
-  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();preencherEditorNpc(n);
+  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();preencherEditorNpc(n);window.mostrarAvisoMesa?.("NPC salvo: "+n.nome+".");
 };
 $("npc-skill-add").onclick=()=>abrirEditorSkill();
 $("npc-skill-close").onclick=()=>$("npc-skill-dialog").close();
@@ -727,7 +769,7 @@ $("npc-skill-form").onsubmit=e=>{
   const id=$("npc-skill-id").value||("skill-"+Date.now()+"-"+Math.random().toString(36).slice(2,7));
   const s={id,nome:$("npc-skill-name").value.trim(),tipo:$("npc-skill-type").value,custo:$("npc-skill-cost").value.trim(),formula:$("npc-skill-formula").value.trim(),descricao:$("npc-skill-description").value.trim()};
   const i=npcSkillsDraft.findIndex(x=>x.id===id);if(i<0)npcSkillsDraft.push(s);else npcSkillsDraft[i]=s;
-  renderNpcSkillsDraft();$("npc-skill-dialog").close();
+  renderNpcSkillsDraft();$("npc-skill-dialog").close();window.mostrarAvisoMesa?.("Habilidade salva: "+s.nome+".");
 };
 </script><script src="alpha-dados.js"></script>
 <script src="mestre-combate.js"></script></body></html>
