@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mesa do Mestre · Mar Indomável</title>
+<title>Mesa do Mestre · Mar Indomável</title><link rel="icon" type="image/png" href="SimboloRpgMestre.png">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(circle at 0 100%,#3a0f18,#0c0809 55%);min-height:100vh;color:#f1e9e4;font:14px "Segoe UI",system-ui,sans-serif}
 header,.painel,form{background:#151012e6;border:1px solid #ffffff14;border-radius:12px}
-header{display:flex;align-items:center;gap:14px;margin:12px;padding:10px 18px}header img{height:44px}h1{font-size:20px;margin:0;flex:1}
+header{display:flex;align-items:center;gap:14px;margin:12px;padding:10px 18px}header img{height:44px}header .spacer{flex:1}.cor-personagem{width:34px;height:30px;padding:2px;cursor:pointer}h1{font-size:20px;margin:0;flex:1}
 button,input,a.btn{font:inherit;color:inherit;background:#221a1d;border:1px solid #ffffff1f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none}
 .forte{background:#7a1f2a;border-color:#e0404f}
 form{max-width:340px;margin:12vh auto;padding:24px;display:grid;gap:10px}
@@ -28,14 +28,15 @@ dialog{width:min(600px,94vw);max-height:85vh;background:#151012;color:inherit;bo
 .ficha .barra{height:14px;margin:2px 0}.linha{display:flex;justify-content:space-between;font-weight:600}.caixa{background:#0006;border-radius:8px;padding:8px 10px}.rotulo{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b9a7a9;display:block}
 .ficha .attr{margin:0}.ficha .attr>div{background:#0006;border-radius:8px;padding:6px 0}.acoes{display:flex;gap:8px;margin-top:auto}.acoes>*{flex:1;text-align:center}
 dialog{padding:20px}dialog::backdrop{background:#000b}dialog article{background:#0006;border:1px solid #ffffff14;border-left:4px solid #e0404f;border-radius:10px;padding:12px;margin-top:10px;white-space:normal}dialog h3{margin:0 0 6px;font:18px Georgia,serif}dialog p{margin:8px 0 0;line-height:1.5;color:#d8cdca}.on{background:#7a1f2a;border-color:#e0404f}
+.npc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.npc-card{background:#0006;border:1px solid #ffffff20;border-radius:10px;padding:12px}.npc-card p{white-space:pre-wrap;line-height:1.4}.npc-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.npc-form label{display:grid;gap:4px}.npc-form input,.npc-form textarea{width:100%;background:#221a1d;color:#f1e9e4;border:1px solid #ffffff25;border-radius:8px;padding:9px}.npc-form textarea{min-height:75px}.npc-form .wide{grid-column:1/-1}.npc-actions{display:flex;gap:8px;margin-top:8px}.mural-nome{font-weight:700}
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
-<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="sair">Sair</button></header>
+<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs">NPCs</button><button id="sair">Sair</button></header>
 <main><div><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><h2>Tripulação</h2><div id="fichas">Carregando…</div></section></div>
 <aside><section class="painel"><h2>Seus dados (só você vê)</h2><label class="chave"><input type="checkbox" id="geral">Mostrar para a mesa</label><div class="dados" id="dados"><span id="btn-ataque-basico" hidden></span></div></section><br>
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
-<dialog id="detalhe"></dialog>
+<dialog id="detalhe"></dialog><dialog id="npcs-dialog"><h2>NPCs</h2><p>Cadastro local, salvo neste computador.</p><div id="npc-lista" class="npc-grid"></div><hr><h3 id="npc-titulo">Novo NPC</h3><form id="npc-form" class="npc-form"><input id="npc-id" type="hidden"><label>Nome<input id="npc-nome" required></label><label>Espécie<input id="npc-especie"></label><label>Cidade<input id="npc-cidade"></label><label>Função<input id="npc-funcao"></label><label>Força<input id="npc-forca" type="number" value="10"></label><label>Agilidade<input id="npc-agilidade" type="number" value="10"></label><label>Vigor<input id="npc-vigor" type="number" value="10"></label><label>Intelecto<input id="npc-intelecto" type="number" value="10"></label><label>Percepção<input id="npc-percepcao" type="number" value="10"></label><label>Presença<input id="npc-presenca" type="number" value="10"></label><label>Aliados<input id="npc-aliados"></label><label>Inimigos<input id="npc-inimigos"></label><label>Relações<input id="npc-relacoes"></label><label>PV / condição<input id="npc-condicao"></label><label class="wide">Lore<textarea id="npc-lore"></textarea></label><label class="wide">Observações<textarea id="npc-notas"></textarea></label><div class="npc-actions wide"><button class="forte" type="submit">Salvar</button><button type="button" id="npc-limpar">Limpar</button><button type="button" id="npc-fechar">Fechar</button></div></form></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -45,6 +46,11 @@ const auth = firebase.auth(), $ = id => document.getElementById(id);
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent: texto, className: classe });
 let parar, minhas = [], deles = [];
 let ids = [];
+const CORES_KEY="mi_mestre_cores_v1", NPC_KEY="mi_mestre_npcs_v1";
+let coresPersonagens=JSON.parse(localStorage.getItem(CORES_KEY)||"{}");
+let npcs=JSON.parse(localStorage.getItem(NPC_KEY)||"[]");
+const salvarCores=()=>localStorage.setItem(CORES_KEY,JSON.stringify(coresPersonagens));
+const salvarNpcs=()=>localStorage.setItem(NPC_KEY,JSON.stringify(npcs));
 window.registrarRolagem = texto => {
   const geral = $("geral").checked, t = Date.now();
   minhas.push({ t, quem: `👑 Mestre (${geral ? "mesa" : "secreta"})`, texto }); mural();
@@ -73,7 +79,7 @@ function detalhes(f) {
   const fechar = el("button", "✕ Fechar"); fechar.onclick = () => dlg.close();
   abas.append(fechar);
   const status = el("div", "", "dados");
-  [["PP", f.pp], ["FV", f.fv], ["Deslocamento", f.speed]].forEach(([r, v]) => {
+  [["PP", f.pp], ["FV", f.fv], ["Deslocamento", f.speed], ["Berries", "B$ "+Number(f.berries||0).toLocaleString("pt-BR")]].forEach(([r, v]) => {
     const s = el("div", "", "selo"); s.append(r, el("b", v ?? "—")); status.append(s);
   });
   dlg.replaceChildren(el("h2", f.name), status, el("br"), abas, corpo);
@@ -83,7 +89,7 @@ function mural() {
   $("mural").replaceChildren(...[...minhas, ...deles].sort((a, b) => b.t - a.t).slice(0, 50).map(r => {
     const nat = r.texto.match(/\b1d20(?: \(|: )(\d+)/);
     const li = el("li", "", nat?.[1] === "20" ? "crit" : nat?.[1] === "1" ? "falha" : "");
-    li.append(el("small", `${r.quem} · ${new Date(r.t).toLocaleTimeString("pt-BR")}`), r.texto);
+    const nome=el("small", `${r.quem} · ${new Date(r.t).toLocaleTimeString("pt-BR")}`, "mural-nome"); if(r.personagemId&&coresPersonagens[r.personagemId])nome.style.color=coresPersonagens[r.personagemId]; li.append(nome,r.texto);
     return li;
   }));
 }
@@ -95,7 +101,7 @@ function recurso(rotulo, atual, max, tipo) {
 function cartao(id, f) {
   const c = el("article", "", "ficha"), topo = el("div", "", "topo"), attr = el("div", "", "attr");
   const ca = el("div", "CA", "selo"); ca.append(el("b", f.ca));
-  topo.append(el("h2", f.name || id), ca);
+  const nome=el("h2",f.name||id), cor=el("input","","cor-personagem"); cor.type="color"; cor.value=coresPersonagens[id]||"#e0b35a"; cor.title="Cor do nome no mural"; cor.oninput=()=>{coresPersonagens[id]=cor.value;salvarCores();mural();}; topo.append(nome,cor,ca);
   const barra = (rotulo, atual, max, tipo) => {
     const [titulo, b] = recurso(rotulo, atual, max, tipo), linha = el("div", "", "linha"), caixa = el("div");
     titulo.textContent = "";
@@ -118,8 +124,7 @@ function cartao(id, f) {
   mais.onclick = () => detalhes(f);
   link.href = encodeURIComponent(id) + ".html";
   acoes.append(mais, link);
-  const bolsa = el("div", "", "caixa"); bolsa.append(el("span", "💰 Berries", "rotulo"), `B$ ${Number(f.berries || 0).toLocaleString("pt-BR")}`);
-  c.append(topo, bolsa, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
+  c.append(topo, barra("❤ HP", f.hpAtual, f.hpMax, "hp"), barra("⚡ Estamina", f.stAtual, f.stMax, "st"), ataque, cond, attr, acoes);
   return c;
 }
 [4, 6, 8, 10, 12, 20].forEach(l => {
@@ -139,11 +144,15 @@ auth.onAuthStateChanged(user => {
     const cartoes = [];
     todas.forEach(d => {
       const f = JSON.parse(d.data().json || "null");
-      (d.data().rolagens || []).forEach(r => deles.push({ ...r, quem: f?.name || d.id }));
+      (d.data().rolagens || []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
       if (f) cartoes.push(cartao(d.id, f));
     });
     $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", "Nenhuma ficha sincronizada ainda.")]));
     mural();
   }, () => $("fichas").textContent = "Sem acesso. Confira as regras do Firestore.");
 });
+function limparNpc(){ $("npc-form").reset(); $("npc-id").value=""; ["forca","agilidade","vigor","intelecto","percepcao","presenca"].forEach(k=>$("npc-"+k).value=10); $("npc-titulo").textContent="Novo NPC"; }
+function listarNpcs(){ $("npc-lista").replaceChildren(...(npcs.length?npcs.map(n=>{const c=el("article","","npc-card");c.append(el("h3",n.nome),el("small",[n.especie,n.funcao,n.cidade].filter(Boolean).join(" · ")));c.append(el("p",["Força "+n.forca,"Agilidade "+n.agilidade,"Vigor "+n.vigor,"Intelecto "+n.intelecto,"Percepção "+n.percepcao,"Presença "+n.presenca].join(" | ")));["lore","aliados","inimigos","relacoes","condicao","notas"].forEach(k=>{if(n[k])c.append(el("p",({lore:"Lore: ",aliados:"Aliados: ",inimigos:"Inimigos: ",relacoes:"Relações: ",condicao:"PV/Condição: ",notas:"Notas: "})[k]+n[k]));});const a=el("div","","npc-actions"),e=el("button","Editar"),d=el("button","Excluir");e.onclick=()=>{$("npc-id").value=n.id;["nome","especie","cidade","funcao","forca","agilidade","vigor","intelecto","percepcao","presenca","aliados","inimigos","relacoes","condicao","lore","notas"].forEach(k=>$("npc-"+k).value=n[k]??"");$("npc-titulo").textContent="Editar NPC";};d.onclick=()=>{if(confirm("Excluir "+n.nome+"?")){npcs=npcs.filter(x=>x.id!==n.id);salvarNpcs();listarNpcs();}};a.append(e,d);c.append(a);return c;}):[el("p","Nenhum NPC cadastrado.") ]));}
+$("abrir-npcs").onclick=()=>{listarNpcs();$("npcs-dialog").showModal();};$("npc-fechar").onclick=()=>$("npcs-dialog").close();$("npc-limpar").onclick=limparNpc;
+$("npc-form").onsubmit=e=>{e.preventDefault();const keys=["nome","especie","cidade","funcao","forca","agilidade","vigor","intelecto","percepcao","presenca","aliados","inimigos","relacoes","condicao","lore","notas"];const n={id:$("npc-id").value||String(Date.now())};keys.forEach(k=>n[k]=["forca","agilidade","vigor","intelecto","percepcao","presenca"].includes(k)?Number($("npc-"+k).value||10):$("npc-"+k).value.trim());const i=npcs.findIndex(x=>x.id===n.id);if(i<0)npcs.unshift(n);else npcs[i]=n;salvarNpcs();listarNpcs();limparNpc();};
 </script><script src="alpha-dados.js"></script></body></html>
