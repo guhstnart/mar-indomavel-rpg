@@ -35,14 +35,14 @@ window.mostrarAvisoMesa=notifyMaster;
 function saveCombatNpcResource(npcId,key,value,message){
  var npc=npcPorId(npcId);if(!npc)return false;
  if(String(value).trim()===""){notifyMaster("Informe um valor válido para "+(key==="hpAtual"?"vida":"estamina")+".","info");return false;}
- var maxKey=key==="hpAtual"?"hpMax":"stMax",max=num(npc[maxKey]),old=num(npc[key]);
- var next=Math.max(0,Math.min(max,Math.round(num(value))));
+ var maxKey=key==="hpAtual"?"hpMax":"stMax",max=n(npc[maxKey]),old=n(npc[key]);
+ var next=Math.max(0,Math.min(max,Math.round(n(value))));
  if(next===old){notifyMaster(message||"O recurso não sofreu alteração.","info");return false;}
  npc[key]=next;if(salvarNpcs()===false){npc[key]=old;return false;}
  render();notifyMaster((message||"Recurso atualizado.")+" "+npc.nome+": "+next+"/"+max+".");return true;
 }
 function combatResource(n,key,label){
- var hp=key==="hpAtual",maxKey=hp?"hpMax":"stMax",max=Math.max(1,num(n[maxKey])),current=Math.max(0,Math.min(max,num(n[key])));
+ var hp=key==="hpAtual",maxKey=hp?"hpMax":"stMax",max=Math.max(1,n(n[maxKey])),current=Math.max(0,Math.min(max,n(n[key])));
  var box=document.createElement("section");box.className="battle-resource "+(hp?"is-health":"is-stamina");
  var head=document.createElement("div");head.className="battle-resource-head";
  var title=document.createElement("strong");title.textContent=label;
@@ -57,7 +57,7 @@ function combatResource(n,key,label){
  currentInput.addEventListener("change",function(){saveCombatNpcResource(n.id,key,currentInput.value,label+" alterado manualmente.");});
  function apply(direction){
   var quantity=Math.floor(Number(amount.value));if(!Number.isFinite(quantity)||quantity<1){amount.focus();notifyMaster("Informe uma quantidade maior que zero.","info");return;}
-  var live=npcPorId(n.id);if(!live)return;var before=num(live[key]),limit=num(live[maxKey]);
+  var live=npcPorId(n.id);if(!live)return;var before=n(live[key]),limit=n(live[maxKey]);
   var after=direction<0?Math.max(0,before-quantity):Math.min(limit,before+quantity),actual=Math.abs(after-before);
   if(!actual){notifyMaster(direction<0?label+" já está zerado.":label+" já está no máximo.","info");return;}
   var verb=hp?(direction<0?"Dano":"Cura"):(direction<0?"Estamina gasta":"Estamina recuperada");saveCombatNpcResource(n.id,key,after,verb+" ("+actual+").");
