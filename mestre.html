@@ -484,9 +484,12 @@ function renderNpcsCombate(){
   }
   host.replaceChildren(...filtrados.map(n=>{
     const c=el("article","","npc-combat-card relation-"+n.relacao),top=el("div","","npc-card-head"),avatar=el("div","","npc-avatar");
-    if(n.avatarData){const img=el("img");img.src=n.avatarData;img.alt="Retrato de "+n.nome;avatar.append(img);}else avatar.append("♟");
+    if(n.avatarData){const img=el("img");img.src=n.avatarData;img.alt="Retrato de "+n.nome;avatar.append(img);}else avatar.append(n.natureza==="criatura"?"🐉":n.natureza==="humanoide"?"♟":"?");
     const main=el("div","","npc-card-head-main");
-    main.append(el("h3",n.nome,"npc-card-name"),el("div",[n.especie,n.funcao,n.origem||n.cidade].filter(Boolean).join(" · ")||"NPC","npc-meta"));
+    const identity=[n.especie,n.funcao].filter(Boolean).join(" · ")||"NPC";
+    const location=[n.origem?"Origem: "+n.origem:"",n.cidade?"Local: "+n.cidade:""].filter(Boolean).join(" · ");
+    main.append(el("h3",n.nome,"npc-card-name"),el("div",identity,"npc-meta"));
+    if(location)main.append(el("div",location,"npc-meta"));
     const badges=el("div","","npc-card-badges");
     const rel=el("span",({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao],"npc-relation "+n.relacao);
     const nature=el("span",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definida"})[n.natureza]||"Não definida","npc-nature-pill");
