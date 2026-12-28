@@ -40,7 +40,7 @@ function next(){var len=participants().length;if(!len)return;if(state.atual>=len
 function previous(){var len=participants().length;if(!len)return;if(state.atual===0){if(state.rodada>1)state.rodada--;state.atual=len-1;}else state.atual--;save();render();}
 function makePlayerPicker(d){
  var list=document.createElement("div");list.className="battle-picker";
- fichas.forEach(function(f){if(participants().some(function(p){return p.id===f.id;}))return;var row=document.createElement("label");row.className="battle-pick";var c=document.createElement("input");c.type="checkbox";c.value=f.id;var info=document.createElement("span");info.innerHTML="<strong>"+esc(f.name||f.id)+"</strong><small class='battle-detail'>DES "+desValue(f.attributes)+"</small>";var value=document.createElement("input");value.type="number";value.placeholder="Iniciativa";value.dataset.playerId=f.id;row.append(c,info,value);list.append(row);});
+ fichas.forEach(function(f){if(participants().some(function(p){return p.id===f.id;}))return;var row=document.createElement("label");row.className="battle-pick";var c=document.createElement("input");c.type="checkbox";c.value=f.id;var info=document.createElement("span");info.innerHTML="<strong>"+esc(f.name||f.id)+"</strong>";var value=document.createElement("input");value.type="number";value.placeholder="Total";value.dataset.playerId=f.id;row.append(c,info,value);list.append(row);});
  if(!list.children.length)list.innerHTML='<div class="battle-empty">Nenhum jogador disponível.</div>';d.append(list);return list;
 }
 function readPlayers(list){
