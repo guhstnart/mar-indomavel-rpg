@@ -136,6 +136,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .npc-attributes{grid-template-columns:repeat(3,minmax(0,1fr))}
   header h1{font-size:13px}
 }
+
+.npc-card-badges{display:grid;gap:5px;justify-items:end;align-items:start;flex:0 0 auto}
+.npc-nature-pill{display:inline-flex;align-items:center;border:1px solid #9d8ba166;color:#c9bcc1;background:#ffffff08;border-radius:20px;padding:3px 8px;font-size:9px;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.npc-card-head-main .npc-meta+.npc-meta{margin-top:3px}
+@media(max-width:390px){.npc-card-badges{gap:4px}.npc-nature-pill,.npc-relation{font-size:8px;padding:3px 6px}}
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
@@ -172,7 +177,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="npc-fields">
             <label class="wide">Nome<input id="npc-nome" required maxlength="70" placeholder="Ex.: Capitão da Guarda"></label>
             <label>Espécie<input id="npc-especie" placeholder="Ex.: Humano"></label>
-            <label>Natureza<select id="npc-natureza"><option value="humanoide">Humanoide</option><option value="criatura">Criatura</option><option value="nao-definido">Não definida</option></select></label>
+            <label>Natureza<select id="npc-natureza"><option value="nao-definido">Não definida</option><option value="humanoide">Humanoide</option><option value="criatura">Criatura</option></select></label>
             <label>Função<input id="npc-funcao" placeholder="Ex.: Mercenário"></label>
             <label>Localidade<input id="npc-cidade" placeholder="Onde pode ser encontrado"></label>
             <label>Origem<input id="npc-origem" placeholder="Ex.: Ilha Carvalho"></label>
@@ -376,18 +381,19 @@ const numeric=(v,def=0)=>Number.isFinite(Number(v))?Number(v):def;
 const bonusAtributo=v=>Math.floor((numeric(v,10)-10)/2);
 const formatarBonus=v=>(v>=0?"+":"")+v;
 function normalizarNpc(n,i){
-  const oldRelations=[n.aliados&&"Aliados anteriores: "+n.aliados,n.inimigos&&"Inimigos anteriores: "+n.inimigos,n.relacoes&&"Relações anteriores: "+n.relacoes,n.condicao&&"Condição anterior: "+n.condicao].filter(Boolean);
-  const hpMax=Math.max(1,numeric(n.hpMax??n.vidaMaxima,30)),stMax=Math.max(1,numeric(n.stMax??n.estaminaMaxima,20));
-  const attrs=n.atributos||{};
-  return {...n,id:String(n.id||("npc-"+Date.now()+"-"+i)),nome:n.nome||n.name||"NPC sem nome",
-    relacao:["aliado","inimigo","neutro"].includes(n.relacao)?n.relacao:"neutro",
-    natureza:["humanoide","criatura","nao-definido"].includes(n.natureza)?n.natureza:"nao-definido",
-    origem:n.origem||"",avatarData:typeof n.avatarData==="string"?n.avatarData:"",
-    ca:numeric(n.ca??n.CA,10),hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric(n.hpAtual??n.vidaAtual,hpMax))),
-    stMax,stAtual:Math.max(0,Math.min(stMax,numeric(n.stAtual??n.estaminaAtual,stMax))),
-    atributos:Object.fromEntries(npcAttrKeys.map(k=>[k,numeric(attrs[k]??n[k],10)])),
-    habilidades:Array.isArray(n.habilidades)?n.habilidades:(Array.isArray(n.skills)?n.skills:[]),
-    lore:n.lore||"",notas:[n.notas||"",...oldRelations].filter(Boolean).join("\n\n")};
+  const {aliados,inimigos,relacoes,condicao,...dadosAtuais}=n;
+  const oldRelations=[aliados&&"Aliados anteriores: "+aliados,inimigos&&"Inimigos anteriores: "+inimigos,relacoes&&"Relações anteriores: "+relacoes,condicao&&"Condição anterior: "+condicao].filter(Boolean);
+  const hpMax=Math.max(1,numeric(dadosAtuais.hpMax??dadosAtuais.vidaMaxima,30)),stMax=Math.max(1,numeric(dadosAtuais.stMax??dadosAtuais.estaminaMaxima,20));
+  const attrs=dadosAtuais.atributos||{};
+  return {...dadosAtuais,id:String(dadosAtuais.id||("npc-"+Date.now()+"-"+i)),nome:dadosAtuais.nome||dadosAtuais.name||"NPC sem nome",
+    relacao:["aliado","inimigo","neutro"].includes(dadosAtuais.relacao)?dadosAtuais.relacao:"neutro",
+    natureza:["humanoide","criatura","nao-definido"].includes(dadosAtuais.natureza)?dadosAtuais.natureza:"nao-definido",
+    origem:dadosAtuais.origem||"",avatarData:typeof dadosAtuais.avatarData==="string"?dadosAtuais.avatarData:"",
+    ca:numeric(dadosAtuais.ca??dadosAtuais.CA,10),hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric(dadosAtuais.hpAtual??dadosAtuais.vidaAtual,hpMax))),
+    stMax,stAtual:Math.max(0,Math.min(stMax,numeric(dadosAtuais.stAtual??dadosAtuais.estaminaAtual,stMax))),
+    atributos:Object.fromEntries(npcAttrKeys.map(k=>[k,numeric(attrs[k]??dadosAtuais[k],10)])),
+    habilidades:Array.isArray(dadosAtuais.habilidades)?dadosAtuais.habilidades:(Array.isArray(dadosAtuais.skills)?dadosAtuais.skills:[]),
+    lore:dadosAtuais.lore||"",notas:[dadosAtuais.notas||"",...oldRelations].filter(Boolean).join("\n\n")};
 }
 npcs=npcs.map(normalizarNpc);
 salvarNpcs();
@@ -481,8 +487,11 @@ function renderNpcsCombate(){
     if(n.avatarData){const img=el("img");img.src=n.avatarData;img.alt="Retrato de "+n.nome;avatar.append(img);}else avatar.append("♟");
     const main=el("div","","npc-card-head-main");
     main.append(el("h3",n.nome,"npc-card-name"),el("div",[n.especie,n.funcao,n.origem||n.cidade].filter(Boolean).join(" · ")||"NPC","npc-meta"));
+    const badges=el("div","","npc-card-badges");
     const rel=el("span",({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao],"npc-relation "+n.relacao);
-    const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,main,rel,ca);
+    const nature=el("span",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definida"})[n.natureza]||"Não definida","npc-nature-pill");
+    badges.append(rel,nature);
+    const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,main,badges,ca);
     const vitals=el("div","","npc-vitals");vitals.append(recursoNpc(n,"hp","❤ Vida"),recursoNpc(n,"st","⚡ Estamina"));
     const attrs=el("div","","npc-attributes");
     npcAttrKeys.forEach(k=>{
@@ -510,7 +519,7 @@ function limparFiltrosNpcs(){
 }
 function limparNpc(){
   $("npc-form").reset();$("npc-id").value="";
-  $("npc-relacao").value="neutro";$("npc-natureza").value="humanoide";
+  $("npc-relacao").value="neutro";$("npc-natureza").value="nao-definido";
   $("npc-ca").value=10;$("npc-hp-atual").value=30;$("npc-hp-max").value=30;$("npc-st-atual").value=20;$("npc-st-max").value=20;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=10);
   npcSkillsDraft=[];npcAvatarDraft="";$("npc-avatar-file").value="";
