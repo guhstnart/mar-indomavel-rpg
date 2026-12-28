@@ -563,7 +563,7 @@ function renderNpcsGuardados(){
     const info=el("div","","npc-reserve-info");
     info.append(el("strong",n.nome),el("small",[n.relacao,n.natureza==="criatura"?"Criatura":n.natureza==="humanoide"?"Humanoide":"",n.origem||n.cidade].filter(Boolean).join(" · ")));
     item.append(avatar,info,botaoNpc("Colocar em cena",()=>alterarPresencaCena(n.id,true),"npc-scene-action"));
-    host.append(item);
+    return item;
   }));
 }
 function limparFiltrosNpcs(){
