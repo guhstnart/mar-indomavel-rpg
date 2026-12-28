@@ -34,6 +34,7 @@ function notifyMaster(message,tone){
 window.mostrarAvisoMesa=notifyMaster;
 function saveCombatNpcResource(npcId,key,value,message){
  var npc=npcPorId(npcId);if(!npc)return false;
+ if(String(value).trim()===""){notifyMaster("Informe um valor válido para "+(key==="hpAtual"?"vida":"estamina")+".","info");return false;}
  var maxKey=key==="hpAtual"?"hpMax":"stMax",max=num(npc[maxKey]),old=num(npc[key]);
  var next=Math.max(0,Math.min(max,Math.round(num(value))));
  if(next===old){notifyMaster(message||"O recurso não sofreu alteração.","info");return false;}
