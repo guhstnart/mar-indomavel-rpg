@@ -117,10 +117,10 @@ function render(){
  var npcCards=el("div","","npc-combat-grid");npcCards.id="battle-npc-cards";
  npcSection.append(npcHeading,npcCards);body.append(npcSection);renderCombatNpcCards(npcCards);save();
 }
-function moveInitiative(id,type,delta){var list=ordered().slice(),from=list.findIndex(function(p){return p.id===id&&p.tipo===type;}),to=from+delta;if(from<0||to<0||to>=list.length)return;var current=list[state.atual],currentKey=current?current.tipo+":"+current.id:null;var tmp=list[from];list[from]=list[to];list[to]=tmp;state.participantes=list;state.ordemManual=true;var nextIndex=list.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});state.atual=nextIndex<0?0:nextIndex;save();render();}
+function moveInitiative(id,type,delta){var list=ordered().slice(),from=list.findIndex(function(p){return p.id===id&&p.tipo===type;}),to=from+delta;if(from<0||to<0||to>=list.length)return;var current=list[state.atual],currentKey=current?current.tipo+":"+current.id:null,moving=list[from];var tmp=list[from];list[from]=list[to];list[to]=tmp;state.participantes=list;state.ordemManual=true;var nextIndex=list.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});state.atual=nextIndex<0?0:nextIndex;save();render();notifyMaster("Ordem manual atualizada: "+moving.nome+".");}
 function removeParticipant(id,type){var list=ordered(),current=list[state.atual],currentId=current&&current.id;var p=participants().find(function(x){return x.id===id&&x.tipo===type;});if(!p)return;if(type==="npc"){var x=npcs.find(function(z){return z.id===id;});if(x){var saved=state.snapshot&&state.snapshot.estados&&state.snapshot.estados[id];x.emCombate=false;x.emCena=!!(saved?saved.emCena:p.emCenaOriginal);}}state.participantes=participants().filter(function(x){return !(x.id===id&&x.tipo===type);});var sorted=ordered(),idx=sorted.findIndex(function(x){return x.id===currentId;});state.atual=idx<0?Math.min(state.atual,Math.max(0,sorted.length-1)):idx;if(!sorted.length)state.atual=0;save();render();refreshNpcs();}
-function next(){var len=participants().length;if(!len)return;if(state.atual>=len-1){state.atual=0;state.rodada++;}else state.atual++;save();render();}
-function previous(){var len=participants().length;if(!len)return;if(state.atual===0){if(state.rodada>1)state.rodada--;state.atual=len-1;}else state.atual--;save();render();}
+function next(){var len=participants().length;if(!len)return;if(state.atual>=len-1){state.atual=0;state.rodada++;}else state.atual++;save();render();var current=ordered()[state.atual];notifyMaster(current?"Vez de "+current.nome+" · rodada "+state.rodada+".":"Turno avançado.");}
+function previous(){var len=participants().length;if(!len)return;if(state.atual===0){if(state.rodada>1)state.rodada--;state.atual=len-1;}else state.atual--;save();render();var current=ordered()[state.atual];notifyMaster(current?"Retorno para "+current.nome+" · rodada "+state.rodada+".":"Turno anterior.");}
 function makePlayerPicker(d){
  var list=document.createElement("div");list.className="battle-picker";
  fichas.forEach(function(f){if(participants().some(function(p){return p.id===f.id;}))return;var row=document.createElement("label");row.className="battle-pick";var c=document.createElement("input");c.type="checkbox";c.value=f.id;var info=document.createElement("span");info.innerHTML="<strong>"+esc(f.name||f.id)+"</strong>";var value=document.createElement("input");value.type="number";value.placeholder="Total";value.dataset.playerId=f.id;row.append(c,info,value);list.append(row);});
@@ -144,7 +144,7 @@ function startSetup(){
  var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Cancelar",function(){d.close();}),btn("Rolar NPCs e iniciar",function(){
   try{var ps=readPlayers(players),ns=readNpcs(list);if(!ps.length&&!ns.length){alert("Selecione pelo menos um participante.");return;}
    var snapshot={ordemOriginal:npcs.map(function(x){return x.id;}),estados:{}};ns.forEach(function(p){snapshot.estados[p.id]={emCena:p.emCenaOriginal};var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
-   state={ativo:true,rodada:1,atual:0,seq:state.seq,participantes:ps.concat(ns),snapshot:snapshot,ordemManual:false};ordered();save();d.close();render();refreshNpcs();
+   state={ativo:true,rodada:1,atual:0,seq:state.seq,participantes:ps.concat(ns),snapshot:snapshot,ordemManual:false};ordered();save();d.close();render();refreshNpcs();notifyMaster("Combate iniciado com "+participants().length+" participante(s).");
   }catch(e){alert(e.message);}
  },"forte"));d.append(actions);
 }
@@ -155,7 +155,7 @@ function lateSetup(){
  var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Cancelar",function(){d.close();}),btn("Adicionar à fila",function(){
   try{var ps=readPlayers(players),ns=readNpcs(list);if(!ps.length&&!ns.length){alert("Selecione pelo menos um participante.");return;}
    var current=ordered()[state.atual],currentId=current&&current.id;ns.forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;if(state.snapshot)state.snapshot.estados[p.id]={emCena:p.emCenaOriginal};});
-   state.participantes.push.apply(state.participantes,ps.concat(ns));state.ordemManual=false;ordered();var idx=participants().findIndex(function(p){return p.id===currentId;});state.atual=idx<0?0:idx;save();d.close();render();refreshNpcs();
+   state.participantes.push.apply(state.participantes,ps.concat(ns));state.ordemManual=false;ordered();var idx=participants().findIndex(function(p){return p.id===currentId;});state.atual=idx<0?0:idx;save();d.close();render();refreshNpcs();notifyMaster("Participantes adicionados e iniciativa reordenada automaticamente.");
   }catch(e){alert(e.message);}
  },"forte"));d.append(actions);
 }
@@ -165,7 +165,7 @@ function endBattle(){
  var snap=state.snapshot||{ordemOriginal:npcs.map(function(x){return x.id;}),estados:{}};
  participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x){x.emCombate=false;x.emCena=!!(snap.estados[p.id]&&snap.estados[p.id].emCena!==undefined?snap.estados[p.id].emCena:p.emCenaOriginal);}});
  var order=new Map((snap.ordemOriginal||[]).map(function(id,i){return [id,i];}));npcs.sort(function(a,b){return (order.has(a.id)?order.get(a.id):1e9)-(order.has(b.id)?order.get(b.id):1e9);});
- state={ativo:false,rodada:1,atual:0,seq:state.seq,participantes:[],snapshot:null,ordemManual:false};save();if(typeof salvarNpcs==="function")salvarNpcs();render();refreshNpcs();
+ state={ativo:false,rodada:1,atual:0,seq:state.seq,participantes:[],snapshot:null,ordemManual:false};save();if(typeof salvarNpcs==="function")salvarNpcs();render();refreshNpcs();notifyMaster("Combate encerrado. NPCs restaurados às listas anteriores.");
 }
 /* Pesquisa dos NPCs guardados, com filtros independentes. */
 function renderStored(){
@@ -178,7 +178,7 @@ function renderStored(){
  if(!items.length){host.append(el("p",all.length?"Nenhum NPC corresponde à pesquisa.":"Nenhum NPC guardado.","npc-help"));return;}
  items.forEach(function(x){var item=el("div","","npc-reserve-item"),avatar=el("div","","npc-reserve-avatar");if(x.avatarData){var img=el("img");img.src=x.avatarData;img.alt="";avatar.append(img);}else avatar.textContent=x.natureza==="criatura"?"🐉":x.natureza==="humanoide"?"♟":"?";var info=el("div","","npc-reserve-info");info.append(el("strong",x.nome),el("small",[x.relacao,x.natureza==="criatura"?"Criatura":x.natureza==="humanoide"?"Humanoide":"",x.origem||x.cidade].filter(Boolean).join(" · ")));var move=el("span","","npc-order-tools");move.append(btn("↑",function(){moveNpc(x.id,-1);}),btn("↓",function(){moveNpc(x.id,1);}));item.append(avatar,info,move,btn("Colocar em cena",function(){alterarPresencaCena(x.id,true);},"npc-scene-action"));host.append(item);});
 }
-function moveNpc(id,delta){var i=npcs.findIndex(function(x){return x.id===id;}),j=i+delta;if(i<0||j<0||j>=npcs.length)return;var a=npcs[i];npcs[i]=npcs[j];npcs[j]=a;salvarNpcs();refreshNpcs();}
+function moveNpc(id,delta){var i=npcs.findIndex(function(x){return x.id===id;}),j=i+delta;if(i<0||j<0||j>=npcs.length)return;var a=npcs[i];npcs[i]=npcs[j];npcs[j]=a;salvarNpcs();refreshNpcs();notifyMaster("Ordem dos NPCs atualizada.");}
 var originalStored=renderNpcsGuardados;renderNpcsGuardados=renderStored;
 /* Ordenação manual por botões discretos no gerenciador e nos cartões em cena. */
 var originalManager=listarNpcs;listarNpcs=function(){originalManager();var host=$("npc-lista");if(!host)return;Array.from(host.children).forEach(function(item,i){var x=npcs[i];if(!x)return;var stateLabel=item.querySelector(".npc-list-state");if(stateLabel&&x.emCombate){stateLabel.textContent="Em combate";stateLabel.classList.add("in-combat");}var actions=item.querySelector(".npc-list-actions");if(actions&&!actions.querySelector(".npc-order-tools")){var tools=document.createElement("span");tools.className="npc-order-tools";tools.append(btn("↑",function(){moveNpc(x.id,-1);}),btn("↓",function(){moveNpc(x.id,1);}));actions.append(tools);}});var side=host.parentElement;if(side&&!$("npc-manager-search")){var s=document.createElement("input");s.id="npc-manager-search";s.className="battle-search";s.placeholder="Pesquisar NPCs por nome...";s.style.marginBottom="10px";side.insertBefore(s,host);s.addEventListener("input",function(){Array.from(host.children).forEach(function(item){item.hidden=!item.textContent.toLocaleLowerCase("pt-BR").includes(s.value.toLocaleLowerCase("pt-BR"));});});}};
