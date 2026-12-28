@@ -265,7 +265,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
-<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs">NPCs</button><button id="sair">Sair</button></header>
+<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs" type="button">NPCs</button><button id="btn-lock" type="button" title="Bloquear a Mesa e exigir nova senha">Bloquear</button><button id="sair" type="button">Sair</button></header>
 <main><div class="workspace"><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><div class="section-heading"><div><h2>Jogadores</h2><p class="section-subtitle">Fichas conectadas à mesa.</p></div></div><div id="fichas">Carregando…</div></section><section class="painel npc-stage"><div class="section-heading"><div><h2>NPCs em cena</h2><p class="section-subtitle">Organize aliados, inimigos e personagens neutros durante o combate.</p></div><button class="forte" id="novo-npc-combate" type="button">＋ Criar NPC</button></div><div class="npc-toolbar">
   <label class="npc-filter-search">Pesquisar por nome<input id="npc-search" type="search" placeholder="Digite o nome do NPC..." autocomplete="off"></label>
   <label>Relação<select id="npc-filter-relation"><option value="todos">Todas</option><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option><option value="neutro">Neutros</option></select></label>
@@ -369,6 +369,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBF42hdlgOSQ1BzglKiagCQi06VZgrxsCQ",authDomain:"mar-indomavel.firebaseapp.com",projectId:"mar-indomavel",appId:"1:363636624356:web:3c76c72d13d0a9097dd5f1"});
 const auth = firebase.auth(), $ = id => document.getElementById(id);
+ document.getElementById("btn-lock")?.addEventListener("click", async () => {
+  const button = document.getElementById("btn-lock");
+  if (button) button.disabled = true;
+  try {
+    await auth.signOut();
+  } catch (error) {
+    alert("Não foi possível bloquear a Mesa. Verifique sua conexão e tente novamente.");
+    if (button) button.disabled = false;
+  }
+ });
 $("login").addEventListener("submit", async e => {
   e.preventDefault();
   const botao = $("login").querySelector('button[type="submit"], button:not([type])');
