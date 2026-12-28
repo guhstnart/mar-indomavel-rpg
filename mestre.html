@@ -499,18 +499,33 @@ auth.onAuthStateChanged(user => {
   if (!ok) return;
   renderNpcsCombate();renderNpcsGuardados();listarNpcs();
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
+    // Um documento inválido não pode interromper o carregamento das outras fichas.
     deles = []; ids = todas.docs.map(d => d.id);
-    const cartoes = [];
-    window.MI_PLAYER_DATA = [];
+    const cartoes = [], jogadores = [];
     todas.forEach(d => {
-      const f = JSON.parse(d.data().json || "null");
-      (d.data().rolagens || []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
-      if (f) { cartoes.push(cartao(d.id, f)); window.MI_PLAYER_DATA.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{}}); }
+      try {
+        const dados = d.data() || {};
+        const raw = dados.json;
+        const f = typeof raw === "string" ? JSON.parse(raw || "null") : (raw && typeof raw === "object" ? raw : null);
+        (Array.isArray(dados.rolagens) ? dados.rolagens : []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
+        if (f && typeof f === "object") {
+          cartoes.push(cartao(d.id, f));
+          jogadores.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{}});
+        }
+      } catch (erroFicha) {
+        console.error("Não foi possível montar a ficha "+d.id, erroFicha);
+      }
     });
-    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", "Nenhuma ficha sincronizada ainda.")]));
+    window.MI_PLAYER_DATA = jogadores;
+    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", todas.empty ? "Nenhuma ficha sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
     document.dispatchEvent(new Event("mi:fichas-atualizadas"));
     mural();
-  }, () => $("fichas").textContent = "Sem acesso. Confira as regras do Firestore.");
+  }, erro => {
+    console.error("Falha ao sincronizar fichas da Mesa do Mestre:", erro);
+    const aviso = el("p", "Não foi possível atualizar as fichas. Verifique a conexão e as permissões do Firestore; as fichas já exibidas foram mantidas.");
+    if (!$("fichas").querySelector(".ficha")) $("fichas").replaceChildren(aviso);
+    else $("fichas").append(aviso);
+  });
 });
 
 
