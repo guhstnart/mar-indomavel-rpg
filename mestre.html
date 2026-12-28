@@ -508,7 +508,6 @@ function limparFiltrosNpcs(){
   $("npc-search").value="";$("npc-filter-relation").value="todos";$("npc-filter-nature").value="todas";$("npc-filter-origin").value="";
   renderNpcsCombate();
 }
-let npcSkillsDraft=[];
 function limparNpc(){
   $("npc-form").reset();$("npc-id").value="";
   $("npc-relacao").value="neutro";$("npc-natureza").value="humanoide";
@@ -539,7 +538,7 @@ function listarNpcs(){
   host.replaceChildren(...npcs.map(n=>{
     const item=el("article","","npc-list-item"+($("npc-id")?.value===n.id?" active":""));
     const title=el("strong",n.nome);
-    const meta=el("small",[({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao]||"Neutro",({humanoide:"Humanoide",criatura:"Criatura",nao-definido:"Não definido"})[n.natureza],n.origem].filter(Boolean).join(" · "));
+    const meta=el("small",[({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao]||"Neutro",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definido"})[n.natureza],n.origem].filter(Boolean).join(" · "));
     const actions=el("div","","npc-list-actions");
     actions.append(botaoNpc("Abrir / editar",()=>preencherEditorNpc(n)),botaoNpc("Excluir",()=>{
       if(!confirm('Excluir o NPC "'+n.nome+'"? Essa ação não pode ser desfeita.'))return;
