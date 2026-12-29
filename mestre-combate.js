@@ -36,7 +36,7 @@ function identityMarker(p){
  return marker;
 }
 function showConditionDetails(p,condition){
- var d=modal(condition.nome||"Condição","Detalhes do efeito ativo em "+p.nome+".");d.classList.add("battle-condition-modal");
+ var d=modal(esc(condition.nome||"Condição"),"Detalhes do efeito ativo em "+esc(p.nome)+".");d.classList.add("battle-condition-modal");
  var content=document.createElement("div");content.className="battle-condition-detail";
  function field(title,value){if(!value)return;var item=el("section","","battle-condition-detail-item");item.append(el("strong",title),el("p",value));content.append(item);}
  field("Efeito",condition.efeito||condition.nota||"Nenhum efeito adicional registrado.");
@@ -421,6 +421,7 @@ var originalScene=renderNpcsCombate;renderNpcsCombate=function(){originalScene()
 var originalResourceUpdater=alterarRecursoNpc;alterarRecursoNpc=function(id,key,value){originalResourceUpdater(id,key,value);render();};
 var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().filter(function(x){return !x.emCombate;});};
 document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];}});save();render();});
+window.addEventListener("mi:player-color-changed",function(){render();});
 window.gerenciarCondicoesMestre=function(id){var f=player(id),p=participants().find(function(x){return x.tipo==="player"&&x.id===id;})||{id:id,nome:f&&f.name||id,tipo:"player",condicoes:f&&f.condicoes||[]};managePlayerConditions(p);};
 fichas=window.MI_PLAYER_DATA||[];
 if(state.ativo)participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
