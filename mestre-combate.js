@@ -676,8 +676,8 @@ function miUndoLastTurn(){
   miHistoryUndoing=false;notifyMaster("Não foi possível desfazer o turno: "+error.message,"info");
  });
 }
-var miMasterConditionWrites={};
-var miConditionSignatures={};
+var miMasterConditionWrites={},miInternalResourceWrites={};
+var miConditionSignatures={},miResourceSignatures={};
 var miBaseUpdatePlayerConditions=updatePlayerConditions;
 updatePlayerConditions=function(id,transform){
  miMasterConditionWrites[id]=(miMasterConditionWrites[id]||0)+1;
@@ -685,18 +685,36 @@ updatePlayerConditions=function(id,transform){
   setTimeout(function(){miMasterConditionWrites[id]=Math.max(0,(miMasterConditionWrites[id]||1)-1);},4000);
  });
 };
+var miBaseMutatePlayerSheet=miMutatePlayerSheet;
+miMutatePlayerSheet=function(id,mutator){
+ miInternalResourceWrites[id]=(miInternalResourceWrites[id]||0)+1;
+ return miBaseMutatePlayerSheet(id,mutator).finally(function(){
+  setTimeout(function(){miInternalResourceWrites[id]=Math.max(0,(miInternalResourceWrites[id]||1)-1);},4000);
+ });
+};
 document.addEventListener("mi:fichas-atualizadas",function(){
  if(!state.ativo)return;
  participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){
   var ficha=player(p.id);if(!ficha)return;
-  var signature=JSON.stringify(Array.isArray(ficha.condicoes)?ficha.condicoes:[]);
-  if(!Object.prototype.hasOwnProperty.call(miConditionSignatures,p.id)){miConditionSignatures[p.id]=signature;return;}
-  if(miConditionSignatures[p.id]===signature)return;
-  miConditionSignatures[p.id]=signature;
-  if(miMasterConditionWrites[p.id])return;
+  var messages=[];
+  var conditionSignature=JSON.stringify(Array.isArray(ficha.condicoes)?ficha.condicoes:[]);
+  if(!Object.prototype.hasOwnProperty.call(miConditionSignatures,p.id))miConditionSignatures[p.id]=conditionSignature;
+  else if(miConditionSignatures[p.id]!==conditionSignature){
+   miConditionSignatures[p.id]=conditionSignature;
+   if(!miMasterConditionWrites[p.id])messages.push("Condições alteradas diretamente na ficha.");
+  }
+  var resources={hp:Number(ficha.hpAtual)||0,st:Number(ficha.stAtual)||0};
+  var previous=miResourceSignatures[p.id];
+  miResourceSignatures[p.id]=resources;
+  if(previous&&!miInternalResourceWrites[p.id]){
+   var hpDelta=resources.hp-previous.hp,stDelta=resources.st-previous.st;
+   if(hpDelta)messages.push(hpDelta<0?"Vida reduzida em "+Math.abs(hpDelta)+" ("+resources.hp+"/"+(Number(ficha.hpMax)||"—")+").":"Vida recuperada em "+hpDelta+" ("+resources.hp+"/"+(Number(ficha.hpMax)||"—")+").");
+   if(stDelta)messages.push(stDelta<0?"Estamina gasta: "+Math.abs(stDelta)+" ("+resources.st+"/"+(Number(ficha.stMax)||"—")+").":"Estamina recuperada: "+stDelta+" ("+resources.st+"/"+(Number(ficha.stMax)||"—")+").");
+  }
+  if(!messages.length)return;
   state.lastTurnUndo=null;save();
   if(tools){var staleUndo=tools.querySelector(".battle-undo-turn");if(staleUndo)staleUndo.remove();}
-  miRecordEvent("Condições de "+p.nome+" alteradas diretamente na ficha.");
+  messages.forEach(function(message){miRecordEvent(p.nome+": "+message);});
   if(body){var prior=body.querySelector(".battle-history-panel");if(prior)prior.remove();miHistoryPanel();}
  });
 });
