@@ -681,7 +681,7 @@ function miOpenQuickActions(p){
  d.classList.add("battle-quick-modal");
  var loading=el("p","Carregando recursos...","battle-muted");d.append(loading);
  var content=document.createElement("div");content.className="battle-quick-content";d.append(content);
- var form=document.createElement("div");form.className="battle-quick-grid",maxima={};
+ var form=document.createElement("div"),maxima={};form.className="battle-quick-grid";
  function field(label,value,key,max){
   maxima[key]=Math.max(0,Number(max)||0);
   var wrap=document.createElement("label");wrap.textContent=label;
