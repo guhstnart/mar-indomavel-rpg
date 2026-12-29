@@ -470,9 +470,15 @@ try{miCombatHistory=JSON.parse(localStorage.getItem(MI_HISTORY_KEY)||"[]");if(!A
 var miHistoryCapturingTurn=false,miHistoryUndoing=false,miPendingStartTick=Promise.resolve(),miLastStartTick=null;
 function miClone(value){return JSON.parse(JSON.stringify(value));}
 function miSaveHistory(){try{localStorage.setItem(MI_HISTORY_KEY,JSON.stringify(miCombatHistory.slice(-500)));}catch(e){}}
+var miPendingInitiativeEvents=[],miFlushingInitiatives=false;
 function miEnsureSession(){
  if(state.ativo&&!state.combatSession){state.combatSession="combate-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);state.combatStartedAt=Date.now();save();}
  if(state.ativo&&!state.combatStartedAt){state.combatStartedAt=Date.now();save();}
+ if(state.ativo&&miPendingInitiativeEvents.length&&!miFlushingInitiatives){
+  miFlushingInitiatives=true;var pending=miPendingInitiativeEvents.splice(0);
+  pending.forEach(function(message){miRecordEvent(message);});
+  miFlushingInitiatives=false;
+ }
  return state.combatSession||"";
 }
 function miRecordEvent(message){
@@ -718,6 +724,22 @@ document.addEventListener("mi:fichas-atualizadas",function(){
   if(body){var prior=body.querySelector(".battle-history-panel");if(prior)prior.remove();miHistoryPanel();}
  });
 });
+var miBaseReadPlayers=readPlayers;
+readPlayers=function(list){
+ var result=miBaseReadPlayers(list);
+ var events=result.map(function(p){return "Iniciativa de "+p.nome+": "+p.iniciativa+" (informada pelo Mestre).";});
+ if(state.ativo)events.forEach(function(message){miRecordEvent(message);});
+ else miPendingInitiativeEvents.push.apply(miPendingInitiativeEvents,events);
+ return result;
+};
+var miBaseReadNpcs=readNpcs;
+readNpcs=function(list){
+ var result=miBaseReadNpcs(list);
+ var events=result.map(function(p){return "Iniciativa de "+p.nome+": 1d20 "+p.natural+" "+(p.bonus>=0?"+":"")+p.bonus+" DES = "+p.iniciativa+".";});
+ if(state.ativo)events.forEach(function(message){miRecordEvent(message);});
+ else miPendingInitiativeEvents.push.apply(miPendingInitiativeEvents,events);
+ return result;
+};
 function miOpenQuickActions(p){
  var d=modal("Ações rápidas · "+esc(p.nome),"Ajuste vida e estamina diretamente pela iniciativa. As fichas dos jogadores são atualizadas no Firebase.");
  d.classList.add("battle-quick-modal");
