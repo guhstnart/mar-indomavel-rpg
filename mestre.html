@@ -808,5 +808,6 @@ $("npc-skill-form").onsubmit=e=>{
   const i=npcSkillsDraft.findIndex(x=>x.id===id);if(i<0)npcSkillsDraft.push(s);else npcSkillsDraft[i]=s;
   renderNpcSkillsDraft();$("npc-skill-dialog").close();window.mostrarAvisoMesa?.("Habilidade salva: "+s.nome+".");
 };
-</script><script src="alpha-dados.js"></script>
+</script><script src="condicoes-presets.js"></script>
+<script src="alpha-dados.js"></script>
 <script src="mestre-combate.js"></script></body></html>
