@@ -471,7 +471,8 @@ var miHistoryCapturingTurn=false,miHistoryUndoing=false,miPendingStartTick=Promi
 function miClone(value){return JSON.parse(JSON.stringify(value));}
 function miSaveHistory(){try{localStorage.setItem(MI_HISTORY_KEY,JSON.stringify(miCombatHistory.slice(-500)));}catch(e){}}
 function miEnsureSession(){
- if(state.ativo&&!state.combatSession){state.combatSession="combate-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);save();}
+ if(state.ativo&&!state.combatSession){state.combatSession="combate-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);state.combatStartedAt=Date.now();save();}
+ if(state.ativo&&!state.combatStartedAt){state.combatStartedAt=Date.now();save();}
  return state.combatSession||"";
 }
 function miRecordEvent(message){
@@ -512,6 +513,28 @@ function miHistoryPanel(){
   item.append(meta,el("p",entry.message));list.append(item);
  });
  details.append(list);body.append(details);
+}
+var miSeenRolls=[];
+try{miSeenRolls=JSON.parse(localStorage.getItem("mi_mestre_combate_rolls_v1")||"[]");if(!Array.isArray(miSeenRolls))miSeenRolls=[];}catch(e){miSeenRolls=[];}
+function miLogRolls(){
+ if(!state.ativo||!Array.isArray(minhas)||!Array.isArray(deles))return;
+ var start=Number(state.combatStartedAt)||0,added=0;
+ minhas.concat(deles).forEach(function(roll){
+  if(!roll||!roll.texto||Number(roll.t)<start)return;
+  var key=[roll.t,roll.personagemId||"",roll.quem||"",roll.texto].join("|");
+  if(miSeenRolls.includes(key))return;
+  miSeenRolls.push(key);added++;
+  miRecordEvent("Rolagem · "+(roll.quem||"Participante")+": "+roll.texto);
+ });
+ if(miSeenRolls.length>1200)miSeenRolls=miSeenRolls.slice(-1200);
+ if(added){
+  try{localStorage.setItem("mi_mestre_combate_rolls_v1",JSON.stringify(miSeenRolls));}catch(e){}
+  if(body){var prior=body.querySelector(".battle-history-panel");if(prior)prior.remove();miHistoryPanel();}
+ }
+}
+var miBaseMural=typeof mural==="function"?mural:null;
+if(miBaseMural){
+ mural=function(){miBaseMural.apply(this,arguments);miLogRolls();};
 }
 function miFindPlayerSheet(id){
  if(!window.firebase||!firebase.apps||!firebase.apps.length)throw new Error("Firebase não está disponível.");
