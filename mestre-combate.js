@@ -487,6 +487,7 @@ notifyMaster=function(message,tone){
   miRecordEvent(message);
   if(!miHistoryCapturingTurn&&!miHistoryUndoing)state.lastTurnUndo=null;
   save();
+  if(body){var oldPanel=body.querySelector(".battle-history-panel");if(oldPanel)oldPanel.remove();miHistoryPanel();}
  }
  return miBaseNotify(message,tone);
 };
@@ -548,7 +549,7 @@ function miApplyPlayerTick(p){
   var hpDamage=0,fenDamage=0,poisoned=false,changed=false;
   conditions.forEach(function(condition){
    var kind=miConditionKind(condition),roll=miRollDamage(kind);
-   if(kind==="envenenado")poisoned=true;
+   if(kind==="envenenado"&&condition.alvo!=="fen")poisoned=true;
    if(!roll)return;
    changed=true;
    if(condition.alvo==="fen"){
@@ -594,7 +595,11 @@ function miApplyStartTurn(p,key){
   var reminders=currentConditions.filter(function(c){return ["atordoado","exausto","cegueira","lento","caido-imobilizado","amedrontado","queimado"].includes(miConditionKind(c));}).map(function(c){return c.nome;});
   var messages=result&&result.details?result.details.slice():[];
   if(reminders.length)messages.push("Atenção: condições ativas — "+reminders.join(", ")+". Consulte os efeitos antes de agir.");
-  if(messages.length)notifyMaster(p.nome+": "+messages.join(" "),messages.some(function(x){return /dano/.test(x);})?"success":"info");
+  if(messages.length){
+   var message=p.nome+": "+messages.join(" ");
+   if(messages.some(function(x){return /dano/.test(x);}))notifyMaster(message,"success");
+   else{miRecordEvent(message);notifyMaster(message,"info");if(body){var prior=body.querySelector(".battle-history-panel");if(prior)prior.remove();miHistoryPanel();}}
+  }
   return result;
  }).catch(function(error){
   delete state.tickLedger[key];save();
@@ -764,9 +769,9 @@ function miAttachQuickActionHandlers(){
 function miAddCombatTools(){
  if(!tools)return;
  if(!tools.querySelector(".battle-encounters-button"))tools.append(btn("♜ Encontros",miOpenEncounterTemplates,"battle-encounters-button"));
- if(state.ativo&&state.lastTurnUndo&&!tools.querySelector(".battle-undo-turn")){
-  tools.append(btn("↶ Desfazer turno",miUndoLastTurn,"battle-undo-turn"));
- }
+ var undoButton=tools.querySelector(".battle-undo-turn");
+ if(state.ativo&&state.lastTurnUndo&&!undoButton)tools.append(btn("↶ Desfazer turno",miUndoLastTurn,"battle-undo-turn"));
+ if((!state.ativo||!state.lastTurnUndo)&&undoButton)undoButton.remove();
 }
 function miRenderHistoryAndTools(){
  miAddCombatTools();
