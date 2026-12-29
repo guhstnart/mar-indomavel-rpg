@@ -524,6 +524,7 @@ function miLogRolls(){
   var key=[roll.t,roll.personagemId||"",roll.quem||"",roll.texto].join("|");
   if(miSeenRolls.includes(key))return;
   miSeenRolls.push(key);added++;
+  if(state.lastTurnUndo){state.lastTurnUndo=null;if(tools){var staleUndo=tools.querySelector(".battle-undo-turn");if(staleUndo)staleUndo.remove();}save();}
   miRecordEvent("Rolagem · "+(roll.quem||"Participante")+": "+roll.texto);
  });
  if(miSeenRolls.length>1200)miSeenRolls=miSeenRolls.slice(-1200);
