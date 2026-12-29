@@ -19,13 +19,25 @@ style.textContent=String.raw`
 .sheet-condition-panel{grid-column:1/-1;width:100%;margin:10px 0 2px;padding:12px 13px;background:linear-gradient(120deg,#171115,#100d0f);border:1px solid #ffffff19;border-left:3px solid #a83c48;border-radius:10px;display:grid;gap:9px}
 .sheet-condition-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sheet-condition-heading{display:grid;gap:3px}.sheet-condition-heading strong{font-size:13px;color:#f0e2d7}.sheet-condition-heading small{font-size:10px;color:#a99b9d}
-.sheet-condition-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;min-height:22px;align-items:stretch}
-.sheet-condition-empty{font-size:11px;color:#9e9294}
-.sheet-condition-card{min-width:0;padding:7px 9px;border-radius:8px;border:1px solid #a84b5566;background:#742c351c;display:grid;gap:4px}
-.sheet-condition-chip{display:flex;align-items:center;gap:7px;max-width:100%;color:#f3dfe0;font-size:11px}
-.sheet-condition-chip span{font-weight:750;overflow-wrap:anywhere;flex:1}.sheet-condition-chip small{color:#e1bd83;font-size:10px;white-space:nowrap}
-.sheet-condition-chip button{border:0;background:transparent;padding:0 2px;color:#f1a5aa;font-size:15px;line-height:1;min-width:18px;cursor:pointer}
-.sheet-condition-effect,.sheet-condition-cure{font-size:10px;line-height:1.35;color:#d5c8c3;overflow-wrap:anywhere}.sheet-condition-cure{color:#dfc58f}
+.sheet-condition-list{display:flex;flex-wrap:wrap;gap:7px;min-height:22px;align-items:flex-start}
+.sheet-condition-empty{font-size:11px;color:#9e9294;padding:3px 1px}
+.sheet-condition-card{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;width:max-content;padding:4px 7px 4px 8px;border-radius:999px;border:1px solid var(--condition-color,#a84b55);background:var(--condition-bg,#742c351c);box-shadow:inset 0 1px #ffffff08}
+.sheet-condition-info{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:1px 2px;background:transparent;border:0;color:#f3dfe0;cursor:pointer;text-align:left}
+.sheet-condition-info:hover .sheet-condition-name{color:#fff;text-decoration:underline;text-decoration-color:var(--condition-color,#bd5964);text-underline-offset:3px}
+.sheet-condition-icon{display:grid;place-items:center;width:21px;height:21px;flex:0 0 21px;border-radius:50%;background:var(--condition-color,#bd5964);color:#160e10;font-size:12px;line-height:1}
+.sheet-condition-name{font-size:11px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.sheet-condition-duration{color:#e7c987;font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet-condition-remove{display:grid;place-items:center;width:20px;height:20px;min-width:20px;padding:0;border:0;border-radius:50%;background:#ffffff0b;color:#eaa1a8;font-size:14px;line-height:1;cursor:pointer}
+.sheet-condition-remove:hover{background:#8d2938;color:#fff}
+.sheet-condition-info-dialog{width:min(450px,92vw);max-height:84vh;padding:17px;background:#151012;color:#f1e9e4;border:1px solid #a7834b;border-radius:12px;box-shadow:0 20px 70px #000b}
+.sheet-condition-info-dialog::backdrop{background:#000b}
+.sheet-condition-info-dialog h3{font:20px Georgia,serif;color:#e8ca8a;margin:0 0 5px}
+.sheet-condition-info-dialog .condition-detail-target{font-size:10px;color:#c1a36c;margin-bottom:12px}
+.sheet-condition-info-dialog .condition-detail-block{padding:9px 11px;margin-top:7px;background:#0d090b;border:1px solid #ffffff17;border-radius:8px}
+.sheet-condition-info-dialog .condition-detail-block strong{display:block;color:#e6c77e;font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.sheet-condition-info-dialog .condition-detail-block p{margin:0;color:#efe5df;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet-condition-info-actions{display:flex;justify-content:flex-end;margin-top:13px}
+.sheet-condition-info-actions button{min-height:34px;padding:7px 12px;font-size:12px}
 .sheet-condition-dialog{width:min(520px,93vw);padding:15px 16px}
 .sheet-condition-form select{width:100%;min-width:0;min-height:35px;padding:8px 9px;background:#21191c;color:#f4ece9;border:1px solid #ffffff24;border-radius:7px;font:13px system-ui}
 .sheet-condition-form .wide{grid-column:1/-1}
@@ -70,22 +82,73 @@ if(app){
 const dialog=document.createElement("dialog");dialog.id="sheet-condition-dialog";dialog.className="sheet-condition-dialog";
 dialog.innerHTML='<h3>Adicionar condição</h3><p>Escolha uma condição predefinida ou crie uma personalizada. Ela será compartilhada com a Mesa do Mestre.</p><form class="sheet-condition-form" id="sheet-condition-form"><label class="wide">Predefinição<select name="preset"><option value="">Condição personalizada</option></select></label><label>Nome<input name="nome" maxlength="60" placeholder="Ex.: Envenenado" required autocomplete="off"></label><label>Turnos<input name="turnos" type="number" min="0" max="99" step="1" value="0" required></label><label class="wide">Efeito<textarea name="efeito" maxlength="300" placeholder="O que esta condição causa?"></textarea></label><label class="wide">Cura<textarea name="cura" maxlength="180" placeholder="Como remover ou encerrar a condição?"></textarea></label><label class="wide">Observação (opcional)<textarea name="desc" maxlength="240" placeholder="Detalhes adicionais..."></textarea></label><div class="sheet-condition-help">A duração diminui ao fim do turno do personagem. 0 = sem expiração automática.</div></form><div class="sheet-condition-actions"><button type="button" id="sheet-condition-cancel">Cancelar</button><button type="submit" form="sheet-condition-form" class="forte">＋ Aplicar condição</button></div>';
 document.body.append(dialog);
+const conditionInfoDialog=document.createElement("dialog");
+conditionInfoDialog.className="sheet-condition-info-dialog";
+document.body.append(conditionInfoDialog);
+function conditionIcon(condition){
+ const key=String(condition.presetId||condition.nome||"").toLocaleLowerCase("pt-BR");
+ if(key.includes("sangr")||key.includes("bleed"))return "🩸";
+ if(key.includes("queim")||key.includes("burn"))return "🔥";
+ if(key.includes("enven")||key.includes("poison"))return "☠";
+ if(key.includes("atordo")||key.includes("stun"))return "💫";
+ if(key.includes("cegue")||key.includes("blind"))return "◉";
+ if(key.includes("lento")||key.includes("slow"))return "🐢";
+ if(key.includes("caido")||key.includes("imobil"))return "⛓";
+ if(key.includes("amedront")||key.includes("fear"))return "⚑";
+ if(key.includes("exaust")||key.includes("tired"))return "🥀";
+ return "✦";
+}
+function conditionColor(condition){
+ if(condition.cor&&condition.cor!=="#bd5964")return condition.cor;
+ const key=String(condition.presetId||condition.nome||"").toLocaleLowerCase("pt-BR");
+ if(key.includes("sangr"))return "#d34b5c";
+ if(key.includes("queim"))return "#df774c";
+ if(key.includes("enven"))return "#a88b58";
+ if(key.includes("atordo"))return "#6fa9d0";
+ if(key.includes("cegue"))return "#9b91c5";
+ if(key.includes("lento"))return "#c49a58";
+ if(key.includes("caido")||key.includes("imobil"))return "#b18a62";
+ if(key.includes("amedront"))return "#a27cb7";
+ if(key.includes("exaust"))return "#9a8e84";
+ return condition.cor||"#bd5964";
+}
+function showConditionDetails(condition){
+ conditionInfoDialog.replaceChildren();
+ const title=document.createElement("h3");title.textContent=condition.nome||"Condição";
+ const target=document.createElement("div");target.className="condition-detail-target";target.textContent=condition.alvo==="fen"?"Alvo: Fen":"Alvo: Personagem";
+ conditionInfoDialog.append(title,target);
+ function detail(label,value,fallback){
+  const block=document.createElement("section");block.className="condition-detail-block";
+  const heading=document.createElement("strong");heading.textContent=label;
+  const body=document.createElement("p");body.textContent=value||fallback;
+  block.append(heading,body);conditionInfoDialog.append(block);
+ }
+ detail("Efeito",condition.efeito||condition.desc,"Nenhum efeito adicional registrado.");
+ detail("Como remover / curar",condition.cura,"Remover manualmente quando a condição terminar.");
+ detail("Duração",Number(condition.turnos)>0?condition.turnos+" turno(s) restante(s)":"Até curar.");
+ if(condition.desc&&condition.efeito)detail("Observações",condition.desc,"");
+ const actions=document.createElement("div");actions.className="sheet-condition-info-actions";
+ const close=document.createElement("button");close.type="button";close.textContent="Fechar";close.addEventListener("click",()=>conditionInfoDialog.close());
+ actions.append(close);conditionInfoDialog.append(actions);
+ if(!conditionInfoDialog.open)conditionInfoDialog.showModal();
+}
 function renderConditions(){
  const host=$("sheet-condition-list");if(!host)return;
  const conditions=getConditions();host.replaceChildren();
  if(!conditions.length){host.append(Object.assign(document.createElement("span"),{className:"sheet-condition-empty",textContent:"Nenhuma condição ativa."}));return;}
  conditions.forEach((condition,index)=>{
   const card=document.createElement("div");card.className="sheet-condition-card";
-  const chip=document.createElement("div");chip.className="sheet-condition-chip";
-  const name=document.createElement("span");name.textContent=(condition.alvo==="fen"?"Fen · ":"")+(condition.nome||"Condição");
-  const duration=document.createElement("small");duration.textContent=Number(condition.turnos)>0?condition.turnos+" turno(s)":"Até curar";
-  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remover condição "+(condition.nome||"");remove.setAttribute("aria-label",remove.title);
+  const color=conditionColor(condition);card.style.setProperty("--condition-color",color);
+  card.style.setProperty("--condition-bg",color+"20");
+  const info=document.createElement("button");info.type="button";info.className="sheet-condition-info";
+  info.title="Ver detalhes de "+(condition.nome||"condição");info.setAttribute("aria-label",info.title);
+  const icon=document.createElement("span");icon.className="sheet-condition-icon";icon.textContent=conditionIcon(condition);
+  const name=document.createElement("span");name.className="sheet-condition-name";name.textContent=(condition.alvo==="fen"?"Fen · ":"")+(condition.nome||"Condição");
+  const duration=document.createElement("small");duration.className="sheet-condition-duration";duration.textContent=Number(condition.turnos)>0?condition.turnos+"t":"∞";
+  info.append(icon,name,duration);info.addEventListener("click",()=>showConditionDetails(condition));
+  const remove=document.createElement("button");remove.type="button";remove.className="sheet-condition-remove";remove.textContent="×";remove.title="Remover condição "+(condition.nome||"");remove.setAttribute("aria-label",remove.title);
   remove.addEventListener("click",()=>{const next=getConditions().filter((_,i)=>i!==index);persistConditions(next);});
-  chip.append(name,duration,remove);card.append(chip);
-  if(condition.efeito){const effect=document.createElement("div");effect.className="sheet-condition-effect";effect.textContent=condition.efeito;card.append(effect);}
-  if(condition.cura){const cure=document.createElement("div");cure.className="sheet-condition-cure";cure.textContent="Cura: "+condition.cura;card.append(cure);}
-  if(condition.desc)card.title=condition.desc;
-  host.append(card);
+  card.append(info,remove);host.append(card);
  });
 }
 const conditionForm=$("sheet-condition-form"),presetSelect=conditionForm.elements.preset;
