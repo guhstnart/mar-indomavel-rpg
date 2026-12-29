@@ -122,7 +122,7 @@ function migrateLegacyStatus(){
  let changed=false;
  function migrate(raw,target,label){
   const legacy=String(raw||"").trim();if(!legacy)return;
-  const names=legacy.split(/[,;\\n]+/).map(value=>value.trim()).filter(Boolean);
+  const names=legacy.split(/[,;\r\n]+/).map(value=>value.trim()).filter(Boolean);
   names.forEach(name=>{
    const exists=state.condicoes.some(item=>(item.alvo||"personagem")===target&&String(item.nome||"").trim().toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));
    if(!exists)state.condicoes.push({id:"cond-migrada-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),alvo:target,nome,turnos:0,efeito:"",cura:"",desc:"Importada automaticamente do antigo campo de status ("+label+").",cor:"#bd5964",origem:"migrado",criadaEm:Date.now()});
