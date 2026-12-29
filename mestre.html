@@ -47,7 +47,7 @@ main{grid-template-columns:minmax(0,1fr) minmax(300px,340px);grid-template-areas
 .section-heading{align-items:center}
 .painel{box-shadow:0 8px 24px #0002}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #e4bd70;outline-offset:2px}
-.cond-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.cond-manage-btn{padding:4px 8px;font-size:10px;min-height:26px;background:#281d20;border-color:#a7834b66;color:#e6c77e;border-radius:6px}.cond-manage-btn:hover{background:#3a252a;border-color:#c18b59}
+.cond-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.cond-condition-btn{cursor:pointer;min-height:0;padding:3px 8px;margin:2px;text-align:left}.cond-condition-btn:hover{filter:brightness(1.25);border-color:#e2bd76!important}.cond-manage-btn{padding:4px 8px;font-size:10px;min-height:26px;background:#281d20;border-color:#a7834b66;color:#e6c77e;border-radius:6px}.cond-manage-btn:hover{background:#3a252a;border-color:#c18b59}
 .gm-sidebar .painel h2{display:flex;align-items:center;gap:8px}
 .gm-sidebar .painel h2:before{content:"";display:inline-block;width:3px;height:16px;background:#d4a35c;border-radius:3px}
 .gm-sidebar .dados button{min-width:42px;padding:7px 10px;font-size:12px}
@@ -509,7 +509,7 @@ function cartao(id, f) {
   condHead.append(el("span","Condições","rotulo"),manageCond);cond.append(condHead,
     ...(Array.isArray(f.condicoes)&&f.condicoes.length ? f.condicoes.map(x => {
       const text=Number(x.turnos)>0 ? x.nome+" · "+x.turnos+" turno"+(x.turnos>1?"s":"") : x.nome+" · Permanente";
-      const t = el("span", text, "tag");
+      const t = el("button", text, "tag cond-condition-btn");t.type="button";t.addEventListener("click",()=>window.abrirDetalheCondicaoMestre?.(id,x));
       t.style.borderColor = x.cor||"#bd5964"; t.style.background = (x.cor||"#bd5964") + "33"; t.title = [x.efeito, x.cura && "Cura: " + x.cura, x.desc && "Obs.: " + x.desc].filter(Boolean).join("\n") || x.nome;
       return t;
     }) : ["Nenhuma"]));
@@ -611,7 +611,7 @@ function ensureNpcCropper(){
  if(npcCropDialog)return;
  npcCropDialog=document.createElement("dialog");npcCropDialog.className="npc-crop-dialog";
  npcCropDialog.innerHTML='<h3>Ajustar enquadramento</h3><p>Arraste a imagem para escolher o foco. Use o controle de zoom para aproximar ou afastar.</p><div class="npc-crop-stage" id="npc-crop-stage"><img id="npc-crop-img" alt="Prévia do recorte"></div><div class="npc-crop-control"><label for="npc-crop-zoom"><span>Zoom</span><strong id="npc-crop-zoom-value">100%</strong></label><input id="npc-crop-zoom" type="range" min="100" max="260" step="1" value="100"></div><div class="npc-crop-hint">A área quadrada será usada como ícone do NPC.</div><div class="npc-crop-actions"><button type="button" id="npc-crop-cancel">Cancelar</button><button type="button" id="npc-crop-save" class="forte">Usar este recorte</button></div>';
- document.body.append(npcCropDialog);npcCropStage=$("npc-crop-stage");npcCropImg=$("npc-crop-img");
+ document.body.append(npcCropDialog);npcCropStage=$("npc-crop-stage");npcCropImg=$("npc-crop-img");npcCropDialog.addEventListener("close",()=>{$("npc-avatar-file").value="";npcCropDrag=null;});
  function clamp(){var width=npcCropImage.naturalWidth*npcCropScale*npcCropZoom,height=npcCropImage.naturalHeight*npcCropScale*npcCropZoom;npcCropX=Math.min(0,Math.max(npcCropSide-width,npcCropX));npcCropY=Math.min(0,Math.max(npcCropSide-height,npcCropY));npcCropImg.style.width=width+"px";npcCropImg.style.height=height+"px";npcCropImg.style.left=npcCropX+"px";npcCropImg.style.top=npcCropY+"px";}
  function updateZoom(value){
   var old=npcCropScale*npcCropZoom,focusX=(npcCropSide/2-npcCropX)/old,focusY=(npcCropSide/2-npcCropY)/old;
@@ -638,7 +638,7 @@ function saveNpcCrop(){
  ctx.drawImage(npcCropImage,npcCropX*ratio,npcCropY*ratio,npcCropImage.naturalWidth*npcCropScale*npcCropZoom*ratio,npcCropImage.naturalHeight*npcCropScale*npcCropZoom*ratio);
  let data=canvas.toDataURL("image/webp",.78);if(!data.startsWith("data:image/webp"))data=canvas.toDataURL("image/jpeg",.72);if(data.length>160000)data=canvas.toDataURL("image/jpeg",.55);
  if(data.length>190000){alert("Esse recorte ainda ficou muito grande. Escolha uma imagem menor.");return;}
- npcAvatarDraft=data;renderNpcAvatar();npcCropDialog.close();
+ npcAvatarDraft=data;renderNpcAvatar();$("npc-avatar-file").value="";npcCropDialog.close();
 }
 function processarImagemNpc(file){
  if(!file)return;
