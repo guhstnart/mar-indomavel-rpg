@@ -53,12 +53,12 @@ style.textContent=String.raw`
 @media(max-width:600px){.sheet-condition-panel{padding:10px}.sheet-condition-head{align-items:flex-start}.sheet-condition-heading small{max-width:210px;line-height:1.3}.sheet-condition-add{font-size:10px;padding:6px 8px}.sheet-condition-form{grid-template-columns:minmax(0,1fr) 88px;gap:7px}.mesa-turno-banner{grid-template-columns:auto minmax(0,1fr);gap:9px;padding:10px}.mesa-turno-next{grid-column:2;border-top:1px solid #ffffff18;padding-top:7px}.mesa-turno-main strong{font-size:16px}}
 `;
 document.head.append(style);
-const tempBox=document.querySelector(".temp-status-box");
-if(tempBox&&!$("sheet-condition-panel")){
+const statsGrid=document.querySelector(".substats-grid");
+if(statsGrid&&!$("sheet-condition-panel")){
  const panel=document.createElement("section");
  panel.id="sheet-condition-panel";panel.className="sheet-condition-panel";
- panel.innerHTML='<div class="sheet-condition-head"><div class="sheet-condition-heading"><strong>Condições ativas</strong><small>Compartilhadas com a Mesa do Mestre em tempo real.</small></div><button type="button" class="sheet-condition-add" id="sheet-condition-add">＋ Adicionar</button></div><div class="sheet-condition-list" id="sheet-condition-list" aria-live="polite"></div>';
- tempBox.parentNode.insertBefore(panel,tempBox);
+ panel.innerHTML='<div class="sheet-condition-head"><div class="sheet-condition-heading"><strong>Condições</strong><small>Condições e estados ativos, compartilhados com a Mesa do Mestre.</small></div><button type="button" class="sheet-condition-add" id="sheet-condition-add">＋ Adicionar</button></div><div class="sheet-condition-list" id="sheet-condition-list" aria-live="polite"></div>';
+ statsGrid.insertAdjacentElement("afterend",panel);
 }
 const app=document.querySelector("#sheet-app .container");
 let turnPanel=null;
@@ -112,7 +112,23 @@ conditionForm.addEventListener("submit",event=>{
  current.push({id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,nome,turnos,efeito:form.elements.efeito.value.trim(),cura:form.elements.cura.value.trim(),desc:form.elements.desc.value.trim(),cor:"#bd5964",origem:"jogador",criadaEm:Date.now()});
  persistConditions(current);form.reset();form.elements.turnos.value="0";dialog.close();
 });
-function ensureConditions(){if(!Array.isArray(state.condicoes))state.condicoes=[];renderConditions();}
+function migrateLegacyStatus(){
+ const legacy=String(state.tempStatus||"").trim();
+ if(!legacy)return false;
+ if(!Array.isArray(state.condicoes))state.condicoes=[];
+ const names=legacy.split(/[,;\\n]+/).map(value=>value.trim()).filter(Boolean);
+ names.forEach(name=>{
+  const exists=state.condicoes.some(item=>String(item.nome||"").trim().toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));
+  if(!exists)state.condicoes.push({id:"cond-migrada-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),nome:name,turnos:0,efeito:"",cura:"",desc:"Importada automaticamente do antigo campo de status.",cor:"#bd5964",origem:"migrado",criadaEm:Date.now()});
+ });
+ state.tempStatus="";
+ return true;
+}
+function ensureConditions(){
+ if(!Array.isArray(state.condicoes))state.condicoes=[];
+ if(migrateLegacyStatus()&&typeof window.saveState==="function")window.saveState();
+ renderConditions();
+}
 if(typeof window.init==="function"){
  const oldInit=window.init;
  window.init=function(){const result=oldInit.apply(this,arguments);ensureConditions();return result;};
