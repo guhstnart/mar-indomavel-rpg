@@ -271,7 +271,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .npc-combat-card.relation-inimigo{border:1px solid #d42d43!important;border-left:4px solid #d42d43!important;box-shadow:0 8px 24px #0004,0 0 18px #d42d4322}
 .npc-combat-card.relation-aliado{border:1px solid #59b783!important;border-left:4px solid #59b783!important;box-shadow:0 8px 24px #0004,0 0 18px #59b78320}
 .npc-combat-card.relation-neutro{border:1px solid #aa956f88!important;border-left:4px solid #aa956f!important}
-.npc-card-name-line{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}
+.npc-card-name-line{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}.ficha-name-line{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.ficha-name-line img{width:28px;height:28px;object-fit:contain;flex:0 0 28px;filter:drop-shadow(0 0 5px #a52b4055)}
 .npc-card-name-line .battle-row-identity{width:30px;height:30px;flex-basis:30px}
 .npc-card-name-line .npc-card-name{margin:0}
 .npc-avatar-preview img{object-fit:cover}
@@ -290,7 +290,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .npc-crop-hint{font-size:10px;color:#a99b9d;text-align:center;margin:8px 0}
 .npc-crop-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .npc-crop-actions button{min-height:35px;padding:7px 12px;font-size:12px}
-@media(max-width:440px){.npc-crop-dialog{padding:13px}.npc-crop-stage{width:min(240px,68vw);height:min(240px,68vw)}.npc-identity-photo{gap:9px}}
+@media(max-width:440px){.npc-crop-dialog{padding:13px}.npc-crop-stage{width:min(240px,78vw);height:min(240px,78vw)}.npc-identity-photo{gap:9px}}
 </style></head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
@@ -489,9 +489,9 @@ function recurso(rotulo, atual, max, tipo) {
 function cartao(id, f) {
   const c = el("article", "", "ficha"), topo = el("div", "", "topo"), attr = el("div", "", "attr");
   const ca = el("div", "CA", "selo"); ca.append(el("b", f.ca));
-  const nome=el("h2",f.name||id), cor=el("input","","cor-personagem");cor.type="color";cor.value=coresPersonagens[id]||"#e0b35a";cor.title="Cor de destaque deste jogador";
+  const nome=el("h2",f.name||id),nameLine=el("div","","ficha-name-line"),logo=document.createElement("img");logo.src="SimboloRpg2.png";logo.alt="";logo.title="Jogador";nameLine.append(logo,nome);const cor=el("input","","cor-personagem");cor.type="color";cor.value=coresPersonagens[id]||"#e0b35a";cor.title="Cor de destaque deste jogador";
   const aplicarCor=()=>{const value=cor.value;coresPersonagens[id]=value;window.MI_PLAYER_COLORS[id]=value;salvarCores();nome.style.color=value;nome.style.textShadow="0 0 13px "+value+"88";c.style.setProperty("--player-accent",value);c.classList.add("player-coloured");window.dispatchEvent(new CustomEvent("mi:player-color-changed",{detail:{id,color:value}}));mural();};
-  aplicarCor();cor.oninput=aplicarCor;topo.append(nome,cor,ca);
+  aplicarCor();cor.oninput=aplicarCor;topo.append(nameLine,cor,ca);
   const barra = (rotulo, atual, max, tipo) => {
     const [titulo, b] = recurso(rotulo, atual, max, tipo), linha = el("div", "", "linha"), caixa = el("div");
     titulo.textContent = "";
@@ -622,11 +622,11 @@ function ensureNpcCropper(){
  npcCropStage.addEventListener("pointermove",event=>{if(!npcCropDrag)return;npcCropX=npcCropDrag.left+(event.clientX-npcCropDrag.x);npcCropY=npcCropDrag.top+(event.clientY-npcCropDrag.y);clamp();});
  const endDrag=()=>{npcCropDrag=null;npcCropStage.classList.remove("dragging");};
  npcCropStage.addEventListener("pointerup",endDrag);npcCropStage.addEventListener("pointercancel",endDrag);
- $("npc-crop-cancel").addEventListener("click",()=>npcCropDialog.close());
+ $("npc-crop-cancel").addEventListener("click",()=>{ $("npc-avatar-file").value=""; npcCropDialog.close(); });
  $("npc-crop-save").addEventListener("click",saveNpcCrop);
 }
 function openNpcCrop(image){
- ensureNpcCropper();npcCropImage=image;npcCropZoom=1;npcCropScale=Math.max(npcCropSide/image.naturalWidth,npcCropSide/image.naturalHeight);
+ ensureNpcCropper();npcCropSide=npcCropStage.clientWidth||240;npcCropImage=image;npcCropZoom=1;npcCropScale=Math.max(npcCropSide/image.naturalWidth,npcCropSide/image.naturalHeight);
  npcCropX=(npcCropSide-image.naturalWidth*npcCropScale)/2;npcCropY=(npcCropSide-image.naturalHeight*npcCropScale)/2;
  npcCropImg.src=image.src;npcCropImg.style.width=(image.naturalWidth*npcCropScale)+"px";npcCropImg.style.height=(image.naturalHeight*npcCropScale)+"px";npcCropImg.style.left=npcCropX+"px";npcCropImg.style.top=npcCropY+"px";
  $("npc-crop-zoom").value="100";$("npc-crop-zoom-value").textContent="100%";npcCropDialog.showModal();
