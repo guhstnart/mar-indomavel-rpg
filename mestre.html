@@ -542,7 +542,7 @@ function iniciarEscutaFichas(){
         (Array.isArray(dados.rolagens) ? dados.rolagens : []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
         if (f && typeof f === "object") {
           cartoes.push(cartao(d.id, f));
-          jogadores.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{},condicoes:Array.isArray(f.condicoes)?f.condicoes:[]});
+          jogadores.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{},condicoes:Array.isArray(f.condicoes)?f.condicoes:[],hpAtual:f.hpAtual,hpMax:f.hpMax,stAtual:f.stAtual,stMax:f.stMax});
         }
       } catch (erroFicha) {
         console.error("Não foi possível montar a ficha "+d.id, erroFicha);
