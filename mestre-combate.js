@@ -461,6 +461,396 @@ css.textContent+=String.raw`
   .battle-name{overflow-wrap:break-word;word-break:normal}
 }
 `;
+
+/* UX de combate: histórico, desfazer turno, condições ativas,
+   ações rápidas e modelos de encontros. */
+var MI_HISTORY_KEY="mi_mestre_combate_historico_v1";
+var miCombatHistory=[];
+try{miCombatHistory=JSON.parse(localStorage.getItem(MI_HISTORY_KEY)||"[]");if(!Array.isArray(miCombatHistory))miCombatHistory=[];}catch(e){miCombatHistory=[];}
+var miHistoryCapturingTurn=false,miHistoryUndoing=false,miPendingStartTick=Promise.resolve(),miLastStartTick=null;
+function miClone(value){return JSON.parse(JSON.stringify(value));}
+function miSaveHistory(){try{localStorage.setItem(MI_HISTORY_KEY,JSON.stringify(miCombatHistory.slice(-500)));}catch(e){}}
+function miEnsureSession(){
+ if(state.ativo&&!state.combatSession){state.combatSession="combate-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);save();}
+ return state.combatSession||"";
+}
+function miRecordEvent(message){
+ if(!state.ativo||!message)return;
+ var session=miEnsureSession();
+ miCombatHistory.push({id:"evt-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),session:session,round:Number(state.rodada)||1,time:Date.now(),message:String(message)});
+ if(miCombatHistory.length>500)miCombatHistory=miCombatHistory.slice(-500);
+ miSaveHistory();
+}
+var miBaseNotify=notifyMaster;
+notifyMaster=function(message,tone){
+ if(state.ativo&&tone!=="info"){
+  miRecordEvent(message);
+  if(!miHistoryCapturingTurn&&!miHistoryUndoing)state.lastTurnUndo=null;
+  save();
+ }
+ return miBaseNotify(message,tone);
+};
+function miHistoryPanel(){
+ if(!body||!state.ativo)return;
+ var session=miEnsureSession();
+ var events=miCombatHistory.filter(function(entry){return entry.session===session;}).slice().reverse();
+ var details=document.createElement("details");details.className="battle-history-panel";
+ var summary=document.createElement("summary");
+ summary.innerHTML="<span>Histórico do combate</span><small>"+events.length+" registro(s)</small>";
+ details.append(summary);
+ var list=document.createElement("div");list.className="battle-history-list";
+ if(!events.length)list.append(el("p","As ações do combate aparecerão aqui.","battle-muted"));
+ events.forEach(function(entry){
+  var item=document.createElement("article");item.className="battle-history-item";
+  var meta=document.createElement("div");meta.className="battle-history-meta";
+  var time=new Date(entry.time).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  meta.append(el("span","R"+entry.round),el("time",time));
+  item.append(meta,el("p",entry.message));list.append(item);
+ });
+ details.append(list);body.append(details);
+}
+function miFindPlayerSheet(id){
+ if(!window.firebase||!firebase.apps||!firebase.apps.length)throw new Error("Firebase não está disponível.");
+ return firebase.firestore().collection("fichas").doc(id);
+}
+function miMutatePlayerSheet(id,mutator){
+ var ref=miFindPlayerSheet(id);
+ return firebase.firestore().runTransaction(async function(tx){
+  var snap=await tx.get(ref);if(!snap.exists)throw new Error("Ficha de "+id+" não encontrada.");
+  var data=snap.data()||{},raw=data.json,ficha=typeof raw==="string"?JSON.parse(raw||"null"):raw;
+  if(!ficha||typeof ficha!=="object")throw new Error("Dados inválidos na ficha de "+id+".");
+  var result=mutator(ficha)||{};
+  if(result.skipSave)return result;
+  tx.set(ref,{json:JSON.stringify(ficha),versao:Number(data.versao||0)+1,atualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  return result;
+ });
+}
+function miConditionKind(condition){
+ var id=String(condition.presetId||"").toLowerCase(),name=String(condition.nome||"").toLocaleLowerCase("pt-BR");
+ if(id==="sangramento"||name.includes("sangramento"))return "sangramento";
+ if(id==="queimado"||name.includes("queimad"))return "queimado";
+ if(id==="envenenado"||name.includes("envenen"))return "envenenado";
+ if(id==="atordoado"||name.includes("atordo"))return "atordoado";
+ if(id==="exausto"||name.includes("exaust"))return "exausto";
+ return id||"custom";
+}
+function miRoll(sides){return 1+Math.floor(Math.random()*sides);}
+function miRollDamage(kind){
+ if(kind==="sangramento")return {formula:"1d4",value:miRoll(4)};
+ if(kind==="queimado")return {formula:"1d6",value:miRoll(6)};
+ if(kind==="envenenado")return {formula:"1d4",value:miRoll(4)};
+ return null;
+}
+function miApplyPlayerTick(p){
+ return miMutatePlayerSheet(p.id,function(ficha){
+  var conditions=Array.isArray(ficha.condicoes)?ficha.condicoes:[];
+  var details=[],hpBefore=Number(ficha.hpAtual)||0,stBefore=Number(ficha.stAtual)||0,fenHpBefore=ficha.fenHp;
+  var hpDamage=0,fenDamage=0,poisoned=false,changed=false;
+  conditions.forEach(function(condition){
+   var kind=miConditionKind(condition),roll=miRollDamage(kind);
+   if(kind==="envenenado")poisoned=true;
+   if(!roll)return;
+   changed=true;
+   if(condition.alvo==="fen"){
+    var match=String(ficha.fenHp||"").match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
+    if(match){var current=Math.max(0,Number(match[1])-roll.value),maximum=Number(match[2]);ficha.fenHp=current+"/"+maximum;fenDamage+=roll.value;}
+    else details.push((condition.nome||kind)+": não foi possível interpretar a Vida do Fen.");
+   }else{hpDamage+=roll.value;}
+   details.push((condition.nome||kind)+": "+roll.formula+" = "+roll.value+" de dano.");
+  });
+  if(hpDamage)ficha.hpAtual=Math.max(0,Math.min(Number(ficha.hpMax)||hpBefore,hpBefore-hpDamage));
+  if(poisoned&&ficha.stMax!=null&&ficha.stAtual!=null){
+   changed=true;var cap=Math.floor((Number(ficha.stMax)||0)/2);
+   ficha.stAtual=Math.min(Math.max(0,stBefore),cap);
+  }
+  return {type:"player",id:p.id,hpBefore:hpBefore,stBefore:stBefore,fenHpBefore:fenHpBefore,details:details,damage:hpDamage+fenDamage,poisoned:poisoned,skipSave:!changed};
+ }).then(function(result){
+  if(result&&result.poisoned)result.details.push("Envenenado: Estamina limitada à metade do máximo enquanto a condição estiver ativa.");
+  return result;
+ });
+}
+function miApplyNpcTick(p){
+ var npc=npcs.find(function(item){return item.id===p.id;});if(!npc)return Promise.resolve(null);
+ var effects=Array.isArray(p.efeitos)?p.efeitos:[];
+ var result={type:"npc",id:p.id,hpBefore:Number(npc.hpAtual)||0,stBefore:Number(npc.stAtual)||0,details:[],damage:0,poisoned:false};
+ effects.forEach(function(condition){
+  var kind=miConditionKind(condition),roll=miRollDamage(kind);
+  if(kind==="envenenado")result.poisoned=true;
+  if(roll){npc.hpAtual=Math.max(0,Number(npc.hpAtual||0)-roll.value);result.damage+=roll.value;result.details.push((condition.nome||kind)+": "+roll.formula+" = "+roll.value+" de dano.");}
+ });
+ if(result.poisoned){npc.stAtual=Math.min(Number(npc.stAtual)||0,Math.floor((Number(npc.stMax)||0)/2));result.details.push("Envenenado: Estamina limitada à metade do máximo enquanto a condição estiver ativa.");}
+ if(result.damage||result.poisoned){if(typeof salvarNpcs==="function")salvarNpcs();renderCombatNpcCards($("battle-npc-cards"));}
+ return Promise.resolve(result);
+}
+function miApplyStartTurn(p,key){
+ if(!state.ativo||!p)return Promise.resolve(null);
+ state.tickLedger=state.tickLedger||{};
+ if(state.tickLedger[key])return Promise.resolve(null);
+ state.tickLedger[key]=true;save();
+ var promise=p.tipo==="player"?miApplyPlayerTick(p):miApplyNpcTick(p);
+ return promise.then(function(result){
+  miLastStartTick=result||null;
+  var currentConditions=p.tipo==="player"?(p.condicoes||[]):(p.efeitos||[]);
+  var reminders=currentConditions.filter(function(c){return ["atordoado","exausto","cegueira","lento","caido-imobilizado","amedrontado","queimado"].includes(miConditionKind(c));}).map(function(c){return c.nome;});
+  var messages=result&&result.details?result.details.slice():[];
+  if(reminders.length)messages.push("Atenção: condições ativas — "+reminders.join(", ")+". Consulte os efeitos antes de agir.");
+  if(messages.length)notifyMaster(p.nome+": "+messages.join(" "),messages.some(function(x){return /dano/.test(x);})?"success":"info");
+  return result;
+ }).catch(function(error){
+  delete state.tickLedger[key];save();
+  notifyMaster("Não foi possível processar os efeitos do turno de "+p.nome+": "+error.message,"info");
+  return null;
+ });
+}
+function miRestorePlayerTick(tick){
+ if(!tick||tick.type!=="player")return Promise.resolve();
+ return miMutatePlayerSheet(tick.id,function(ficha){
+  ficha.hpAtual=tick.hpBefore;ficha.stAtual=tick.stBefore;
+  if(tick.fenHpBefore!=null)ficha.fenHp=tick.fenHpBefore;
+  return true;
+ });
+}
+function miUndoLastTurn(){
+ var undo=state.lastTurnUndo;if(!undo)return;
+ miHistoryUndoing=true;
+ var chain=Promise.resolve();
+ if(undo.finishing){
+  if(undo.finishing.tipo==="player"){
+   chain=chain.then(function(){return updatePlayerConditions(undo.finishing.id,function(){return miClone(undo.finishing.condicoes||[]);});});
+  }else{
+   var npc=participants().find(function(p){return p.tipo==="npc"&&p.id===undo.finishing.id;});
+   if(npc)npc.efeitos=miClone(undo.finishing.efeitos||[]);
+  }
+ }
+ if(undo.tick){
+  chain=chain.then(function(){
+   if(undo.tick.type==="player")return miRestorePlayerTick(undo.tick);
+   var npc=npcs.find(function(x){return x.id===undo.tick.id;});if(npc){npc.hpAtual=undo.tick.hpBefore;npc.stAtual=undo.tick.stBefore;if(typeof salvarNpcs==="function")salvarNpcs();}
+  });
+ }
+ chain.then(function(){
+  state.rodada=undo.before.rodada;state.atual=undo.before.atual;
+  state.tickLedger=miClone(undo.before.tickLedger||{});
+  if(undo.finishing&&undo.finishing.tipo==="player"){
+   var p=participants().find(function(x){return x.tipo==="player"&&x.id===undo.finishing.id;});
+   if(p)p.condicoes=miClone(undo.finishing.condicoes||[]);
+  }else if(undo.finishing){
+   var np=participants().find(function(x){return x.tipo==="npc"&&x.id===undo.finishing.id;});
+   if(np)np.efeitos=miClone(undo.finishing.efeitos||[]);
+  }
+  state.lastTurnUndo=null;save();render();
+  miHistoryUndoing=false;notifyMaster("Último avanço de turno desfeito.");
+ }).catch(function(error){
+  miHistoryUndoing=false;notifyMaster("Não foi possível desfazer o turno: "+error.message,"info");
+ });
+}
+function miOpenQuickActions(p){
+ var d=modal("Ações rápidas · "+p.nome,"Ajuste os recursos sem sair da iniciativa. Os valores dos jogadores são atualizados na ficha via Firebase.");
+ d.classList.add("battle-quick-modal");
+ var loading=el("p","Carregando recursos...","battle-muted");d.append(loading);
+ var content=document.createElement("div");content.className="battle-quick-content";d.append(content);
+ var form=document.createElement("div");form.className="battle-quick-grid";
+ function field(label,value,key){
+  var wrap=document.createElement("label");wrap.textContent=label;
+  var input=document.createElement("input");input.type="number";input.min="0";input.step="1";input.value=String(value==null?0:value);input.dataset.key=key;wrap.append(input);form.append(wrap);
+ }
+ function finishLoad(data){
+  loading.remove();
+  field("Vida atual",data.hpAtual,"hpAtual");field("Estamina atual",data.stAtual,"stAtual");
+  content.append(el("p","Máximos: Vida "+data.hpMax+" · Estamina "+data.stMax,"battle-muted"));
+  content.append(form);
+  var attr=data.attributes||data.atributos||{};
+  var attrText=Object.keys(attr).map(function(key){var value=attr[key];if(value&&typeof value==="object")value=value.base??value.valor??value.value??"";return key+" "+value;}).join(" · ");
+  if(attrText)content.append(el("p",attrText,"battle-quick-attributes"));
+  var actions=document.createElement("div");actions.className="battle-modal-actions";
+  actions.append(btn("Condições",function(){d.close();manageEffects(p);}),btn("Fechar",function(){d.close();}),btn("Salvar recursos",async function(){
+   var inputs=Array.from(form.querySelectorAll("input")),values={};
+   inputs.forEach(function(input){values[input.dataset.key]=Math.max(0,Math.round(Number(input.value)||0));});
+   try{
+    if(p.tipo==="player"){
+     await miMutatePlayerSheet(p.id,function(ficha){
+      ficha.hpAtual=Math.min(Number(ficha.hpMax)||0,values.hpAtual);
+      ficha.stAtual=Math.min(Number(ficha.stMax)||0,values.stAtual);
+      return true;
+     });
+    }else{
+     var npc=npcs.find(function(x){return x.id===p.id;});if(!npc)throw new Error("NPC não encontrado.");
+     npc.hpAtual=Math.min(Number(npc.hpMax)||0,values.hpAtual);npc.stAtual=Math.min(Number(npc.stMax)||0,values.stAtual);
+     if(typeof salvarNpcs==="function")salvarNpcs();
+    }
+    d.close();render();notifyMaster("Recursos de "+p.nome+" atualizados.");
+   }catch(error){notifyMaster("Não foi possível salvar os recursos: "+error.message,"info");}
+  },"forte"));
+  d.append(actions);
+ }
+ if(p.tipo==="player"){
+  miFindPlayerSheet(p.id).get().then(function(snap){
+   if(!snap.exists)throw new Error("Ficha não encontrada.");
+   var raw=(snap.data()||{}).json,data=typeof raw==="string"?JSON.parse(raw||"null"):raw;
+   if(!data)throw new Error("Dados inválidos na ficha.");
+   finishLoad({hpAtual:data.hpAtual,hpMax:data.hpMax,stAtual:data.stAtual,stMax:data.stMax,attributes:data.attributes||{},nome:data.name});
+  }).catch(function(error){loading.textContent="Não foi possível carregar a ficha: "+error.message;});
+ }else{
+  var npc=npcs.find(function(x){return x.id===p.id;});
+  if(npc)finishLoad({hpAtual:npc.hpAtual,hpMax:npc.hpMax,stAtual:npc.stAtual,stMax:npc.stMax,atributos:npc.atributos});
+  else loading.textContent="NPC não encontrado.";
+ }
+}
+function miOpenEncounterTemplates(){
+ var d=modal("Modelos de encontros","Salve grupos de NPCs da biblioteca e carregue-os em outro combate. Os modelos ficam neste navegador.");
+ d.classList.add("battle-templates-modal");
+ var saveBox=document.createElement("div");saveBox.className="battle-template-save";
+ var name=document.createElement("input");name.placeholder="Nome do encontro (ex.: Patrulha da Marinha)";name.maxLength=54;
+ var currentNpcIds=participants().filter(function(p){return p.tipo==="npc";}).map(function(p){return p.id;});
+ var saveButton=btn("Salvar grupo atual",function(){
+  var label=name.value.trim();if(!label){name.focus();return;}
+  if(!currentNpcIds.length){notifyMaster("Adicione NPCs ao combate antes de salvar um modelo.","info");return;}
+  var templates=[];try{templates=JSON.parse(localStorage.getItem("mi_mestre_encontros_v1")||"[]");}catch(e){}
+  if(!Array.isArray(templates))templates=[];
+  templates=templates.filter(function(x){return x.nome.toLocaleLowerCase("pt-BR")!==label.toLocaleLowerCase("pt-BR");});
+  templates.push({id:"enc-"+Date.now(),nome:label,npcs:currentNpcIds.slice(),criadoEm:Date.now()});
+  localStorage.setItem("mi_mestre_encontros_v1",JSON.stringify(templates));notifyMaster("Modelo salvo: "+label+".");d.close();miOpenEncounterTemplates();
+ },"forte");
+ if(!state.ativo||!currentNpcIds.length)saveButton.disabled=true;
+ saveBox.append(name,saveButton);d.append(saveBox);
+ var host=document.createElement("div");host.className="battle-template-list";d.append(host);
+ var templates=[];try{templates=JSON.parse(localStorage.getItem("mi_mestre_encontros_v1")||"[]");}catch(e){}
+ if(!Array.isArray(templates))templates=[];
+ if(!templates.length)host.append(el("p","Nenhum modelo salvo ainda. Inicie um combate com NPCs e salve o grupo.","battle-muted"));
+ templates.forEach(function(template){
+  var item=document.createElement("article");item.className="battle-template-item";
+  var ids=Array.isArray(template.npcs)?template.npcs:[];
+  var names=ids.map(function(id){var npc=npcs.find(function(x){return x.id===id;});return npc?npc.nome:"NPC removido";});
+  var copy=document.createElement("div");copy.className="battle-template-copy";
+  copy.append(el("strong",template.nome),el("small",names.join(" · ")||"Sem NPCs"));
+  var loadButton=btn("Carregar",function(){
+   var selected=ids.map(function(id){return npcs.find(function(x){return x.id===id&&!x.emCombate;});}).filter(Boolean);
+   if(!selected.length){notifyMaster("Nenhum NPC desse modelo está disponível para entrar.","info");return;}
+   var newcomers=selected.map(function(x){
+    var natural=miRoll(20),des=desValue(x.atributos),bonus=mod(des);
+    return {id:x.id,nome:x.nome,tipo:"npc",natural:natural,des:des,bonus:bonus,iniciativa:natural+bonus,seq:++state.seq,emCenaOriginal:!!x.emCena,efeitos:[]};
+   });
+   if(!state.ativo){
+    var snapshot={ordemOriginal:npcs.map(function(x){return x.id;}),estados:{}};
+    newcomers.forEach(function(p){snapshot.estados[p.id]={emCena:!!p.emCenaOriginal};var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
+    state={ativo:true,rodada:1,atual:0,seq:state.seq,participantes:newcomers,snapshot:snapshot,ordemManual:false,tickLedger:{}};
+   }else{
+    state.snapshot=state.snapshot||{ordemOriginal:npcs.map(function(x){return x.id;}),estados:{}};
+    newcomers.forEach(function(p){state.snapshot.estados[p.id]={emCena:!!p.emCenaOriginal};var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
+    state.participantes.push.apply(state.participantes,newcomers);state.ordemManual=false;
+   }
+   save();if(typeof salvarNpcs==="function")salvarNpcs();d.close();render();refreshNpcs();notifyMaster("Modelo carregado: "+template.nome+" ("+newcomers.length+" NPCs adicionados).");
+  },"forte");
+  var remove=btn("Excluir",function(){
+   var current=[];try{current=JSON.parse(localStorage.getItem("mi_mestre_encontros_v1")||"[]");}catch(e){}
+   localStorage.setItem("mi_mestre_encontros_v1",JSON.stringify((Array.isArray(current)?current:[]).filter(function(x){return x.id!==template.id;})));
+   d.close();miOpenEncounterTemplates();
+  });
+  item.append(copy,loadButton,remove);host.append(item);
+ });
+ d.append(btn("Fechar",function(){d.close();}));
+}
+function miAttachQuickActionHandlers(){
+ if(!body)return;
+ Array.from(body.querySelectorAll(".battle-row")).forEach(function(row,index){
+  var cell=row.querySelector(".battle-name-cell");if(!cell||cell.dataset.quickBound)return;
+  var p=ordered()[index];if(!p)return;
+  cell.dataset.quickBound="1";cell.setAttribute("role","button");cell.setAttribute("tabindex","0");
+  cell.setAttribute("aria-label","Abrir ações rápidas de "+p.nome);cell.title="Clique para abrir ações rápidas";
+  cell.addEventListener("click",function(){miOpenQuickActions(p);});
+  cell.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();miOpenQuickActions(p);}});
+ });
+}
+function miAddCombatTools(){
+ if(!tools)return;
+ if(!tools.querySelector(".battle-encounters-button"))tools.append(btn("♜ Encontros",miOpenEncounterTemplates,"battle-encounters-button"));
+ if(state.ativo&&state.lastTurnUndo&&!tools.querySelector(".battle-undo-turn")){
+  tools.append(btn("↶ Desfazer turno",miUndoLastTurn,"battle-undo-turn"));
+ }
+}
+function miRenderHistoryAndTools(){
+ miAddCombatTools();
+ if(!state.ativo||!body)return;
+ miAttachQuickActionHandlers();
+ miHistoryPanel();
+}
+var miBaseRender=render;
+render=function(){
+ miBaseRender();
+ miRenderHistoryAndTools();
+ var list=state.ativo?ordered():[],current=state.ativo?list[state.atual]:null;
+ if(current){
+  state.tickLedger=state.tickLedger||{};
+  var key=String(state.rodada)+"|"+current.tipo+":"+current.id;
+  if(!state.tickLedger[key]){
+   miPendingStartTick=miApplyStartTurn(current,key).then(function(result){
+    miLastStartTick=result||null;
+    if(result&&result.damage>0)render();
+    else if(result&&result.details&&result.details.length)miHistoryPanel();
+   });
+  }
+ }
+};
+var miBaseNext=next;
+next=async function(){
+ if(advancingTurn)return;
+ var before={rodada:state.rodada,atual:state.atual,tickLedger:miClone(state.tickLedger||{})};
+ var finishing=ordered()[state.atual];
+ var finishSnapshot=finishing?(finishing.tipo==="player"?{tipo:"player",id:finishing.id,condicoes:miClone(finishing.condicoes||[])}:{tipo:"npc",id:finishing.id,efeitos:miClone(finishing.efeitos||[])}):null;
+ miLastStartTick=null;miHistoryCapturingTurn=true;
+ try{await miBaseNext();await miPendingStartTick;}
+ finally{miHistoryCapturingTurn=false;}
+ state.lastTurnUndo={before:before,finishing:finishSnapshot,tick:miLastStartTick?miClone(miLastStartTick):null};
+ save();render();
+};
+var miBaseEndBattle=endBattle;
+endBattle=function(){
+ if(state.ativo)miRecordEvent("Combate encerrado pelo Mestre.");
+ miBaseEndBattle();
+};
+css.textContent+="
+.battle-name-cell{cursor:pointer;border-radius:6px}
+.battle-name-cell:hover .battle-name{filter:brightness(1.28);text-decoration:underline;text-decoration-color:#d5a65d;text-underline-offset:3px}
+.battle-name-cell:focus-visible{outline:2px solid #e4bd70;outline-offset:3px}
+.battle-history-panel{margin-top:14px;border:1px solid #ffffff18;border-radius:10px;background:#100c0e;overflow:hidden}
+.battle-history-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;color:#e8d4ae;font:14px Georgia,serif}
+.battle-history-panel>summary::-webkit-details-marker{display:none}
+.battle-history-panel>summary small{font:10px system-ui,sans-serif;color:#a99b9d}
+.battle-history-list{display:grid;gap:0;max-height:300px;overflow:auto;border-top:1px solid #ffffff12}
+.battle-history-item{display:grid;grid-template-columns:43px minmax(0,1fr);gap:9px;padding:8px 11px;border-bottom:1px solid #ffffff0e}
+.battle-history-meta{display:grid;align-content:start;gap:3px;color:#d6b978;font-size:10px;font-variant-numeric:tabular-nums}
+.battle-history-meta time{color:#8e8585;font-size:9px}
+.battle-history-item p{margin:0;color:#ded3cf;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.battle-quick-modal{width:min(500px,94vw)}
+.battle-quick-content{display:grid;gap:8px}
+.battle-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+.battle-quick-grid label{display:grid;gap:5px;font-size:11px;color:#ccbfc0}
+.battle-quick-grid input{width:100%;min-width:0;padding:9px;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;border-radius:7px;font:14px system-ui}
+.battle-quick-attributes{font-size:10px;color:#c7ae7b;margin:4px 0}
+.battle-templates-modal{width:min(620px,95vw)}
+.battle-template-save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:12px 0;padding:10px;background:#0d090b;border:1px solid #ffffff14;border-radius:9px}
+.battle-template-save input{min-width:0;padding:9px;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;border-radius:7px}
+.battle-template-list{display:grid;gap:7px;margin:10px 0}
+.battle-template-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 10px;background:#0d090b;border:1px solid #ffffff16;border-radius:8px}
+.battle-template-copy{display:grid;gap:3px;min-width:0}
+.battle-template-copy strong{font-size:12px;color:#f1e2c5}
+.battle-template-copy small{font-size:10px;color:#a99b9d;overflow-wrap:anywhere}
+.battle-encounters-button{border-color:#a7834b66;color:#e6c77e}
+.battle-undo-turn{border-color:#a83c48;color:#ffc2c6;background:#3a2026}
+@media(max-width:620px){
+ .battle-template-save{grid-template-columns:1fr}
+ .battle-template-item{grid-template-columns:minmax(0,1fr) auto}
+ .battle-template-item button:last-child{grid-column:2}
+ .battle-quick-grid{gap:7px}
+}
+";
+if(state.ativo&&!state.tickLedger){
+ state.tickLedger={};
+ var miExisting=ordered()[state.atual];
+ if(miExisting)state.tickLedger[String(state.rodada)+"|"+miExisting.tipo+":"+miExisting.id]=true;
+ save();
+}
+
 fichas=window.MI_PLAYER_DATA||[];
 if(state.ativo)participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
 if(typeof renderNpcsCombate==="function")renderNpcsCombate();renderStored();listarNpcs();render();
