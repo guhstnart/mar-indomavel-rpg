@@ -26,7 +26,10 @@ css.textContent+=String.raw`
 .battle-condition-modal .battle-effect-item{padding:7px 9px;border-radius:7px;min-height:36px}
 .battle-condition-modal .battle-effect-copy{gap:2px}.battle-condition-modal .battle-effect-copy strong{font-size:12px}.battle-condition-modal .battle-effect-copy small{font-size:10px}
 .battle-condition-modal .battle-effect-item button{padding:5px 8px;font-size:10px;min-height:27px}
-.battle-condition-modal .battle-effect-form{grid-template-columns:minmax(0,1.2fr) 92px minmax(0,1fr);gap:7px;margin-top:9px}
+.battle-condition-modal .battle-effect-form{grid-template-columns:minmax(0,1.2fr) 92px;gap:7px;margin-top:9px}
+.battle-condition-modal .battle-effect-form .battle-preset-field,.battle-condition-modal .battle-effect-form .battle-effect-note,.battle-condition-modal .battle-effect-form .battle-effect-wide{grid-column:1/-1}
+.battle-condition-modal .battle-effect-form textarea,.battle-condition-modal .battle-effect-form select{width:100%;min-width:0;min-height:34px;padding:7px 8px;border-radius:7px;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;font:12px system-ui}
+.battle-condition-modal .battle-effect-form textarea{min-height:44px;resize:vertical}
 .battle-condition-modal .battle-effect-form label{gap:3px;font-size:10px}
 .battle-condition-modal .battle-effect-form input{padding:7px 8px;min-height:34px;font-size:12px}
 .battle-condition-modal .battle-effect-note{grid-column:auto}
@@ -121,8 +124,13 @@ function updatePlayerConditions(id,transform){
   return ficha.condicoes;
  });
 }
+function conditionPresetOptions(select){
+ var placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Condição personalizada";select.append(placeholder);
+ (window.MI_CONDITION_PRESETS||[]).forEach(function(preset){var option=document.createElement("option");option.value=preset.id;option.textContent=preset.nome;select.append(option);});
+}
+function presetById(id){return (window.MI_CONDITION_PRESETS||[]).find(function(preset){return preset.id===id;})||null;}
 function managePlayerConditions(p){
- var d=modal("Condições · "+p.nome,"Compartilhadas com a ficha do jogador. A duração diminui quando ele termina o próprio turno.");
+ var d=modal("Condições · "+p.nome,"Escolha uma predefinição. A condição será compartilhada com a ficha do jogador.");
  d.classList.add("battle-condition-modal");
  var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
  function paint(items){
@@ -131,8 +139,11 @@ function managePlayerConditions(p){
   if(!p.condicoes.length){list.append(el("p","Nenhuma condição ativa.","battle-muted"));return;}
   p.condicoes.forEach(function(condition,index){
    var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");
-   var duration=Number(condition.turnos)>0?condition.turnos+" turno(s) restante(s)":"Permanente";
-   copy.append(el("strong",condition.nome||"Condição"),el("small",duration+(condition.desc?" · "+condition.desc:"")));
+   var duration=Number(condition.turnos)>0?condition.turnos+" turno(s) restante(s)":"Até curar";
+   copy.append(el("strong",condition.nome||"Condição"),el("small",duration));
+   if(condition.efeito)copy.append(el("small","Efeito: "+condition.efeito));
+   if(condition.cura)copy.append(el("small","Cura: "+condition.cura));
+   if(condition.desc)copy.append(el("small","Obs.: "+condition.desc));
    item.append(copy,btn("Remover",async function(){
     try{var updated=await updatePlayerConditions(p.id,function(items){return items.filter(function(x,i){if(condition.id)return x.id!==condition.id;return !(i===index&&x.nome===condition.nome);});});paint(updated);render();notifyMaster("Condição removida da ficha de "+p.nome+".");}
     catch(error){notifyMaster("Não foi possível remover a condição: "+error.message,"info");}
@@ -140,33 +151,41 @@ function managePlayerConditions(p){
   });
  }
  paint(p.condicoes||player(p.id)?.condicoes||[]);
- var form=document.createElement("form");form.className="battle-effect-form";
- var nameLabel=document.createElement("label");nameLabel.textContent="Condição";var name=document.createElement("input");name.setAttribute("list","battle-condition-suggestions");name.placeholder="Ex.: Envenenado";name.maxLength=60;name.required=true;nameLabel.append(name);
- var suggestions=document.createElement("datalist");suggestions.id="battle-condition-suggestions";["Atordoado","Caído","Envenenado","Imobilizado","Incapacitado","Queimando","Silenciado","Assustado","Cego","Exausto","Agarrado"].forEach(function(value){var option=document.createElement("option");option.value=value;suggestions.append(option);});
- var durationLabel=document.createElement("label");durationLabel.textContent="Turnos";var rounds=document.createElement("input");rounds.type="number";rounds.min="0";rounds.max="99";rounds.value="1";rounds.required=true;durationLabel.append(rounds);
- var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação (opcional)";var note=document.createElement("input");note.placeholder="Ex.: não pode se mover";note.maxLength=240;noteLabel.append(note);
- form.append(nameLabel,durationLabel,noteLabel,suggestions);
+ var form=document.createElement("div");form.className="battle-effect-form";
+ var presetLabel=document.createElement("label");presetLabel.className="battle-preset-field";presetLabel.textContent="Predefinição";
+ var presetSelect=document.createElement("select");conditionPresetOptions(presetSelect);presetLabel.append(presetSelect);
+ var nameLabel=document.createElement("label");nameLabel.textContent="Nome";var name=document.createElement("input");name.placeholder="Nome da condição";name.maxLength=60;nameLabel.append(name);
+ var turnsLabel=document.createElement("label");turnsLabel.textContent="Turnos";var rounds=document.createElement("input");rounds.type="number";rounds.min="0";rounds.max="99";rounds.value="0";turnsLabel.append(rounds);
+ var effectLabel=document.createElement("label");effectLabel.className="battle-effect-wide";effectLabel.textContent="Efeito";var effect=document.createElement("textarea");effect.maxLength=300;effect.placeholder="Descreva o efeito";effectLabel.append(effect);
+ var cureLabel=document.createElement("label");cureLabel.className="battle-effect-wide";cureLabel.textContent="Cura";var cure=document.createElement("textarea");cure.maxLength=180;cure.placeholder="Como remover ou encerrar";cureLabel.append(cure);
+ var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação (opcional)";var note=document.createElement("input");note.placeholder="Detalhes adicionais";note.maxLength=240;noteLabel.append(note);
+ form.append(presetLabel,nameLabel,turnsLabel,effectLabel,cureLabel,noteLabel);
+ presetSelect.addEventListener("change",function(){var preset=presetById(presetSelect.value);name.value=preset?preset.nome:"";rounds.value=String(preset?preset.duracaoPadrao:0);effect.value=preset?preset.efeito:"";cure.value=preset?preset.cura:"";});
  var actions=document.createElement("div");actions.className="battle-modal-actions";
  actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar condição",async function(){
   var value=name.value.trim();if(!value){name.focus();return;}
-  var turns=Math.max(0,Math.min(99,Math.round(Number(rounds.value)||0)));
-  var added={id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),nome:value,turnos:turns,desc:note.value.trim(),cor:"#bd5964",origem:"mestre",criadaEm:Date.now()};
-  try{var updated=await updatePlayerConditions(p.id,function(items){return items.concat([added]);});paint(updated);form.reset();rounds.value="1";render();notifyMaster(value+" aplicado a "+p.nome+".");}
+  var turns=Math.max(0,Math.min(99,Math.round(Number(rounds.value)||0))),preset=presetById(presetSelect.value);
+  var added={id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,nome:value,turnos:turns,efeito:effect.value.trim(),cura:cure.value.trim(),desc:note.value.trim(),cor:"#bd5964",origem:"mestre",criadaEm:Date.now()};
+  try{var updated=await updatePlayerConditions(p.id,function(items){return items.concat([added]);});paint(updated);presetSelect.value="";name.value="";rounds.value="0";effect.value="";cure.value="";note.value="";render();notifyMaster(value+" aplicado a "+p.nome+".");}
   catch(error){notifyMaster("Não foi possível aplicar a condição: "+error.message,"info");}
  },"forte"));
- d.append(form,actions);name.focus();
+ d.append(form,actions);
 }
 function manageNpcEffects(p){
- var d=modal("Efeitos · "+p.nome,"A duração diminui quando este NPC termina o próprio turno.");d.classList.add("battle-condition-modal");
+ var d=modal("Condições · "+p.nome,"Escolha uma predefinição ou crie um efeito personalizado para este NPC.");d.classList.add("battle-condition-modal");
  var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
- function paint(){list.replaceChildren();var effects=Array.isArray(p.efeitos)?p.efeitos:[];if(!effects.length)list.append(el("p","Nenhum efeito ativo.","battle-muted"));effects.forEach(function(effect,index){var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");copy.append(el("strong",effect.nome),el("small",effect.duracao>0?effect.duracao+" turno(s) restante(s)":"Permanente"));item.append(copy,btn("Remover",function(){p.efeitos.splice(index,1);save();paint();render();}));list.append(item);});}
+ function paint(){list.replaceChildren();var effects=Array.isArray(p.efeitos)?p.efeitos:[];if(!effects.length)list.append(el("p","Nenhum efeito ativo.","battle-muted"));effects.forEach(function(item,index){var row=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");copy.append(el("strong",item.nome),el("small",Number(item.duracao)>0?item.duracao+" turno(s) restante(s)":"Até curar"));if(item.efeito)copy.append(el("small","Efeito: "+item.efeito));if(item.cura)copy.append(el("small","Cura: "+item.cura));if(item.nota)copy.append(el("small","Obs.: "+item.nota));row.append(copy,btn("Remover",function(){p.efeitos.splice(index,1);save();paint();render();}));list.append(row);});}
  paint();
- var form=document.createElement("form");form.className="battle-effect-form";
- var nameLabel=document.createElement("label");nameLabel.textContent="Efeito";var name=document.createElement("input");name.placeholder="Nome do efeito";name.required=true;nameLabel.append(name);
- var turnsLabel=document.createElement("label");turnsLabel.textContent="Turnos";var turns=document.createElement("input");turns.type="number";turns.min="0";turns.max="99";turns.value="1";turnsLabel.append(turns);
- var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação";var note=document.createElement("input");note.placeholder="Detalhes opcionais";noteLabel.append(note);
- form.append(nameLabel,turnsLabel,noteLabel);
- var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar efeito",function(){var value=name.value.trim();if(!value){name.focus();return;}if(!Array.isArray(p.efeitos))p.efeitos=[];p.efeitos.push({nome:value,duracao:Math.max(0,Math.min(99,Math.round(Number(turns.value)||0))),nota:note.value.trim()});save();paint();render();notifyMaster(value+" aplicado a "+p.nome+".");},"forte"));d.append(form,actions);
+ var form=document.createElement("div");form.className="battle-effect-form";
+ var presetLabel=document.createElement("label");presetLabel.className="battle-preset-field";presetLabel.textContent="Predefinição";var presetSelect=document.createElement("select");conditionPresetOptions(presetSelect);presetLabel.append(presetSelect);
+ var nameLabel=document.createElement("label");nameLabel.textContent="Nome";var name=document.createElement("input");name.placeholder="Nome do efeito";name.maxLength=60;nameLabel.append(name);
+ var turnsLabel=document.createElement("label");turnsLabel.textContent="Turnos";var turns=document.createElement("input");turns.type="number";turns.min="0";turns.max="99";turns.value="0";turnsLabel.append(turns);
+ var effectLabel=document.createElement("label");effectLabel.className="battle-effect-wide";effectLabel.textContent="Efeito";var effect=document.createElement("textarea");effect.maxLength=300;effect.placeholder="Descreva o efeito";effectLabel.append(effect);
+ var cureLabel=document.createElement("label");cureLabel.className="battle-effect-wide";cureLabel.textContent="Cura";var cure=document.createElement("textarea");cure.maxLength=180;cure.placeholder="Como remover ou encerrar";cureLabel.append(cure);
+ var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação (opcional)";var note=document.createElement("input");note.placeholder="Detalhes adicionais";note.maxLength=240;noteLabel.append(note);
+ form.append(presetLabel,nameLabel,turnsLabel,effectLabel,cureLabel,noteLabel);
+ presetSelect.addEventListener("change",function(){var preset=presetById(presetSelect.value);name.value=preset?preset.nome:"";turns.value=String(preset?preset.duracaoPadrao:0);effect.value=preset?preset.efeito:"";cure.value=preset?preset.cura:"";});
+ var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar condição",function(){var value=name.value.trim();if(!value){name.focus();return;}if(!Array.isArray(p.efeitos))p.efeitos=[];var preset=presetById(presetSelect.value);p.efeitos.push({presetId:preset?.id||null,nome:value,duracao:Math.max(0,Math.min(99,Math.round(Number(turns.value)||0))),efeito:effect.value.trim(),cura:cure.value.trim(),nota:note.value.trim()});save();paint();render();notifyMaster(value+" aplicado a "+p.nome+".");},"forte"));d.append(form,actions);
 }
 function manageEffects(p){if(p.tipo==="player")managePlayerConditions(p);else manageNpcEffects(p);}
 var publishedTurnById={};
@@ -199,7 +218,7 @@ function render(){
   var total=document.createElement("div");total.className="battle-total";total.textContent=p.iniciativa;
   var effectWrap=document.createElement("div");effectWrap.className="battle-row-effects";
   var activeEffects=p.tipo==="player"?(Array.isArray(p.condicoes)?p.condicoes:[]):(Array.isArray(p.efeitos)?p.efeitos:[]);
-  activeEffects.forEach(function(e){var duration=p.tipo==="player"?Number(e.turnos):Number(e.duracao),label=duration>0?duration+"t":"∞";var tag=el("span",e.nome+" · "+label,"battle-effect-tag");tag.title=e.desc||e.nota||e.nome;effectWrap.append(tag);});
+  activeEffects.forEach(function(e){var duration=p.tipo==="player"?Number(e.turnos):Number(e.duracao),label=duration>0?duration+"t":"∞";var tag=el("span",e.nome+" · "+label,"battle-effect-tag");tag.title=[e.efeito,e.cura&&"Cura: "+e.cura,e.desc||e.nota].filter(Boolean).join("\\n")||e.nome;effectWrap.append(tag);});
   var effectButton=btn(p.tipo==="player"?"＋ Condição":"＋ Efeito",function(){manageEffects(p);},"battle-effect-button");effectButton.setAttribute("aria-label","Gerenciar condições de "+p.nome);effectWrap.append(effectButton);
   var controls=document.createElement("div");controls.className="battle-row-controls";
   var up=btn("↑",function(){moveInitiative(p.id,p.tipo,-1);});up.title="Mover para cima";up.setAttribute("aria-label","Mover "+p.nome+" para cima");up.disabled=i===0;
