@@ -266,6 +266,7 @@ function managePlayerConditions(p){
  },"forte"));
  d.append(form,actions);
 }
+window.abrirDetalheCondicaoMestre=function(id,condition){var f=player(id),p={id:id,nome:f&&f.name||id,tipo:"player"};showConditionDetails(p,condition||{});};
 function manageNpcEffects(p){
  var d=modal("Condições · "+p.nome,"Escolha uma predefinição ou crie um efeito personalizado para este NPC.");d.classList.add("battle-condition-modal");
  var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
