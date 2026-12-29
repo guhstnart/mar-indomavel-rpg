@@ -39,6 +39,7 @@ function showConditionDetails(p,condition){
  var d=modal(esc(condition.nome||"Condição"),"Detalhes do efeito ativo em "+esc(p.nome)+".");d.classList.add("battle-condition-modal");
  var content=document.createElement("div");content.className="battle-condition-detail";
  function field(title,value){if(!value)return;var item=el("section","","battle-condition-detail-item");item.append(el("strong",title),el("p",value));content.append(item);}
+ field("Alvo",condition.alvo==="fen"?"Fen":"Personagem");
  field("Efeito",condition.efeito||condition.nota||"Nenhum efeito adicional registrado.");
  field("Como curar",condition.cura||"Remover manualmente quando a condição terminar.");
  field("Observações",condition.desc||"Nenhuma observação.");
@@ -321,7 +322,7 @@ function render(){
   var total=document.createElement("div");total.className="battle-total";total.textContent=p.iniciativa;
   var effectWrap=document.createElement("div");effectWrap.className="battle-row-effects";
   var activeEffects=p.tipo==="player"?(Array.isArray(p.condicoes)?p.condicoes:[]):(Array.isArray(p.efeitos)?p.efeitos:[]);
-  activeEffects.forEach(function(e){var duration=p.tipo==="player"?Number(e.turnos):Number(e.duracao),label=duration>0?duration+"t":"∞";var tag=btn(e.nome+" · "+label,function(){showConditionDetails(p,e);},"battle-effect-tag condition-clickable");tag.title="Ver detalhes de "+e.nome;tag.setAttribute("aria-label","Ver detalhes de "+e.nome+" em "+p.nome);effectWrap.append(tag);});
+  activeEffects.forEach(function(e){var duration=p.tipo==="player"?Number(e.turnos):Number(e.duracao),label=duration>0?duration+"t":"∞";var tag=btn((e.alvo==="fen"?"Fen · ":"")+e.nome+" · "+label,function(){showConditionDetails(p,e);},"battle-effect-tag condition-clickable");tag.title="Ver detalhes de "+e.nome;tag.setAttribute("aria-label","Ver detalhes de "+e.nome+" em "+p.nome);effectWrap.append(tag);});
   var effectButton=btn(p.tipo==="player"?"＋ Condição":"＋ Efeito",function(){manageEffects(p);},"battle-effect-button");effectButton.setAttribute("aria-label","Gerenciar condições de "+p.nome);effectWrap.append(effectButton);
   var controls=document.createElement("div");controls.className="battle-row-controls";
   var up=btn("↑",function(){moveInitiative(p.id,p.tipo,-1);});up.title="Mover para cima";up.setAttribute("aria-label","Mover "+p.nome+" para cima");up.disabled=i===0;
