@@ -18,6 +18,22 @@ var css=document.createElement("style");
 css.textContent=".battle-panel{margin-top:14px;padding:16px;border:1px solid #b58c4d77;border-radius:14px;background:linear-gradient(145deg,#211519,#110d0f);box-shadow:0 10px 28px #0004}.battle-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.battle-head h2{font:22px Georgia,serif;color:#f1dfbd;margin:0}.battle-muted{font-size:12px;color:#b9a7a9;line-height:1.45}.battle-tools,.battle-actions{display:flex;gap:7px;flex-wrap:wrap}.battle-list,.battle-picker{display:grid;gap:7px;margin-top:12px}.battle-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;background:#0b080a88;border:1px solid #ffffff16;border-radius:10px}.battle-row-controls{display:flex;align-items:center;gap:4px}.battle-row-controls button{min-width:28px;width:28px;height:28px;padding:0;display:grid;place-items:center;font-size:13px;color:#e6c77e;background:#2a2022;border-color:#9c794d66}.battle-row-controls button:last-child{color:#ff9a9e;background:#3a2024;border-color:#9c3c4666}.battle-row-controls button:disabled{opacity:.25;cursor:not-allowed}.battle-row-controls button:not(:disabled):hover{border-color:#e0b35a;background:#493039}.battle-row.current{border-color:#d5a65d;box-shadow:inset 3px 0 #d5a65d,0 0 18px #d5a65d18;background:linear-gradient(90deg,#59303966,#100b0d)}.battle-order{font:18px Georgia,serif;color:#d7b36e;text-align:center}.battle-name{font-weight:700;overflow-wrap:anywhere}.battle-detail{display:block;font-size:11px;color:#b9a7a9;margin-top:3px}.battle-total{font:bold 22px Georgia,serif;color:#f1e2c5;text-align:right}.battle-empty{padding:20px;text-align:center;color:#b9a7a9;border:1px dashed #ffffff22;border-radius:10px;margin-top:12px}.battle-modal{width:min(720px,95vw);max-height:88vh;overflow:auto;background:#151012;color:#f1e9e4;border:1px solid #d5a65d;border-radius:14px}.battle-modal h3{font:21px Georgia,serif;color:#e7c77f;margin:0 0 5px}.battle-pick{display:grid;grid-template-columns:22px minmax(0,1fr) 105px;gap:9px;align-items:center;padding:9px;background:#0d090b;border:1px solid #ffffff16;border-radius:9px}.battle-pick input[type=checkbox]{width:17px;height:17px;accent-color:#b83a45}.battle-pick input[type=number],.battle-search{width:100%;min-width:0;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;border-radius:7px;padding:8px}.battle-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}.battle-round{font:30px Georgia,serif;color:#e4c17b}.battle-current-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.65fr) auto;align-items:center;gap:14px;background:linear-gradient(110deg,#351e23,#211519);border:1px solid #a83c48;border-radius:10px;padding:14px;margin-top:12px}.battle-current-info,.battle-next-info{display:grid;gap:4px;min-width:0}.battle-current-bar strong{font:20px Georgia,serif;overflow-wrap:anywhere}.battle-current-label{font-size:9px;color:#f2d18a;letter-spacing:.08em;text-transform:uppercase}.battle-next-info{padding-left:14px;border-left:1px solid #ffffff20}.battle-next-info span{font-size:9px;color:#b9a7a9;letter-spacing:.08em}.battle-next-info strong{font:15px Georgia,serif;color:#e6c77e}.battle-row{grid-template-columns:34px minmax(0,1fr) minmax(80px,auto) auto auto}.battle-row-effects{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex-wrap:wrap;min-width:0}.battle-effect-tag{font-size:10px;color:#f1c6a1;background:#71313a44;border:1px solid #a94c5866;border-radius:20px;padding:3px 7px;white-space:nowrap}.battle-effect-button{padding:5px 8px;font-size:10px;min-height:27px;color:#e5c77e;background:#21191c;border-color:#a7834b55;white-space:nowrap}.battle-effects-list{display:grid;gap:7px;margin:12px 0}.battle-effect-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#0d090b;border:1px solid #ffffff18;border-radius:9px}.battle-effect-copy{display:grid;gap:3px}.battle-effect-copy small{font-size:11px;color:#b9a7a9}.battle-effect-form{display:grid;grid-template-columns:1.2fr .65fr;gap:9px;margin-top:12px}.battle-effect-form label{display:grid;gap:5px;font-size:11px;color:#c9b8b8}.battle-effect-form input,.battle-effect-form select{width:100%;min-width:0;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;border-radius:7px;padding:9px;font:inherit}.battle-effect-note{grid-column:1/-1}.battle-tag{font-size:10px;border:1px solid #a7834b66;color:#e3c47f;padding:3px 7px;border-radius:20px}.npc-reserve-search{display:grid;grid-template-columns:1.5fr repeat(3,minmax(100px,1fr));gap:7px;padding:10px;border-bottom:1px solid #ffffff12}.npc-reserve-search input,.npc-reserve-search select{min-width:0;width:100%;background:#21191c;color:#f4ece9;border:1px solid #ffffff22;border-radius:7px;padding:8px;font:12px system-ui}.npc-order-tools{display:inline-flex;gap:4px;margin-left:auto}.npc-order-tools button{padding:3px 7px;min-height:26px;font-size:11px;background:#2b2022;border-color:#a7834b55}.npc-list-state.in-combat{color:#f2d18a;border-color:#b58c4d;background:#a7834b22}.battle-npc-section{margin-top:16px;padding-top:14px;border-top:1px solid #b58c4d44}.battle-npc-heading{font:19px Georgia,serif;color:#e8cc91;margin:0 0 11px}.battle-fast-resources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.battle-resource-action{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:8px;background:#09070855;border:1px solid #ffffff16;border-radius:8px}.battle-resource-action>span{font-size:11px;color:#d9c6a1;font-weight:700}.battle-resource-action input{width:62px;min-width:0;padding:5px;text-align:center;font-size:12px}.battle-resource-buttons{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.battle-resource-buttons button{padding:6px 8px;font-size:11px;min-height:30px}.battle-resource-buttons button:first-child{border-color:#a83c48;background:#382126}.battle-resource-buttons button:last-child{border-color:#558968;background:#203329}@media(max-width:620px){.battle-fast-resources{grid-template-columns:1fr}.battle-resource-action{grid-template-columns:1fr 76px}.battle-resource-buttons button{min-height:34px}}@media(max-width:620px){.battle-panel{padding:12px}.battle-current-bar{grid-template-columns:1fr auto;gap:10px}.battle-next-info{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #ffffff20;padding:9px 0 0}.battle-current-bar .battle-actions{grid-column:1/-1}.battle-row{grid-template-columns:26px minmax(0,1fr) auto;padding:9px}.battle-row-effects{grid-column:2/-1;grid-row:2}.battle-row-controls{grid-column:2/-1;grid-row:3;justify-content:flex-end;gap:2px}.battle-row-controls button{min-width:25px;width:25px;height:29px}.battle-total{font-size:19px}.battle-pick{grid-template-columns:20px minmax(0,1fr) 84px}.npc-reserve-search{grid-template-columns:1fr 1fr}.npc-reserve-search input:first-child{grid-column:1/-1}}";
 css.textContent+=String.raw`.mi-master-toast{position:fixed;right:18px;bottom:18px;z-index:9999;max-width:min(420px,calc(100vw - 28px));padding:11px 15px;border:1px solid #bd965a;border-radius:10px;background:#21171a;color:#f6ebdc;box-shadow:0 8px 28px #0009;font:13px/1.4 system-ui,sans-serif;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}.mi-master-toast.visible{opacity:1;transform:translateY(0)}.mi-master-toast[data-tone=info]{border-color:#8d7b58}.battle-resource-stack{display:grid;gap:9px}.battle-resource{padding:10px;background:#09070866;border:1px solid #ffffff18;border-radius:10px;display:grid;gap:8px}.battle-resource-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.battle-resource-head strong{color:#f0d9d3}.battle-resource-total{font-variant-numeric:tabular-nums;font-weight:700;color:#f7eee8}.battle-resource-track{height:9px;border-radius:20px;background:#ffffff16;overflow:hidden}.battle-resource-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a32a37,#ef6670);transition:width .2s}.battle-resource.is-stamina .battle-resource-track i{background:linear-gradient(90deg,#9c7435,#e6c16c)}.battle-resource-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.battle-resource-fields label{display:grid;gap:4px;font-size:10px;color:#c9b7b2}.battle-resource-fields input{width:100%;min-width:0;padding:7px 8px;border-radius:7px;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;font:13px system-ui;text-align:center}.battle-resource-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.battle-resource-actions button{min-height:36px;padding:7px 9px;font-size:12px;font-weight:650}.battle-resource-negative{background:#382126;border-color:#a83c48}.battle-resource-positive{background:#203329;border-color:#558968}.npc-attributes div{font-size:10px}.npc-attributes b{font-size:17px}.npc-attribute-bonus{font-size:11px}@media(max-width:420px){.battle-resource{padding:9px}.battle-resource-fields{gap:6px}.battle-resource-fields label{font-size:10px}.battle-resource-actions button{min-height:39px}.mi-master-toast{right:10px;bottom:10px}}`; 
 document.head.append(css);
+css.textContent+=String.raw`
+.battle-condition-modal{width:min(540px,93vw);max-height:86vh;padding:15px 16px;background:linear-gradient(145deg,#171214,#100d0f);border-color:#a7834b;border-radius:12px;box-shadow:0 18px 60px #000b}
+.battle-condition-modal h3{font:19px Georgia,serif;margin:0 0 3px;color:#e8ca8a}
+.battle-condition-modal>p{font-size:11px;line-height:1.35;margin:0 0 10px;color:#b9a7a9}
+.battle-condition-modal .battle-effects-list{display:grid;gap:5px;max-height:145px;overflow:auto;margin:8px 0;padding:1px}
+.battle-condition-modal .battle-effect-item{padding:7px 9px;border-radius:7px;min-height:36px}
+.battle-condition-modal .battle-effect-copy{gap:2px}.battle-condition-modal .battle-effect-copy strong{font-size:12px}.battle-condition-modal .battle-effect-copy small{font-size:10px}
+.battle-condition-modal .battle-effect-item button{padding:5px 8px;font-size:10px;min-height:27px}
+.battle-condition-modal .battle-effect-form{grid-template-columns:minmax(0,1.2fr) 92px minmax(0,1fr);gap:7px;margin-top:9px}
+.battle-condition-modal .battle-effect-form label{gap:3px;font-size:10px}
+.battle-condition-modal .battle-effect-form input{padding:7px 8px;min-height:34px;font-size:12px}
+.battle-condition-modal .battle-effect-note{grid-column:auto}
+.battle-condition-modal .battle-modal-actions{margin-top:10px;gap:6px}
+.battle-condition-modal .battle-modal-actions button{min-height:33px;padding:6px 11px;font-size:11px}
+@media(max-width:520px){.battle-condition-modal{padding:13px}.battle-condition-modal .battle-effect-form{grid-template-columns:minmax(0,1fr) 82px}.battle-condition-modal .battle-effect-note{grid-column:1/-1}.battle-condition-modal .battle-modal-actions{justify-content:stretch}.battle-condition-modal .battle-modal-actions button{flex:1}}
+`;
 var stage=document.querySelector(".npc-stage"),panel=document.createElement("section");
 panel.className="battle-panel";panel.id="battle-panel";
 panel.innerHTML='<div class="battle-head"><div><span class="rotulo">Ordem de combate</span><h2>⚔ Combate</h2><p class="battle-muted" id="battle-status">Prepare uma batalha selecionando os participantes.</p></div><div class="battle-tools" id="battle-tools"></div></div><div id="battle-body"></div>';
@@ -92,23 +108,81 @@ function renderCombatNpcCards(host){
  });
 }
 
-function manageEffects(p){
- var d=modal("Condições · "+p.nome,"Os efeitos ficam associados a este participante e são salvos junto ao combate. A duração é contada em rodadas completas.");
- var list=document.createElement("div");list.className="battle-effects-list";
- var effects=Array.isArray(p.efeitos)?p.efeitos:[];
- if(!effects.length)list.append(el("p","Nenhuma condição ativa.","battle-muted"));
- effects.forEach(function(e,i){var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");copy.append(el("strong",e.nome),el("small",e.duracao+" rodada(s) restante(s)"+(e.nota?" · "+e.nota:"")));item.append(copy,btn("Remover",function(){p.efeitos.splice(i,1);save();d.close();render();notifyMaster("Condição removida de "+p.nome+".");}));list.append(item);});
- d.append(list);
- var form=document.createElement("div");form.className="battle-effect-form";
- var name=document.createElement("label");name.textContent="Condição";var select=document.createElement("select");select.innerHTML='<option value="">Escolha uma condição</option><option>Atordoado</option><option>Caído</option><option>Envenenado</option><option>Imobilizado</option><option>Incapacitado</option><option>Queimando</option><option>Silenciado</option><option value="custom">Outra condição…</option>';name.append(select);
- var custom=document.createElement("input");custom.placeholder="Nome da condição";custom.hidden=true;select.addEventListener("change",function(){custom.hidden=select.value!=="custom";});
- var duration=document.createElement("label");duration.textContent="Duração (rodadas)";var rounds=document.createElement("input");rounds.type="number";rounds.min="1";rounds.max="99";rounds.value="1";duration.append(rounds);
- var note=document.createElement("label");note.className="battle-effect-note";note.textContent="Observação (opcional)";var details=document.createElement("input");details.placeholder="Ex.: não pode se mover";note.append(details);
- form.append(name,custom,duration,note);d.append(form);
- var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar condição",function(){var value=select.value==="custom"?custom.value.trim():select.value;if(!value){notifyMaster("Escolha ou informe uma condição.","info");return;}var durationValue=Math.max(1,Math.min(99,Math.round(n(rounds.value)||1)));if(!Array.isArray(p.efeitos))p.efeitos=[];p.efeitos.push({id:"fx-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),nome:value,duracao:durationValue,nota:details.value.trim(),inicioRodada:state.rodada,ultimaRodadaReduzida:-1});save();d.close();render();notifyMaster(value+" aplicado a "+p.nome+" por "+durationValue+" rodada(s).");},"forte"));d.append(actions);
+function updatePlayerConditions(id,transform){
+ if(!window.firebase||!firebase.apps||!firebase.apps.length)return Promise.reject(new Error("Firebase não está disponível."));
+ var ref=firebase.firestore().collection("fichas").doc(id);
+ return firebase.firestore().runTransaction(async function(tx){
+  var snap=await tx.get(ref);if(!snap.exists)throw new Error("A ficha de "+id+" não foi encontrada.");
+  var data=snap.data()||{},raw=data.json, ficha=typeof raw==="string"?JSON.parse(raw||"null"):raw;
+  if(!ficha||typeof ficha!=="object")throw new Error("A ficha de "+id+" não contém dados válidos.");
+  var atual=Array.isArray(ficha.condicoes)?ficha.condicoes:[];
+  ficha.condicoes=transform(atual);
+  tx.set(ref,{json:JSON.stringify(ficha),versao:Number(data.versao||0)+1,atualizado:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  return ficha.condicoes;
+ });
+}
+function managePlayerConditions(p){
+ var d=modal("Condições · "+p.nome,"Compartilhadas com a ficha do jogador. A duração diminui quando ele termina o próprio turno.");
+ d.classList.add("battle-condition-modal");
+ var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
+ function paint(items){
+  p.condicoes=Array.isArray(items)?items:[];
+  list.replaceChildren();
+  if(!p.condicoes.length){list.append(el("p","Nenhuma condição ativa.","battle-muted"));return;}
+  p.condicoes.forEach(function(condition,index){
+   var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");
+   var duration=Number(condition.turnos)>0?condition.turnos+" turno(s) restante(s)":"Permanente";
+   copy.append(el("strong",condition.nome||"Condição"),el("small",duration+(condition.desc?" · "+condition.desc:"")));
+   item.append(copy,btn("Remover",async function(){
+    try{var updated=await updatePlayerConditions(p.id,function(items){return items.filter(function(x,i){if(condition.id)return x.id!==condition.id;return !(i===index&&x.nome===condition.nome);});});paint(updated);render();notifyMaster("Condição removida da ficha de "+p.nome+".");}
+    catch(error){notifyMaster("Não foi possível remover a condição: "+error.message,"info");}
+   }));list.append(item);
+  });
+ }
+ paint(p.condicoes||player(p.id)?.condicoes||[]);
+ var form=document.createElement("form");form.className="battle-effect-form";
+ var nameLabel=document.createElement("label");nameLabel.textContent="Condição";var name=document.createElement("input");name.setAttribute("list","battle-condition-suggestions");name.placeholder="Ex.: Envenenado";name.maxLength=60;name.required=true;nameLabel.append(name);
+ var suggestions=document.createElement("datalist");suggestions.id="battle-condition-suggestions";["Atordoado","Caído","Envenenado","Imobilizado","Incapacitado","Queimando","Silenciado","Assustado","Cego","Exausto","Agarrado"].forEach(function(value){var option=document.createElement("option");option.value=value;suggestions.append(option);});
+ var durationLabel=document.createElement("label");durationLabel.textContent="Turnos";var rounds=document.createElement("input");rounds.type="number";rounds.min="0";rounds.max="99";rounds.value="1";rounds.required=true;durationLabel.append(rounds);
+ var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação (opcional)";var note=document.createElement("input");note.placeholder="Ex.: não pode se mover";note.maxLength=240;noteLabel.append(note);
+ form.append(nameLabel,durationLabel,noteLabel,suggestions);
+ var actions=document.createElement("div");actions.className="battle-modal-actions";
+ actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar condição",async function(){
+  var value=name.value.trim();if(!value){name.focus();return;}
+  var turns=Math.max(0,Math.min(99,Math.round(Number(rounds.value)||0)));
+  var added={id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),nome:value,turnos:turns,desc:note.value.trim(),cor:"#bd5964",origem:"mestre",criadaEm:Date.now()};
+  try{var updated=await updatePlayerConditions(p.id,function(items){return items.concat([added]);});paint(updated);form.reset();rounds.value="1";render();notifyMaster(value+" aplicado a "+p.nome+".");}
+  catch(error){notifyMaster("Não foi possível aplicar a condição: "+error.message,"info");}
+ },"forte"));
+ d.append(form,actions);name.focus();
+}
+function manageNpcEffects(p){
+ var d=modal("Efeitos · "+p.nome,"A duração diminui quando este NPC termina o próprio turno.");d.classList.add("battle-condition-modal");
+ var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
+ function paint(){list.replaceChildren();var effects=Array.isArray(p.efeitos)?p.efeitos:[];if(!effects.length)list.append(el("p","Nenhum efeito ativo.","battle-muted"));effects.forEach(function(effect,index){var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");copy.append(el("strong",effect.nome),el("small",effect.duracao>0?effect.duracao+" turno(s) restante(s)":"Permanente"));item.append(copy,btn("Remover",function(){p.efeitos.splice(index,1);save();paint();render();}));list.append(item);});}
+ paint();
+ var form=document.createElement("form");form.className="battle-effect-form";
+ var nameLabel=document.createElement("label");nameLabel.textContent="Efeito";var name=document.createElement("input");name.placeholder="Nome do efeito";name.required=true;nameLabel.append(name);
+ var turnsLabel=document.createElement("label");turnsLabel.textContent="Turnos";var turns=document.createElement("input");turns.type="number";turns.min="0";turns.max="99";turns.value="1";turnsLabel.append(turns);
+ var noteLabel=document.createElement("label");noteLabel.className="battle-effect-note";noteLabel.textContent="Observação";var note=document.createElement("input");note.placeholder="Detalhes opcionais";noteLabel.append(note);
+ form.append(nameLabel,turnsLabel,noteLabel);
+ var actions=document.createElement("div");actions.className="battle-modal-actions";actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar efeito",function(){var value=name.value.trim();if(!value){name.focus();return;}if(!Array.isArray(p.efeitos))p.efeitos=[];p.efeitos.push({nome:value,duracao:Math.max(0,Math.min(99,Math.round(Number(turns.value)||0))),nota:note.value.trim()});save();paint();render();notifyMaster(value+" aplicado a "+p.nome+".");},"forte"));d.append(form,actions);
+}
+function manageEffects(p){if(p.tipo==="player")managePlayerConditions(p);else manageNpcEffects(p);}
+var publishedTurnById={};
+function syncTurnToSheets(){
+ if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
+ var list=state.ativo?ordered():[],current=state.ativo?list[state.atual]:null,nextUp=state.ativo&&list.length>1?list[(state.atual+1)%list.length]:null;
+ var payload={ativo:!!state.ativo,rodada:state.ativo?state.rodada:0,atualId:current&&current.tipo==="player"?current.id:null,atualNome:current?current.nome:"",atualTipo:current?current.tipo:"",proximoId:nextUp&&nextUp.tipo==="player"?nextUp.id:null,proximoNome:nextUp?nextUp.nome:"",jogadoresNaBatalha:participants().filter(function(p){return p.tipo==="player";}).map(function(p){return p.id;})};
+ var signature=JSON.stringify(payload),allIds=(window.MI_PLAYER_DATA||[]).map(function(f){return f.id;}).concat(payload.jogadoresNaBatalha);
+ Array.from(new Set(allIds.filter(Boolean))).forEach(function(id){
+  if(publishedTurnById[id]===signature)return;
+  publishedTurnById[id]=signature;
+  firebase.firestore().collection("fichas").doc(id).set({mestreTurno:payload},{merge:true}).catch(function(error){delete publishedTurnById[id];console.warn("Não foi possível sincronizar o turno de "+id,error);notifyMaster("Não foi possível atualizar o turno na ficha de "+id+".","info");});
+ });
 }
 function render(){
- if(!body)return;tools.replaceChildren();
+ if(!body)return;syncTurnToSheets();tools.replaceChildren();
  if(!state.ativo){tools.append(btn("＋ Preparar combate",startSetup,"forte"));body.innerHTML='<div class="battle-empty"><strong>O campo de batalha está vazio.</strong><br>Selecione jogadores já cadastrados e NPCs. Os NPCs rolam iniciativa em lote.</div>';$("battle-status").textContent="Pronto para iniciar uma nova batalha.";return;}
  var list=ordered();if(state.atual>=list.length)state.atual=0;
  tools.append(btn("＋ Adicionar participante",lateSetup),btn("Encerrar combate",endBattle));
@@ -124,9 +198,9 @@ function render(){
   var name=document.createElement("div");name.innerHTML='<div class="battle-name">'+esc(p.nome)+(i===state.atual?' <span class="battle-tag">Agora</span>':"")+"</div><span class=\"battle-detail\">"+(p.tipo==="npc"?"NPC · 1d20: "+p.natural+" "+(p.bonus>=0?"+":"")+p.bonus+" DES":"Jogador · iniciativa informada")+"</span>";
   var total=document.createElement("div");total.className="battle-total";total.textContent=p.iniciativa;
   var effectWrap=document.createElement("div");effectWrap.className="battle-row-effects";
-  var activeEffects=Array.isArray(p.efeitos)?p.efeitos:[];
-  activeEffects.forEach(function(e){var tag=el("span",e.nome+" · "+e.duracao+"r","battle-effect-tag");tag.title=e.nota||e.nome;effectWrap.append(tag);});
-  var effectButton=btn("＋ Efeito",function(){manageEffects(p);},"battle-effect-button");effectButton.setAttribute("aria-label","Gerenciar condições de "+p.nome);effectWrap.append(effectButton);
+  var activeEffects=p.tipo==="player"?(Array.isArray(p.condicoes)?p.condicoes:[]):(Array.isArray(p.efeitos)?p.efeitos:[]);
+  activeEffects.forEach(function(e){var duration=p.tipo==="player"?Number(e.turnos):Number(e.duracao),label=duration>0?duration+"t":"∞";var tag=el("span",e.nome+" · "+label,"battle-effect-tag");tag.title=e.desc||e.nota||e.nome;effectWrap.append(tag);});
+  var effectButton=btn(p.tipo==="player"?"＋ Condição":"＋ Efeito",function(){manageEffects(p);},"battle-effect-button");effectButton.setAttribute("aria-label","Gerenciar condições de "+p.nome);effectWrap.append(effectButton);
   var controls=document.createElement("div");controls.className="battle-row-controls";
   var up=btn("↑",function(){moveInitiative(p.id,p.tipo,-1);});up.title="Mover para cima";up.setAttribute("aria-label","Mover "+p.nome+" para cima");up.disabled=i===0;
   var down=btn("↓",function(){moveInitiative(p.id,p.tipo,1);});down.title="Mover para baixo";down.setAttribute("aria-label","Mover "+p.nome+" para baixo");down.disabled=i===list.length-1;
@@ -139,17 +213,35 @@ function render(){
  var npcCards=el("div","","npc-combat-grid");npcCards.id="battle-npc-cards";
  npcSection.append(npcHeading,npcCards);body.append(npcSection);renderCombatNpcCards(npcCards);save();
 }
-function moveInitiative(id,type,delta){var list=ordered().slice(),from=list.findIndex(function(p){return p.id===id&&p.tipo===type;}),to=from+delta;if(from<0||to<0||to>=list.length)return;var current=list[state.atual],currentKey=current?current.tipo+":"+current.id:null,moving=list[from];var tmp=list[from];list[from]=list[to];list[to]=tmp;state.participantes=list;state.ordemManual=true;var nextIndex=list.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});state.atual=nextIndex<0?0:nextIndex;save();render();notifyMaster("Ordem manual atualizada: "+moving.nome+".");}
-function removeParticipant(id,type){var list=ordered(),current=list[state.atual],currentKey=current&&current.tipo+":"+current.id;var p=participants().find(function(x){return x.id===id&&x.tipo===type;});if(!p)return;if(type==="npc"){var x=npcs.find(function(z){return z.id===id;});if(x){var saved=state.snapshot&&state.snapshot.estados&&state.snapshot.estados[id];x.emCombate=false;x.emCena=!!(saved?saved.emCena:p.emCenaOriginal);}}state.participantes=participants().filter(function(x){return !(x.id===id&&x.tipo===type);});var sorted=ordered(),idx=sorted.findIndex(function(x){return x.tipo+":"+x.id===currentKey;});state.atual=idx<0?Math.min(state.atual,Math.max(0,sorted.length-1)):idx;if(!sorted.length)state.atual=0;save();render();refreshNpcs();notifyMaster(p.nome+" removido da iniciativa.");}
-function next(){var len=participants().length;if(!len)return;if(state.atual>=len-1){state.atual=0;var rodadaConcluida=state.rodada;state.rodada++;participants().forEach(function(p){if(!Array.isArray(p.efeitos))return;p.efeitos=p.efeitos.map(function(e){if(n(e.inicioRodada,0)<rodadaConcluida&&n(e.ultimaRodadaReduzida,-1)!==rodadaConcluida)return Object.assign({},e,{duracao:n(e.duracao)-1,ultimaRodadaReduzida:rodadaConcluida});return e;}).filter(function(e){return e.duracao>0;});});}else state.atual++;save();render();var current=ordered()[state.atual];notifyMaster(current?"Vez de "+current.nome+" · rodada "+state.rodada+".":"Turno avançado.");}
-function previous(){var len=participants().length;if(!len)return;if(state.atual===0){if(state.rodada>1)state.rodada--;state.atual=len-1;}else state.atual--;save();render();var current=ordered()[state.atual];notifyMaster(current?"Retorno para "+current.nome+" · rodada "+state.rodada+".":"Turno anterior.");}
+function moveInitiative(id,type,delta){if(advancingTurn)return;var list=ordered().slice(),from=list.findIndex(function(p){return p.id===id&&p.tipo===type;}),to=from+delta;if(from<0||to<0||to>=list.length)return;var current=list[state.atual],currentKey=current?current.tipo+":"+current.id:null,moving=list[from];var tmp=list[from];list[from]=list[to];list[to]=tmp;state.participantes=list;state.ordemManual=true;var nextIndex=list.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});state.atual=nextIndex<0?0:nextIndex;save();render();notifyMaster("Ordem manual atualizada: "+moving.nome+".");}
+function removeParticipant(id,type){if(advancingTurn)return;var list=ordered(),current=list[state.atual],currentKey=current&&current.tipo+":"+current.id;var p=participants().find(function(x){return x.id===id&&x.tipo===type;});if(!p)return;if(type==="npc"){var x=npcs.find(function(z){return z.id===id;});if(x){var saved=state.snapshot&&state.snapshot.estados&&state.snapshot.estados[id];x.emCombate=false;x.emCena=!!(saved?saved.emCena:p.emCenaOriginal);}}state.participantes=participants().filter(function(x){return !(x.id===id&&x.tipo===type);});var sorted=ordered(),idx=sorted.findIndex(function(x){return x.tipo+":"+x.id===currentKey;});state.atual=idx<0?Math.min(state.atual,Math.max(0,sorted.length-1)):idx;if(!sorted.length)state.atual=0;save();render();refreshNpcs();notifyMaster(p.nome+" removido da iniciativa.");}
+var advancingTurn=false;
+async function next(){
+ if(advancingTurn)return;var len=participants().length;if(!len)return;
+ advancingTurn=true;
+ var finishing=ordered()[state.atual];
+ try{
+  if(finishing&&finishing.tipo==="player"){
+   var conditions=Array.isArray(finishing.condicoes)?finishing.condicoes:[];
+   if(conditions.some(function(x){return Number(x.turnos)>0;})){
+    finishing.condicoes=await updatePlayerConditions(finishing.id,function(items){return items.map(function(x){return Number(x.turnos)>0?Object.assign({},x,{turnos:Math.max(0,Number(x.turnos)-1)}):x;}).filter(function(x){return Number(x.turnos)===0||Number(x.turnos)>0;});});
+   }
+  }else if(finishing&&finishing.tipo==="npc"&&Array.isArray(finishing.efeitos)){
+   finishing.efeitos=finishing.efeitos.map(function(x){return Number(x.duracao)>0?Object.assign({},x,{duracao:Math.max(0,Number(x.duracao)-1)}):x;}).filter(function(x){return Number(x.duracao)===0||Number(x.duracao)>0;});
+  }
+ }catch(error){notifyMaster("Não foi possível atualizar as condições de "+(finishing?finishing.nome:"participante")+": "+error.message,"info");}
+ if(state.atual>=len-1){state.atual=0;state.rodada++;}else state.atual++;
+ save();render();advancingTurn=false;
+ var current=ordered()[state.atual];notifyMaster(current?"Vez de "+current.nome+" · rodada "+state.rodada+".":"Turno avançado.");
+}
+function previous(){if(advancingTurn)return;var len=participants().length;if(!len)return;if(state.atual===0){if(state.rodada>1)state.rodada--;state.atual=len-1;}else state.atual--;save();render();var current=ordered()[state.atual];notifyMaster(current?"Retorno para "+current.nome+" · rodada "+state.rodada+".":"Turno anterior.");}
 function makePlayerPicker(d){
  var list=document.createElement("div");list.className="battle-picker";
  fichas.forEach(function(f){if(participants().some(function(p){return p.id===f.id;}))return;var row=document.createElement("label");row.className="battle-pick";var c=document.createElement("input");c.type="checkbox";c.value=f.id;var info=document.createElement("span");info.innerHTML="<strong>"+esc(f.name||f.id)+"</strong>";var value=document.createElement("input");value.type="number";value.placeholder="Total";value.dataset.playerId=f.id;row.append(c,info,value);list.append(row);});
  if(!list.children.length)list.innerHTML='<div class="battle-empty">Nenhum jogador disponível.</div>';d.append(list);return list;
 }
 function readPlayers(list){
- return Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){var f=player(c.value),input=list.querySelector('[data-player-id="'+CSS.escape(c.value)+'"]');if(!input||input.value.trim()==="")throw new Error("Informe a iniciativa de cada jogador selecionado.");return {id:f.id,nome:f.name||f.id,tipo:"player",iniciativa:n(input.value),des:desValue(f.attributes),seq:++state.seq};});
+ return Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){var f=player(c.value),input=list.querySelector('[data-player-id="'+CSS.escape(c.value)+'"]');if(!input||input.value.trim()==="")throw new Error("Informe a iniciativa de cada jogador selecionado.");return {id:f.id,nome:f.name||f.id,tipo:"player",iniciativa:n(input.value),des:desValue(f.attributes),condicoes:Array.isArray(f.condicoes)?f.condicoes:[],seq:++state.seq};});
 }
 function npcPicker(list,late){
  var q=document.createElement("input");q.className="battle-search";q.placeholder="Pesquisar NPCs...";list.parentNode.insertBefore(q,list);
@@ -207,7 +299,8 @@ var originalManager=listarNpcs;listarNpcs=function(){originalManager();var host=
 var originalScene=renderNpcsCombate;renderNpcsCombate=function(){originalScene();var host=$("npcs-combate");if(host){var visible=filtrarNpcs();Array.from(host.children).forEach(function(item,i){var x=visible[i];if(!x)return;var actions=item.querySelector(".npc-card-actions");if(actions&&!actions.querySelector(".npc-order-tools")){var tools=document.createElement("span");tools.className="npc-order-tools";tools.append(btn("↑",function(){moveNpc(x.id,-1);}),btn("↓",function(){moveNpc(x.id,1);}));actions.append(tools);}});}render();};
 var originalResourceUpdater=alterarRecursoNpc;alterarRecursoNpc=function(id,key,value){originalResourceUpdater(id,key,value);render();};
 var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().filter(function(x){return !x.emCombate;});};
-document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;}});save();render();});
+document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];}});save();render();});
+window.gerenciarCondicoesMestre=function(id){var f=player(id),p=participants().find(function(x){return x.tipo==="player"&&x.id===id;})||{id:id,nome:f&&f.name||id,tipo:"player",condicoes:f&&f.condicoes||[]};managePlayerConditions(p);};
 fichas=window.MI_PLAYER_DATA||[];
 if(state.ativo)participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
 if(typeof renderNpcsCombate==="function")renderNpcsCombate();renderStored();listarNpcs();render();
