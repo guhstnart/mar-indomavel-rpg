@@ -275,7 +275,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .npc-card-name-line .battle-row-identity{width:30px;height:30px;flex-basis:30px}
 .npc-card-name-line .npc-card-name{margin:0}
 .npc-avatar-preview img{object-fit:cover}
-.npc-avatar-controls .npc-avatar-crop-btn{padding:6px 9px;min-height:28px;font-size:10px}
+.npc-avatar-controls .npc-avatar-crop-btn{padding:6px 9px;min-height:28px;font-size:10px}.npc-avatar-crop-actions{display:flex;flex-wrap:wrap;gap:6px}
 .npc-crop-dialog{width:min(420px,94vw);max-height:92vh;padding:16px;background:linear-gradient(145deg,#1b1417,#100d0f);color:#f4ece9;border:1px solid #b58c4d;border-radius:14px;box-shadow:0 20px 70px #000c}
 .npc-crop-dialog::backdrop{background:#000c;backdrop-filter:blur(3px)}
 .npc-crop-dialog h3{font:21px Georgia,serif;color:#e8ca8a;margin:0 0 4px}
@@ -602,9 +602,9 @@ function botaoNpc(texto,acao,classe=""){const b=el("button",texto,classe);b.type
 function percentual(valor,max){return Math.max(0,Math.min(100,(numeric(valor)/Math.max(1,numeric(max,1)))*100));}
 function npcPorId(id){return npcs.find(n=>n.id===id);}
 function renderNpcAvatar(){
-  const img=$("npc-avatar-preview"),fallback=$("npc-avatar-fallback");
-  if(npcAvatarDraft){img.src=npcAvatarDraft;img.hidden=false;fallback.hidden=true;}
-  else{img.removeAttribute("src");img.hidden=true;fallback.hidden=false;}
+  const img=$("npc-avatar-preview"),fallback=$("npc-avatar-fallback"),crop=$("npc-avatar-crop");
+  if(npcAvatarDraft){img.src=npcAvatarDraft;img.hidden=false;fallback.hidden=true;if(crop)crop.textContent="Ajustar recorte";}
+  else{img.removeAttribute("src");img.hidden=true;fallback.hidden=false;if(crop)crop.textContent="Escolher ícone";}
 }
 let npcCropImage=null,npcCropZoom=1,npcCropX=0,npcCropY=0,npcCropScale=1,npcCropSide=240,npcCropDrag=null,npcCropDialog=null,npcCropStage=null,npcCropImg=null;
 function ensureNpcCropper(){
