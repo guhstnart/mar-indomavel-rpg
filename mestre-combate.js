@@ -172,7 +172,7 @@ function manageEffects(p){if(p.tipo==="player")managePlayerConditions(p);else ma
 var publishedTurnById={};
 function syncTurnToSheets(){
  if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
- var list=state.ativo?ordered():[],current=state.ativo?list[state.atual]:null,nextUp=state.ativo&&list.length>1?list[(state.atual+1)%list.length]:null;
+ var list=state.ativo?ordered():[],current=state.ativo?list[state.atual]:null,nextUp=state.ativo&&list.length?list[(state.atual+1)%list.length]:null;
  var payload={ativo:!!state.ativo,rodada:state.ativo?state.rodada:0,atualId:current&&current.tipo==="player"?current.id:null,atualNome:current?current.nome:"",atualTipo:current?current.tipo:"",proximoId:nextUp&&nextUp.tipo==="player"?nextUp.id:null,proximoNome:nextUp?nextUp.nome:"",jogadoresNaBatalha:participants().filter(function(p){return p.tipo==="player";}).map(function(p){return p.id;})};
  var signature=JSON.stringify(payload),allIds=(window.MI_PLAYER_DATA||[]).map(function(f){return f.id;}).concat(payload.jogadoresNaBatalha);
  Array.from(new Set(allIds.filter(Boolean))).forEach(function(id){
@@ -186,7 +186,7 @@ function render(){
  if(!state.ativo){tools.append(btn("＋ Preparar combate",startSetup,"forte"));body.innerHTML='<div class="battle-empty"><strong>O campo de batalha está vazio.</strong><br>Selecione jogadores já cadastrados e NPCs. Os NPCs rolam iniciativa em lote.</div>';$("battle-status").textContent="Pronto para iniciar uma nova batalha.";return;}
  var list=ordered();if(state.atual>=list.length)state.atual=0;
  tools.append(btn("＋ Adicionar participante",lateSetup),btn("Encerrar combate",endBattle));
- var current=list[state.atual],nextUp=list.length>1?list[(state.atual+1)%list.length]:null,bar=document.createElement("div");bar.className="battle-current-bar";
+ var current=list[state.atual],nextUp=list.length?list[(state.atual+1)%list.length]:null,bar=document.createElement("div");bar.className="battle-current-bar";
  var info=document.createElement("div");info.className="battle-current-info";info.innerHTML='<span class="battle-current-label">É a vez de</span><strong>'+esc(current?current.nome:"—")+'</strong><span class="battle-detail">Iniciativa '+(current?current.iniciativa:"—")+'</span>';
  var nextInfo=document.createElement("div");nextInfo.className="battle-next-info";nextInfo.innerHTML='<span>PRÓXIMO</span><strong>'+esc(nextUp?nextUp.nome:"Sem próximo participante")+'</strong>';
  var actions=document.createElement("div");actions.className="battle-actions";actions.append(btn("↶ Voltar",previous),btn("Próximo turno →",next,"forte"));bar.append(info,nextInfo,actions);body.replaceChildren(bar);
