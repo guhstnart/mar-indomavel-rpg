@@ -485,7 +485,10 @@ var miBaseNotify=notifyMaster;
 notifyMaster=function(message,tone){
  if(state.ativo&&tone!=="info"){
   miRecordEvent(message);
-  if(!miHistoryCapturingTurn&&!miHistoryUndoing)state.lastTurnUndo=null;
+  if(!miHistoryCapturingTurn&&!miHistoryUndoing){
+   state.lastTurnUndo=null;
+   if(tools){var staleUndo=tools.querySelector(".battle-undo-turn");if(staleUndo)staleUndo.remove();}
+  }
   save();
   if(body){var oldPanel=body.querySelector(".battle-history-panel");if(oldPanel)oldPanel.remove();miHistoryPanel();}
  }
@@ -668,6 +671,7 @@ document.addEventListener("mi:fichas-atualizadas",function(){
   miConditionSignatures[p.id]=signature;
   if(miMasterConditionWrites[p.id])return;
   state.lastTurnUndo=null;save();
+  if(tools){var staleUndo=tools.querySelector(".battle-undo-turn");if(staleUndo)staleUndo.remove();}
   miRecordEvent("Condições de "+p.nome+" alteradas diretamente na ficha.");
   if(body){var prior=body.querySelector(".battle-history-panel");if(prior)prior.remove();miHistoryPanel();}
  });
