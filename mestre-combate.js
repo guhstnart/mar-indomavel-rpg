@@ -236,7 +236,7 @@ function managePlayerConditions(p){
   p.condicoes.forEach(function(condition,index){
    var item=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");
    var duration=Number(condition.turnos)>0?condition.turnos+" turno(s) restante(s)":"Até curar";
-   copy.append(el("strong",condition.nome||"Condição"),el("small",duration));
+   copy.append(el("strong",(condition.alvo==="fen"?"Fen · ":"")+(condition.nome||"Condição")),el("small",duration));
    if(condition.efeito)copy.append(el("small","Efeito: "+condition.efeito));
    if(condition.cura)copy.append(el("small","Cura: "+condition.cura));
    if(condition.desc)copy.append(el("small","Obs.: "+condition.desc));
@@ -248,6 +248,11 @@ function managePlayerConditions(p){
  }
  paint(p.condicoes||player(p.id)?.condicoes||[]);
  var form=document.createElement("div");form.className="battle-effect-form";
+ var targetSelect=null;
+ if(p.id==="soul-henri"){
+  var targetLabel=document.createElement("label");targetLabel.className="battle-preset-field";targetLabel.textContent="Aplicar em";
+  targetSelect=document.createElement("select");targetSelect.innerHTML='<option value="personagem">Soul Henri</option><option value="fen">Fen</option>';targetLabel.append(targetSelect);form.append(targetLabel);
+ }
  var presetLabel=document.createElement("label");presetLabel.className="battle-preset-field";presetLabel.textContent="Predefinição";
  var presetSelect=document.createElement("select");conditionPresetOptions(presetSelect);presetLabel.append(presetSelect);
  var nameLabel=document.createElement("label");nameLabel.textContent="Nome";var name=document.createElement("input");name.placeholder="Nome da condição";name.maxLength=60;nameLabel.append(name);
@@ -261,7 +266,7 @@ function managePlayerConditions(p){
  actions.append(btn("Fechar",function(){d.close();}),btn("＋ Aplicar condição",async function(){
   var value=name.value.trim();if(!value){name.focus();return;}
   var turns=Math.max(0,Math.min(99,Math.round(Number(rounds.value)||0))),preset=presetById(presetSelect.value);
-  var added={id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,nome:value,turnos:turns,efeito:effect.value.trim(),cura:cure.value.trim(),desc:note.value.trim(),cor:"#bd5964",origem:"mestre",criadaEm:Date.now()};
+  var added={id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,alvo:targetSelect?targetSelect.value:"personagem",nome:value,turnos:turns,efeito:effect.value.trim(),cura:cure.value.trim(),desc:note.value.trim(),cor:"#bd5964",origem:"mestre",criadaEm:Date.now()};
   try{var updated=await updatePlayerConditions(p.id,function(items){return items.concat([added]);});paint(updated);presetSelect.value="";name.value="";rounds.value="0";effect.value="";cure.value="";note.value="";render();notifyMaster(value+" aplicado a "+p.nome+".");}
   catch(error){notifyMaster("Não foi possível aplicar a condição: "+error.message,"info");}
  },"forte"));
