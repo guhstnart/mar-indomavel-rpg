@@ -77,7 +77,7 @@ function renderConditions(){
  conditions.forEach((condition,index)=>{
   const card=document.createElement("div");card.className="sheet-condition-card";
   const chip=document.createElement("div");chip.className="sheet-condition-chip";
-  const name=document.createElement("span");name.textContent=condition.nome||"Condição";
+  const name=document.createElement("span");name.textContent=(condition.alvo==="fen"?"Fen · ":"")+(condition.nome||"Condição");
   const duration=document.createElement("small");duration.textContent=Number(condition.turnos)>0?condition.turnos+" turno(s)":"Até curar";
   const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remover condição "+(condition.nome||"");remove.setAttribute("aria-label",remove.title);
   remove.addEventListener("click",()=>{const next=getConditions().filter((_,i)=>i!==index);persistConditions(next);});
@@ -89,6 +89,11 @@ function renderConditions(){
  });
 }
 const conditionForm=$("sheet-condition-form"),presetSelect=conditionForm.elements.preset;
+if(sheetId==="soul-henri"){
+ const targetLabel=document.createElement("label");targetLabel.className="wide";targetLabel.textContent="Aplicar em";
+ const targetSelect=document.createElement("select");targetSelect.name="alvo";targetSelect.innerHTML='<option value="personagem">Soul Henri</option><option value="fen">Fen</option>';targetLabel.append(targetSelect);
+ conditionForm.insertBefore(targetLabel,conditionForm.firstElementChild);
+}
 (window.MI_CONDITION_PRESETS||[]).forEach(preset=>{const option=document.createElement("option");option.value=preset.id;option.textContent=preset.nome;presetSelect.append(option);});
 function fillPreset(preset){
  if(!preset)return;
@@ -109,20 +114,25 @@ conditionForm.addEventListener("submit",event=>{
  event.preventDefault();const form=event.currentTarget,nome=form.elements.nome.value.trim();if(!nome){form.elements.nome.focus();return;}
  const turnos=Math.max(0,Math.min(99,Math.round(Number(form.elements.turnos.value)||0)));
  const current=getConditions().slice(),preset=(window.MI_CONDITION_PRESETS||[]).find(item=>item.id===form.elements.preset.value);
- current.push({id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,nome,turnos,efeito:form.elements.efeito.value.trim(),cura:form.elements.cura.value.trim(),desc:form.elements.desc.value.trim(),cor:"#bd5964",origem:"jogador",criadaEm:Date.now()});
+ current.push({id:"cond-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),presetId:preset?.id||null,alvo:form.elements.alvo?.value||"personagem",nome,turnos,efeito:form.elements.efeito.value.trim(),cura:form.elements.cura.value.trim(),desc:form.elements.desc.value.trim(),cor:"#bd5964",origem:"jogador",criadaEm:Date.now()});
  persistConditions(current);form.reset();form.elements.turnos.value="0";dialog.close();
 });
 function migrateLegacyStatus(){
- const legacy=String(state.tempStatus||"").trim();
- if(!legacy)return false;
  if(!Array.isArray(state.condicoes))state.condicoes=[];
- const names=legacy.split(/[,;\\n]+/).map(value=>value.trim()).filter(Boolean);
- names.forEach(name=>{
-  const exists=state.condicoes.some(item=>String(item.nome||"").trim().toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));
-  if(!exists)state.condicoes.push({id:"cond-migrada-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),nome:name,turnos:0,efeito:"",cura:"",desc:"Importada automaticamente do antigo campo de status.",cor:"#bd5964",origem:"migrado",criadaEm:Date.now()});
- });
- state.tempStatus="";
- return true;
+ let changed=false;
+ function migrate(raw,target,label){
+  const legacy=String(raw||"").trim();if(!legacy)return;
+  const names=legacy.split(/[,;\\n]+/).map(value=>value.trim()).filter(Boolean);
+  names.forEach(name=>{
+   const exists=state.condicoes.some(item=>(item.alvo||"personagem")===target&&String(item.nome||"").trim().toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));
+   if(!exists)state.condicoes.push({id:"cond-migrada-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),alvo:target,nome,turnos:0,efeito:"",cura:"",desc:"Importada automaticamente do antigo campo de status ("+label+").",cor:"#bd5964",origem:"migrado",criadaEm:Date.now()});
+  });
+  changed=true;
+ }
+ migrate(state.tempStatus,"personagem","personagem");
+ if(sheetId==="soul-henri")migrate(state.fenTempStatus,"fen","Fen");
+ if(changed){state.tempStatus="";if(sheetId==="soul-henri")state.fenTempStatus="";}
+ return changed;
 }
 function ensureConditions(){
  if(!Array.isArray(state.condicoes))state.condicoes=[];
