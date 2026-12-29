@@ -430,6 +430,37 @@ var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().fi
 document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];}});save();render();});
 window.addEventListener("mi:player-color-changed",function(){render();});
 window.gerenciarCondicoesMestre=function(id){var f=player(id),p=participants().find(function(x){return x.tipo==="player"&&x.id===id;})||{id:id,nome:f&&f.name||id,tipo:"player",condicoes:f&&f.condicoes||[]};managePlayerConditions(p);};
+/* Correção do layout dos cartões de iniciativa: 5 elementos no DOM. */
+css.textContent+=String.raw`
+.battle-row{
+  grid-template-columns:27px minmax(0,1fr) auto auto;
+  grid-template-rows:auto auto;
+  align-items:center;
+  column-gap:8px;
+  row-gap:5px;
+}
+.battle-row > .battle-order{grid-column:1;grid-row:1}
+.battle-row > .battle-name-cell{grid-column:2;grid-row:1;min-width:0}
+.battle-row > .battle-row-effects{grid-column:2/-1;grid-row:2;min-width:0}
+.battle-row > .battle-total{grid-column:3;grid-row:1;min-width:22px}
+.battle-row > .battle-row-controls{grid-column:4;grid-row:1;justify-content:flex-end}
+.battle-name-copy{min-width:0;max-width:100%}
+.battle-name{min-width:0;overflow-wrap:break-word;word-break:normal;line-height:1.3}
+@media(max-width:620px){
+  .battle-row{
+    grid-template-columns:24px minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto;
+    column-gap:7px;
+    row-gap:5px;
+  }
+  .battle-row > .battle-order{grid-column:1;grid-row:1}
+  .battle-row > .battle-name-cell{grid-column:2;grid-row:1;min-width:0}
+  .battle-row > .battle-total{grid-column:3;grid-row:1}
+  .battle-row > .battle-row-effects{grid-column:2/-1;grid-row:2}
+  .battle-row > .battle-row-controls{grid-column:2/-1;grid-row:3;justify-content:flex-end}
+  .battle-name{overflow-wrap:break-word;word-break:normal}
+}
+`;
 fichas=window.MI_PLAYER_DATA||[];
 if(state.ativo)participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
 if(typeof renderNpcsCombate==="function")renderNpcsCombate();renderStored();listarNpcs();render();
