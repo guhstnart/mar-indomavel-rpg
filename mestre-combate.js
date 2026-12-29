@@ -224,10 +224,10 @@ async function next(){
   if(finishing&&finishing.tipo==="player"){
    var conditions=Array.isArray(finishing.condicoes)?finishing.condicoes:[];
    if(conditions.some(function(x){return Number(x.turnos)>0;})){
-    finishing.condicoes=await updatePlayerConditions(finishing.id,function(items){return items.map(function(x){return Number(x.turnos)>0?Object.assign({},x,{turnos:Math.max(0,Number(x.turnos)-1)}):x;}).filter(function(x){return Number(x.turnos)===0||Number(x.turnos)>0;});});
+    finishing.condicoes=await updatePlayerConditions(finishing.id,function(items){return items.map(function(x){var turns=Number(x.turnos)||0;if(turns<=0)return x;if(turns===1)return null;return Object.assign({},x,{turnos:turns-1});}).filter(Boolean);});
    }
   }else if(finishing&&finishing.tipo==="npc"&&Array.isArray(finishing.efeitos)){
-   finishing.efeitos=finishing.efeitos.map(function(x){return Number(x.duracao)>0?Object.assign({},x,{duracao:Math.max(0,Number(x.duracao)-1)}):x;}).filter(function(x){return Number(x.duracao)===0||Number(x.duracao)>0;});
+   finishing.efeitos=finishing.efeitos.map(function(x){var turns=Number(x.duracao)||0;if(turns<=0)return x;if(turns===1)return null;return Object.assign({},x,{duracao:turns-1});}).filter(Boolean);
   }
  }catch(error){notifyMaster("Não foi possível atualizar as condições de "+(finishing?finishing.nome:"participante")+": "+error.message,"info");}
  if(state.atual>=len-1){state.atual=0;state.rodada++;}else state.atual++;
