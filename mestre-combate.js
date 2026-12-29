@@ -564,7 +564,7 @@ function miApplyPlayerTick(p){
    changed=true;var cap=Math.floor((Number(ficha.stMax)||0)/2);
    ficha.stAtual=Math.min(Math.max(0,stBefore),cap);
   }
-  return {type:"player",id:p.id,hpBefore:hpBefore,stBefore:stBefore,fenHpBefore:fenHpBefore,details:details,damage:hpDamage+fenDamage,poisoned:poisoned,skipSave:!changed};
+  return {type:"player",id:p.id,hpBefore:hpBefore,stBefore:stBefore,fenHpBefore:fenHpBefore,details:details,damage:hpDamage+fenDamage,poisoned:poisoned,applied:changed,skipSave:!changed};
  }).then(function(result){
   if(result&&result.poisoned)result.details.push("Envenenado: Estamina limitada à metade do máximo enquanto a condição estiver ativa.");
   return result;
@@ -573,14 +573,14 @@ function miApplyPlayerTick(p){
 function miApplyNpcTick(p){
  var npc=npcs.find(function(item){return item.id===p.id;});if(!npc)return Promise.resolve(null);
  var effects=Array.isArray(p.efeitos)?p.efeitos:[];
- var result={type:"npc",id:p.id,hpBefore:Number(npc.hpAtual)||0,stBefore:Number(npc.stAtual)||0,details:[],damage:0,poisoned:false};
+ var result={type:"npc",id:p.id,hpBefore:Number(npc.hpAtual)||0,stBefore:Number(npc.stAtual)||0,details:[],damage:0,poisoned:false,applied:false};
  effects.forEach(function(condition){
   var kind=miConditionKind(condition),roll=miRollDamage(kind);
   if(kind==="envenenado")result.poisoned=true;
   if(roll){npc.hpAtual=Math.max(0,Number(npc.hpAtual||0)-roll.value);result.damage+=roll.value;result.details.push((condition.nome||kind)+": "+roll.formula+" = "+roll.value+" de dano.");}
  });
  if(result.poisoned){npc.stAtual=Math.min(Number(npc.stAtual)||0,Math.floor((Number(npc.stMax)||0)/2));result.details.push("Envenenado: Estamina limitada à metade do máximo enquanto a condição estiver ativa.");}
- if(result.damage||result.poisoned){if(typeof salvarNpcs==="function")salvarNpcs();renderCombatNpcCards($("battle-npc-cards"));}
+ if(result.damage||result.poisoned){result.applied=true;if(typeof salvarNpcs==="function")salvarNpcs();renderCombatNpcCards($("battle-npc-cards"));}
  return Promise.resolve(result);
 }
 function miApplyStartTurn(p,key){
@@ -590,7 +590,7 @@ function miApplyStartTurn(p,key){
  state.tickLedger[key]=true;save();
  var promise=p.tipo==="player"?miApplyPlayerTick(p):miApplyNpcTick(p);
  return promise.then(function(result){
-  miLastStartTick=result||null;
+  miLastStartTick=result&&result.applied?result:null;
   var currentConditions=p.tipo==="player"?(p.condicoes||[]):(p.efeitos||[]);
   var reminders=currentConditions.filter(function(c){return ["atordoado","exausto","cegueira","lento","caido-imobilizado","amedrontado","queimado"].includes(miConditionKind(c));}).map(function(c){return c.nome;});
   var messages=result&&result.details?result.details.slice():[];
@@ -706,18 +706,25 @@ function miOpenEncounterTemplates(){
  d.classList.add("battle-templates-modal");
  var saveBox=document.createElement("div");saveBox.className="battle-template-save";
  var name=document.createElement("input");name.placeholder="Nome do encontro (ex.: Patrulha da Marinha)";name.maxLength=54;
+ var picker=document.createElement("div");picker.className="battle-template-picker";
  var currentNpcIds=participants().filter(function(p){return p.tipo==="npc";}).map(function(p){return p.id;});
- var saveButton=btn("Salvar grupo atual",function(){
+ if(!npcs.length)picker.append(el("small","Cadastre NPCs na biblioteca antes de montar um encontro.","battle-muted"));
+ npcs.forEach(function(npc){
+  var label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=npc.id;check.checked=currentNpcIds.includes(npc.id);
+  label.append(check,el("span",npc.nome));picker.append(label);
+ });
+ var saveButton=btn("Salvar modelo",function(){
   var label=name.value.trim();if(!label){name.focus();return;}
-  if(!currentNpcIds.length){notifyMaster("Adicione NPCs ao combate antes de salvar um modelo.","info");return;}
+  var selected=Array.from(picker.querySelectorAll('input[type="checkbox"]:checked')).map(function(input){return input.value;});
+  if(!selected.length){notifyMaster("Selecione pelo menos um NPC para este encontro.","info");return;}
   var templates=[];try{templates=JSON.parse(localStorage.getItem("mi_mestre_encontros_v1")||"[]");}catch(e){}
   if(!Array.isArray(templates))templates=[];
   templates=templates.filter(function(x){return x.nome.toLocaleLowerCase("pt-BR")!==label.toLocaleLowerCase("pt-BR");});
-  templates.push({id:"enc-"+Date.now(),nome:label,npcs:currentNpcIds.slice(),criadoEm:Date.now()});
+  templates.push({id:"enc-"+Date.now(),nome:label,npcs:selected,criadoEm:Date.now()});
   localStorage.setItem("mi_mestre_encontros_v1",JSON.stringify(templates));notifyMaster("Modelo salvo: "+label+".");d.close();miOpenEncounterTemplates();
  },"forte");
- if(!state.ativo||!currentNpcIds.length)saveButton.disabled=true;
- saveBox.append(name,saveButton);d.append(saveBox);
+ if(!npcs.length)saveButton.disabled=true;
+ saveBox.append(name,picker,saveButton);d.append(saveBox);
  var host=document.createElement("div");host.className="battle-template-list";d.append(host);
  var templates=[];try{templates=JSON.parse(localStorage.getItem("mi_mestre_encontros_v1")||"[]");}catch(e){}
  if(!Array.isArray(templates))templates=[];
@@ -789,7 +796,7 @@ render=function(){
   var key=String(state.rodada)+"|"+current.tipo+":"+current.id;
   if(!state.tickLedger[key]){
    miPendingStartTick=miApplyStartTurn(current,key).then(function(result){
-    miLastStartTick=result||null;
+    miLastStartTick=result&&result.applied?result:null;
     if(result&&result.damage>0)render();
     else if(result&&result.details&&result.details.length)miHistoryPanel();
    });
