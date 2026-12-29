@@ -479,7 +479,7 @@ function cartao(id, f) {
     ...(Array.isArray(f.condicoes)&&f.condicoes.length ? f.condicoes.map(x => {
       const text=Number(x.turnos)>0 ? x.nome+" · "+x.turnos+" turno"+(x.turnos>1?"s":"") : x.nome+" · Permanente";
       const t = el("span", text, "tag");
-      t.style.borderColor = x.cor||"#bd5964"; t.style.background = (x.cor||"#bd5964") + "33"; t.title = x.desc || "";
+      t.style.borderColor = x.cor||"#bd5964"; t.style.background = (x.cor||"#bd5964") + "33"; t.title = [x.efeito, x.cura && "Cura: " + x.cura, x.desc && "Obs.: " + x.desc].filter(Boolean).join("\n") || x.nome;
       return t;
     }) : ["Nenhuma"]));
   const acoes = el("div", "", "acoes"), mais = el("button", "＋ Detalhes", "forte"), link = el("a", "Abrir ficha", "btn");
