@@ -56,7 +56,7 @@ document.head.append(css);
 css.textContent+=String.raw`
 /* Refinamento visual da Mesa */
 .battle-list{gap:9px}
-.battle-list-columns{grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--battle-list-rows),minmax(0,auto));align-items:start}
+.battle-list-columns{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--battle-list-rows),minmax(0,auto));align-items:start}
 .battle-row{grid-template-columns:27px 30px minmax(0,1fr) minmax(0,auto) auto auto;gap:7px;padding:9px 10px;border-left:3px solid var(--battle-accent,#8e7371);min-width:0}
 .battle-row.type-npc.relation-aliado{--battle-accent:#59b783;background:linear-gradient(100deg,#18312677,#100b0d)}
 .battle-row.type-npc.relation-inimigo{--battle-accent:#d42d43;background:linear-gradient(100deg,#40151f88,#100b0d)}
