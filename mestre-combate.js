@@ -677,42 +677,65 @@ document.addEventListener("mi:fichas-atualizadas",function(){
  });
 });
 function miOpenQuickActions(p){
- var d=modal("Ações rápidas · "+esc(p.nome),"Ajuste os recursos sem sair da iniciativa. Os valores dos jogadores são atualizados na ficha via Firebase.");
+ var d=modal("Ações rápidas · "+esc(p.nome),"Ajuste vida e estamina diretamente pela iniciativa. As fichas dos jogadores são atualizadas no Firebase.");
  d.classList.add("battle-quick-modal");
  var loading=el("p","Carregando recursos...","battle-muted");d.append(loading);
  var content=document.createElement("div");content.className="battle-quick-content";d.append(content);
- var form=document.createElement("div");form.className="battle-quick-grid";
- function field(label,value,key){
+ var form=document.createElement("div");form.className="battle-quick-grid",maxima={};
+ function field(label,value,key,max){
+  maxima[key]=Math.max(0,Number(max)||0);
   var wrap=document.createElement("label");wrap.textContent=label;
-  var input=document.createElement("input");input.type="number";input.min="0";input.step="1";input.value=String(value==null?0:value);input.dataset.key=key;wrap.append(input);form.append(wrap);
+  var input=document.createElement("input");input.type="number";input.min="0";input.max=String(maxima[key]);input.step="1";input.value=String(value==null?0:value);input.dataset.key=key;wrap.append(input);form.append(wrap);
+ }
+ async function persist(closeAfter,message){
+  var inputs=Array.from(form.querySelectorAll("input")),values={};
+  inputs.forEach(function(input){values[input.dataset.key]=Math.max(0,Math.min(maxima[input.dataset.key],Math.round(Number(input.value)||0)));input.value=String(values[input.dataset.key]);});
+  try{
+   if(p.tipo==="player"){
+    await miMutatePlayerSheet(p.id,function(ficha){
+     ficha.hpAtual=Math.min(Number(ficha.hpMax)||0,values.hpAtual);
+     ficha.stAtual=Math.min(Number(ficha.stMax)||0,values.stAtual);
+     return true;
+    });
+   }else{
+    var npc=npcs.find(function(x){return x.id===p.id;});if(!npc)throw new Error("NPC não encontrado.");
+    npc.hpAtual=Math.min(Number(npc.hpMax)||0,values.hpAtual);npc.stAtual=Math.min(Number(npc.stMax)||0,values.stAtual);
+    if(typeof salvarNpcs==="function"&&salvarNpcs()===false)throw new Error("Não foi possível salvar o NPC localmente.");
+   }
+   render();notifyMaster(message||"Recursos de "+p.nome+" atualizados.");
+   if(closeAfter)d.close();
+  }catch(error){notifyMaster("Não foi possível salvar os recursos: "+error.message,"info");}
+ }
+ function adjustment(label,key,minusLabel,plusLabel){
+  var box=document.createElement("section");box.className="battle-quick-adjust";
+  box.append(el("strong",label,"battle-quick-adjust-title"));
+  var amountLabel=document.createElement("label");amountLabel.textContent="Quantidade";
+  var amount=document.createElement("input");amount.type="number";amount.min="1";amount.step="1";amount.value="1";amount.inputMode="numeric";amountLabel.append(amount);
+  var controls=document.createElement("div");controls.className="battle-quick-adjust-buttons";
+  controls.append(btn(minusLabel,function(){
+   var current=form.querySelector('input[data-key="'+key+'"]'),quantity=Math.max(1,Math.round(Number(amount.value)||1));
+   current.value=String(Math.max(0,Number(current.value)-quantity));
+   persist(false,(key==="hpAtual"?"Dano aplicado em ":"Estamina gasta por ")+p.nome+" ("+quantity+").");
+  }),btn(plusLabel,function(){
+   var current=form.querySelector('input[data-key="'+key+'"]'),quantity=Math.max(1,Math.round(Number(amount.value)||1));
+   current.value=String(Math.min(maxima[key],Number(current.value)+quantity));
+   persist(false,(key==="hpAtual"?"Cura aplicada em ":"Estamina recuperada por ")+p.nome+" ("+quantity+").");
+  }));
+  box.append(amountLabel,controls);return box;
  }
  function finishLoad(data){
   loading.remove();
-  field("Vida atual",data.hpAtual,"hpAtual");field("Estamina atual",data.stAtual,"stAtual");
+  field("Vida atual",data.hpAtual,"hpAtual",data.hpMax);field("Estamina atual",data.stAtual,"stAtual",data.stMax);
   content.append(el("p","Máximos: Vida "+data.hpMax+" · Estamina "+data.stMax,"battle-muted"));
   content.append(form);
+  var adjust=document.createElement("div");adjust.className="battle-quick-adjust-grid";
+  adjust.append(adjustment("Vida","hpAtual","− Dano","+ Cura"),adjustment("Estamina","stAtual","− Gastar","+ Recuperar"));
+  content.append(adjust);
   var attr=data.attributes||data.atributos||{};
   var attrText=Object.keys(attr).map(function(key){var value=attr[key];if(value&&typeof value==="object")value=value.base??value.valor??value.value??"";return key+" "+value;}).join(" · ");
   if(attrText)content.append(el("p",attrText,"battle-quick-attributes"));
   var actions=document.createElement("div");actions.className="battle-modal-actions";
-  actions.append(btn("Condições",function(){d.close();manageEffects(p);}),btn("Fechar",function(){d.close();}),btn("Salvar recursos",async function(){
-   var inputs=Array.from(form.querySelectorAll("input")),values={};
-   inputs.forEach(function(input){values[input.dataset.key]=Math.max(0,Math.round(Number(input.value)||0));});
-   try{
-    if(p.tipo==="player"){
-     await miMutatePlayerSheet(p.id,function(ficha){
-      ficha.hpAtual=Math.min(Number(ficha.hpMax)||0,values.hpAtual);
-      ficha.stAtual=Math.min(Number(ficha.stMax)||0,values.stAtual);
-      return true;
-     });
-    }else{
-     var npc=npcs.find(function(x){return x.id===p.id;});if(!npc)throw new Error("NPC não encontrado.");
-     npc.hpAtual=Math.min(Number(npc.hpMax)||0,values.hpAtual);npc.stAtual=Math.min(Number(npc.stMax)||0,values.stAtual);
-     if(typeof salvarNpcs==="function")salvarNpcs();
-    }
-    d.close();render();notifyMaster("Recursos de "+p.nome+" atualizados.");
-   }catch(error){notifyMaster("Não foi possível salvar os recursos: "+error.message,"info");}
-  },"forte"));
+  actions.append(btn("Condições",function(){d.close();manageEffects(p);}),btn("Fechar",function(){d.close();}),btn("Salvar valores",function(){persist(true,"Recursos de "+p.nome+" atualizados.");},"forte"));
   d.append(actions);
  }
  if(p.tipo==="player"){
@@ -858,6 +881,5 @@ css.textContent+=".battle-name-cell{cursor:pointer;border-radius:6px}\n.battle-n
 fichas=window.MI_PLAYER_DATA||[];
 if(state.ativo)participants().filter(function(p){return p.tipo==="npc";}).forEach(function(p){var x=npcs.find(function(z){return z.id===p.id;});if(x)x.emCombate=true;});
 if(typeof renderNpcsCombate==="function")renderNpcsCombate();renderStored();listarNpcs();render();
-})()
-css.textContent+=".battle-template-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:170px;overflow:auto;padding:7px;background:#0a0809;border:1px solid #ffffff12;border-radius:8px}\n.battle-template-picker label{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 7px;border:1px solid #ffffff10;border-radius:6px;background:#171113;color:#ded3cf;font-size:11px;cursor:pointer}\n.battle-template-picker label:hover{border-color:#a7834b66;background:#21171a}\n.battle-template-picker input{accent-color:#b83a45;flex:0 0 auto}\n.battle-template-picker span{min-width:0;overflow-wrap:anywhere}\n@media(max-width:620px){.battle-template-picker{grid-template-columns:1fr;max-height:200px}}";
-;
+css.textContent+=".battle-template-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:170px;overflow:auto;padding:7px;background:#0a0809;border:1px solid #ffffff12;border-radius:8px}\n.battle-template-picker label{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 7px;border:1px solid #ffffff10;border-radius:6px;background:#171113;color:#ded3cf;font-size:11px;cursor:pointer}\n.battle-template-picker label:hover{border-color:#a7834b66;background:#21171a}\n.battle-template-picker input{accent-color:#b83a45;flex:0 0 auto}\n.battle-template-picker span{min-width:0;overflow-wrap:anywhere}\n.battle-quick-adjust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.battle-quick-adjust{display:grid;gap:7px;padding:9px;background:#0d090b;border:1px solid #ffffff16;border-radius:8px}\n.battle-quick-adjust-title{font-size:11px;color:#e7d6b6}\n.battle-quick-adjust>label{display:grid;gap:4px;font-size:10px;color:#b9a7a9}\n.battle-quick-adjust>label input{width:100%;min-width:0;padding:6px 8px;background:#21191c;color:#f4ece9;border:1px solid #ffffff25;border-radius:7px}\n.battle-quick-adjust-buttons{display:grid;grid-template-columns:1fr 1fr;gap:5px}\n.battle-quick-adjust-buttons button{min-height:32px;padding:6px 5px;font-size:10px}\n.battle-quick-adjust-buttons button:first-child{background:#3a2026;border-color:#a83c48;color:#ffb5bc}\n.battle-quick-adjust-buttons button:last-child{background:#20352b;border-color:#558968;color:#a8e0b8}\n@media(max-width:620px){.battle-template-picker{grid-template-columns:1fr;max-height:200px}}\n@media(max-width:440px){.battle-quick-adjust-grid{grid-template-columns:1fr}}";
+})();
