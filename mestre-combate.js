@@ -236,7 +236,7 @@ function conditionPresetOptions(select){
 }
 function presetById(id){return (window.MI_CONDITION_PRESETS||[]).find(function(preset){return preset.id===id;})||null;}
 function managePlayerConditions(p){
- var d=modal("Condições · "+p.nome,"Escolha uma predefinição. A condição será compartilhada com a ficha do jogador.");
+ var d=modal("Condições · "+esc(p.nome),"Escolha uma predefinição. A condição será compartilhada com a ficha do jogador.");
  d.classList.add("battle-condition-modal");
  var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
  function paint(items){
@@ -284,7 +284,7 @@ function managePlayerConditions(p){
 }
 window.abrirDetalheCondicaoMestre=function(id,condition){var f=player(id),p={id:id,nome:f&&f.name||id,tipo:"player"};showConditionDetails(p,condition||{});};
 function manageNpcEffects(p){
- var d=modal("Condições · "+p.nome,"Escolha uma predefinição ou crie um efeito personalizado para este NPC.");d.classList.add("battle-condition-modal");
+ var d=modal("Condições · "+esc(p.nome),,"Escolha uma predefinição ou crie um efeito personalizado para este NPC.");d.classList.add("battle-condition-modal");
  var list=document.createElement("div");list.className="battle-effects-list";d.append(list);
  function paint(){list.replaceChildren();var effects=Array.isArray(p.efeitos)?p.efeitos:[];if(!effects.length)list.append(el("p","Nenhum efeito ativo.","battle-muted"));effects.forEach(function(item,index){var row=el("div","","battle-effect-item"),copy=el("div","","battle-effect-copy");copy.append(el("strong",item.nome),el("small",Number(item.duracao)>0?item.duracao+" turno(s) restante(s)":"Até curar"));if(item.efeito)copy.append(el("small","Efeito: "+item.efeito));if(item.cura)copy.append(el("small","Cura: "+item.cura));if(item.nota)copy.append(el("small","Obs.: "+item.nota));row.append(copy,btn("Remover",function(){var removed=p.efeitos.splice(index,1)[0];save();paint();render();notifyMaster((removed&&removed.nome||"Condição")+" removida de "+p.nome+".");}));list.append(row);});}
  paint();
