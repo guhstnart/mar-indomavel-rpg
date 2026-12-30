@@ -1321,5 +1321,91 @@ css.textContent+=String.raw`
 .battle-template-actions button{min-height:36px}
 @media(max-width:760px){.battle-encounter-filters{grid-template-columns:1fr 1fr}.battle-encounter-filters>input{grid-column:1/-1}.battle-encounter-bulk{grid-column:1/-1}}
 @media(max-width:560px){.battle-encounter-filters,.battle-encounter-saved-controls{grid-template-columns:1fr}.battle-encounter-filters>input{grid-column:1}.battle-encounter-bulk{gap:5px}.battle-encounter-selected-roster{padding:9px}.battle-encounter-editor-actions{gap:7px}}
+
+/* Acabamento visual do gerenciador de NPCs: hierarquia, leitura e interação. */
+.npc-manager{width:min(1220px,97vw);border-color:#8e633d;box-shadow:0 24px 80px #000a}
+.npc-manager-head{padding:17px 22px;background:linear-gradient(110deg,#30191f 0%,#1a1215 68%,#151012 100%)}
+.npc-manager-head h2{font-size:24px;line-height:1.2;letter-spacing:.01em}
+.npc-manager-head p{max-width:68ch;line-height:1.5}
+.npc-manager-layout{grid-template-columns:270px minmax(0,1fr)}
+.npc-manager-side{padding:17px;background:linear-gradient(180deg,#120d0f,#0e0b0c)}
+.npc-side-heading{margin-bottom:14px}
+.npc-side-heading h4{font-size:14px;letter-spacing:.02em}
+.npc-manager-state-tools{gap:10px;margin-bottom:14px}
+.npc-manager-search{min-height:42px;padding:10px 12px;font-size:13px}
+.npc-manager-state-filters{gap:7px}
+.npc-manager-state-filter{min-height:38px;padding:8px 10px;font-size:12px;font-weight:650;transition:background .16s,border-color .16s,transform .16s}
+.npc-manager-state-filter:active{transform:translateY(1px)}
+.npc-manager-visible-count{font-size:12px;padding:1px 2px}
+.npc-manager-list{gap:9px}
+.npc-list-item{padding:12px;border-radius:10px;background:linear-gradient(145deg,#24191c,#191214);transition:border-color .16s,background .16s,box-shadow .16s}
+.npc-list-item:hover{border-color:#a7834b77;background:linear-gradient(145deg,#2b1d20,#1b1416)}
+.npc-list-item.active{border-color:#d0a15e;background:linear-gradient(120deg,#38251f,#211719);box-shadow:inset 3px 0 #d5a65d,0 5px 16px #0003}
+.npc-list-item strong{font-size:14px;line-height:1.35;color:#f4e8e1}
+.npc-list-item small{font-size:12px;line-height:1.45;margin:4px 0 9px;color:#c0b2b2}
+.npc-list-state{font-size:10px;padding:4px 8px;margin-top:6px}
+.npc-list-actions{gap:7px}
+.npc-list-actions>button{min-height:35px;padding:7px 9px;font-size:11px;font-weight:650;border-radius:7px}
+.npc-list-actions>button:first-child{background:#382329;border-color:#75434b;color:#f3dfe0}
+.npc-list-actions>button:disabled{opacity:.36}
+.npc-list-actions>.npc-order-tools{gap:6px}
+.npc-list-actions>.npc-order-tools button{min-height:32px;border-color:#ffffff24;background:#171113;font-size:14px}
+.npc-editor{padding:20px 24px 24px}
+.npc-editor-heading{margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid #ffffff16}
+.npc-editor-heading h3{font-size:24px;line-height:1.2}
+.npc-local-chip{font-size:11px;font-weight:700;white-space:nowrap}
+.npc-form{gap:13px}
+.npc-form-section{padding:14px;border-color:#ffffff1c;border-radius:11px;background:linear-gradient(145deg,#171214,#120e10)}
+.npc-form-section h4{font-size:13px;line-height:1.35;letter-spacing:.055em;margin-bottom:12px}
+.npc-fields{gap:12px}
+.npc-fields label{font-size:13px;line-height:1.4;color:#d6c9c7}
+.npc-fields input,.npc-fields select,.npc-fields textarea{min-height:41px;padding:9px 11px;font-size:14px;border-radius:8px;background:#21191c}
+.npc-fields textarea{min-height:88px;line-height:1.5}
+.npc-help{font-size:12px;line-height:1.5;color:#b9abad}
+.npc-skill-editor-list{gap:9px}
+.npc-skill-editor-item{padding:11px 12px;border-radius:9px;background:#1b1416}
+.npc-skill-editor-item strong{font-size:13px;line-height:1.35}
+.npc-skill-editor-item small{font-size:11px;line-height:1.4}
+.npc-skill-editor-item button{min-height:32px;padding:6px 10px;font-size:11px}
+.npc-form-actions{gap:9px;padding:13px 0 3px;border-top:1px solid #ffffff16}
+.npc-form-actions button{min-height:39px;padding:8px 14px;font-size:13px;font-weight:650;border-radius:8px}
+.npc-form-actions button:not(.forte){background:#21191c}
+.npc-manager :is(button,input,select,textarea):focus-visible{outline:2px solid #e4bd70;outline-offset:2px}
+@media(max-width:900px){
+ .npc-manager-layout{grid-template-columns:245px minmax(0,1fr)}
+ .npc-editor{padding:17px}
+ .npc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .npc-manager{width:100vw;max-width:100vw;max-height:96vh;border-radius:13px 13px 0 0}
+ .npc-manager-head{padding:14px 15px}
+ .npc-manager-head h2{font-size:21px}
+ .npc-manager-layout{grid-template-columns:minmax(0,1fr)}
+ .npc-manager-side{max-height:275px;padding:13px 14px;border-bottom:1px solid #ffffff20;background:#100c0e}
+ .npc-manager-list{grid-template-columns:1fr;gap:8px}
+ .npc-list-item{padding:11px}
+ .npc-list-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-list-actions>button:first-child{grid-column:1/-1}
+ .npc-editor{padding:14px 13px 18px}
+ .npc-editor-heading{margin-bottom:13px;padding-bottom:11px}
+ .npc-editor-heading h3{font-size:21px}
+ .npc-form-section{padding:12px}
+ .npc-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .npc-resource-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-attribute-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .npc-form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-form-actions button{width:100%;min-width:0}
+}
+@media(max-width:390px){
+ .npc-manager-head{padding:12px}
+ .npc-manager-side{padding:11px}
+ .npc-editor{padding:12px 10px 16px}
+ .npc-fields{grid-template-columns:1fr}
+ .npc-fields .wide{grid-column:auto}
+ .npc-resource-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-attribute-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .npc-form-actions{grid-template-columns:1fr 1fr}
+}
+
 `;
 })();
