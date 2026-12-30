@@ -1,0 +1,60 @@
+// Ajustes de combate. Carregar depois de mestre-combate.js.
+(function () {
+  "use strict";
+  const painel = document.getElementById("battle-panel"), corpo = document.getElementById("battle-body");
+  if (!painel || !corpo) return;
+  const palco = painel.parentElement, area = document.querySelector(".workspace");
+
+  // 1) O redesenho não fecha mais o que você abriu nem apaga a quantidade digitada.
+  const abertos = new Set(), digitado = new Map();
+  let foco = null;
+  const chaveDetalhe = d => [d.closest(".npc-combat-card")?.querySelector(".npc-card-name")?.textContent,
+    d.querySelector(":scope > summary > span, :scope > summary > strong")?.textContent].join("|");
+  const quantidade = e => e.target.matches?.('input[placeholder="Qtd."]');
+  document.addEventListener("toggle", e => {
+    const d = e.target;
+    if (d.isConnected && d.closest("#battle-panel, #npcs-combate")) abertos[d.open ? "add" : "delete"](chaveDetalhe(d));
+  }, true);
+  document.addEventListener("input", e => {
+    if (!quantidade(e)) return;
+    foco = e.target.getAttribute("aria-label");
+    digitado.set(foco, e.target.value);
+  }, true);
+  document.addEventListener("pointerdown", e => { if (!quantidade(e)) foco = null; }, true);
+  // Depois de aplicar dano ou cura, o campo volta a ficar vazio.
+  document.addEventListener("click", e => {
+    const caixa = e.target.closest?.(".battle-resource-negative, .battle-resource-positive")?.closest(".battle-resource-fields");
+    const campo = caixa?.querySelector('input[placeholder="Qtd."]');
+    if (campo?.value) { digitado.delete(campo.getAttribute("aria-label")); foco = null; }
+  }, true);
+
+  // 2) Com combate ativo, o painel vai para o topo.
+  function posicionar() {
+    const ativo = !!corpo.querySelector(".battle-current-bar");
+    if (ativo && area && painel.parentElement !== area) area.prepend(painel);
+    else if (!ativo && painel.parentElement !== palco) palco.append(painel);
+  }
+  function restaurar() {
+    posicionar();
+    document.querySelectorAll("#battle-panel details, #npcs-combate details").forEach(d => {
+      if (abertos.has(chaveDetalhe(d))) d.open = true;
+    });
+    painel.querySelectorAll('input[placeholder="Qtd."]').forEach(campo => {
+      const chave = campo.getAttribute("aria-label");
+      if (digitado.has(chave)) campo.value = digitado.get(chave);
+      if (chave === foco && document.activeElement === document.body) campo.focus({ preventScroll: true });
+    });
+  }
+  const observar = new MutationObserver(restaurar);
+  [corpo, document.getElementById("npcs-combate")].forEach(no => no && observar.observe(no, { childList: true, subtree: true }));
+
+  // 3) Sem o aviso "Comando acionado", que cobria a mensagem de verdade.
+  botaoNpc = function (texto, acao, classe = "") {
+    const b = el("button", texto, classe);
+    b.type = "button";
+    b.addEventListener("click", () => acao());
+    return b;
+  };
+  renderNpcsCombate(); renderNpcsGuardados(); listarNpcs();
+  posicionar();
+})();
