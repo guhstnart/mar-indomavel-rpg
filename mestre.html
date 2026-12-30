@@ -524,6 +524,46 @@ main{gap:14px}
   .npc-vital-head{font-size:13px}
 }
 </style>
+<style id="npc-state-management-polish">
+/* Estados de NPC: leitura consistente entre cena, biblioteca e combate. */
+.npc-state-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.npc-state-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 9px;min-width:0;padding:10px 12px;border:1px solid #ffffff17;border-left:3px solid #a7834b;border-radius:9px;background:linear-gradient(145deg,#181214,#100d0f)}
+.npc-state-card span{font-size:11px;font-weight:750;color:#d9ccca;letter-spacing:.02em}
+.npc-state-card strong{grid-column:2;grid-row:1/3;font:22px/1 Georgia,serif;color:#f1dfbd;font-variant-numeric:tabular-nums}
+.npc-state-card small{font-size:10px;line-height:1.35;color:#a99c9e}
+.npc-state-card.scene{border-left-color:#63a77b}.npc-state-card.scene strong{color:#a9dfb9}
+.npc-state-card.stored{border-left-color:#a7834b}.npc-state-card.stored strong{color:#e5cc91}
+.npc-state-card.combat{border-left-color:#c24858}.npc-state-card.combat strong{color:#f09aa3}
+.npc-state-card.total{border-left-color:#8a7c9e}
+.npc-state-card.total strong{color:#d2c1e2}
+.npc-list-state{font-size:11px;line-height:1.3;padding:4px 8px;font-weight:750}
+.npc-list-state.is-stored{color:#e2c889;border-color:#a7834b66;background:#a7834b14}
+.npc-list-state.in-combat{color:#ffadb5;border-color:#c64b5c88;background:#a52d401e}
+.npc-list-state.in-scene{color:#b9edc8;border-color:#4d8e6288;background:#4d8e621c}
+.npc-manager-state-tools{display:grid;gap:9px;margin:0 0 12px}
+.npc-manager-search{width:100%;min-height:39px;padding:9px 10px;font-size:13px}
+.npc-manager-state-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.npc-manager-state-filter{display:flex;justify-content:space-between;align-items:center;min-height:35px;padding:7px 9px;border:1px solid #ffffff18;border-radius:8px;background:#151012;color:#cbbfc0;font-size:11px;text-align:left}
+.npc-manager-state-filter:hover{border-color:#a7834b88;background:#211719}
+.npc-manager-state-filter.active{border-color:#b58c4d;background:linear-gradient(100deg,#382820,#211719);color:#f1d69d;box-shadow:inset 2px 0 #d4ac63}
+.npc-manager-visible-count{font-size:11px;line-height:1.35;color:#a99c9e}
+.npc-list-item[hidden]{display:none!important}
+.npc-list-item[data-npc-state=combate]{border-color:#a9415266;background:linear-gradient(145deg,#29181d,#1a1215)}
+.npc-manager-lock-note{display:block;margin-top:5px;color:#e5a0a8;font-size:10px;line-height:1.4}
+.npc-list-actions button:disabled{opacity:.4;cursor:not-allowed;filter:saturate(.35)}
+.npc-list-actions .npc-order-tools button:disabled{opacity:.25}
+.npc-reserve-item{min-height:56px}
+.npc-reserve-info small{font-size:11px;line-height:1.35}
+.npc-reserve-item button{font-size:11px;min-height:33px}
+@media(max-width:850px){.npc-state-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .npc-state-overview{gap:7px}
+ .npc-state-card{padding:9px 10px}
+ .npc-state-card strong{font-size:20px}
+ .npc-state-card small{font-size:10px}
+ .npc-manager-state-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
@@ -534,9 +574,14 @@ main{gap:14px}
   <label>Natureza<select id="npc-filter-nature"><option value="todas">Todas</option><option value="humanoide">Humanoides</option><option value="criatura">Criaturas</option><option value="nao-definido">Não definida</option></select></label>
   <label>Origem<input id="npc-filter-origin" type="search" placeholder="Ex.: Ilha Carvalho" autocomplete="off"></label>
   <div class="npc-filter-footer"><span id="npc-count" aria-live="polite">0 NPCs</span><button type="button" id="npc-filter-clear" class="npc-quiet-button">Limpar filtros</button></div>
+</div><div id="npc-state-overview" class="npc-state-overview" aria-label="Resumo dos estados dos NPCs">
+  <div class="npc-state-card scene"><span>Em cena</span><strong id="npc-state-scene-count">0</strong><small>Disponíveis na área de NPCs</small></div>
+  <div class="npc-state-card stored"><span>Guardados</span><strong id="npc-state-stored-count">0</strong><small>Fora da cena e do combate</small></div>
+  <div class="npc-state-card combat"><span>Em combate</span><strong id="npc-state-combat-count">0</strong><small>Participando da iniciativa</small></div>
+  <div class="npc-state-card total"><span>Total na biblioteca</span><strong id="npc-state-total-count">0</strong><small>NPCs cadastrados</small></div>
 </div><div id="npcs-combate" class="npc-combat-grid"></div>
 <details class="npc-reserve" id="npc-reserve">
-  <summary><span>NPCs guardados</span><span class="npc-reserve-count" id="npc-reserve-count">0</span><span class="npc-reserve-hint">Personagens fora da cena</span></summary>
+  <summary><span>NPCs guardados</span><span class="npc-reserve-count" id="npc-reserve-count">0</span><span class="npc-reserve-hint">Fora da cena e do combate</span></summary>
   <div id="npcs-guardados" class="npc-reserve-list"></div>
 </details>
 </section></div>
@@ -970,9 +1015,14 @@ function renderNpcsCombate(){
 }
 
 function alterarPresencaCena(id,emCena){
-  const n=npcPorId(id);if(!n)return;
-  n.emCena=!!emCena;
-  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+  const n=npcPorId(id);if(!n)return false;
+  if(n.emCombate){window.mostrarAvisoMesa?.(n.nome+" está em combate. Remova-o da iniciativa antes de alterar sua disponibilidade.","info");return false;}
+  const next=!!emCena;if(!!n.emCena===next)return false;
+  n.emCena=next;
+  if(salvarNpcs()===false){n.emCena=!next;return false;}
+  renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+  window.mostrarAvisoMesa?.(n.nome+(next?" colocado em cena.":" guardado na biblioteca."));
+  return true;
 }
 function renderNpcsGuardados(){
   const host=$("npcs-guardados"),count=$("npc-reserve-count");if(!host||!count)return;
@@ -1021,18 +1071,31 @@ function listarNpcs(){
   const host=$("npc-lista");if(!host)return;
   if(!npcs.length){host.replaceChildren(el("p","Nenhum NPC salvo.","npc-help"));return;}
   host.replaceChildren(...npcs.map(n=>{
+    const stateKey=n.emCombate?"combate":n.emCena?"cena":"guardado";
+    const stateText=stateKey==="combate"?"Em combate":stateKey==="cena"?"Em cena":"Guardado";
     const item=el("article","","npc-list-item"+($("npc-id")?.value===n.id?" active":""));
+    item.dataset.npcId=n.id;item.dataset.npcState=stateKey;
+    item.dataset.npcSearch=[n.nome,n.especie,n.funcao,n.relacao,n.natureza,n.origem,n.cidade].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
     const title=el("strong",n.nome);
-    const meta=el("small",[({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao]||"Neutro",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definido"})[n.natureza],n.origem].filter(Boolean).join(" · "));
-    const state=el("span",n.emCena?"Em cena":"Guardado","npc-list-state"+(n.emCena?" in-scene":""));
+    const meta=el("small",[({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao]||"Neutro",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definido"})[n.natureza],n.origem,n.cidade].filter(Boolean).join(" · "));
+    const state=el("span",stateText,"npc-list-state "+(stateKey==="combate"?"in-combat":stateKey==="cena"?"in-scene":"is-stored"));
     const actions=el("div","","npc-list-actions");
-    actions.append(botaoNpc("Abrir / editar",()=>preencherEditorNpc(n)),botaoNpc(n.emCena?"Guardar":"Colocar em cena",()=>alterarPresencaCena(n.id,!n.emCena),n.emCena?"":"npc-scene-action"),botaoNpc("Excluir",()=>{
+    const edit=botaoNpc("Abrir / editar",()=>preencherEditorNpc(n));
+    const presence=botaoNpc(stateKey==="combate"?"Em combate":stateKey==="cena"?"Guardar":"Colocar em cena",()=>alterarPresencaCena(n.id,!n.emCena),stateKey==="cena"?"":"npc-scene-action");
+    const remove=botaoNpc("Excluir",()=>{
+      if(n.emCombate){window.mostrarAvisoMesa?.("Remova "+n.nome+" da iniciativa antes de excluí-lo.","info");return;}
       if(!confirm('Excluir o NPC "'+n.nome+'"? Essa ação não pode ser desfeita.'))return;
       npcs=npcs.filter(x=>x.id!==n.id);salvarNpcs();
       if($("npc-id").value===n.id)limparNpc();
-      renderNpcsCombate();listarNpcs();
-    }));
-    item.append(title,meta,state,actions);return item;
+      renderNpcsCombate();renderNpcsGuardados();listarNpcs();
+    });
+    if(n.emCombate){
+      presence.disabled=true;presence.title="Remova o NPC da iniciativa antes de alterar sua disponibilidade.";
+      remove.disabled=true;remove.title="Remova o NPC da iniciativa antes de excluí-lo.";
+      item.append(title,meta,state,el("small","A presença está protegida enquanto este NPC participa do combate.","npc-manager-lock-note"),actions);
+    }else item.append(title,meta,state,actions);
+    actions.append(edit,presence,remove);
+    return item;
   }));
 }
 function renderNpcSkillsDraft(){
