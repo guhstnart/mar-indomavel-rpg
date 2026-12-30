@@ -993,24 +993,36 @@ function renderNpcsCombate(){
     badges.append(rel,nature);
     const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,main,badges,ca);
     const vitals=el("div","","npc-vitals");vitals.append(recursoNpc(n,"hp","❤ Vida"),recursoNpc(n,"st","⚡ Estamina"));
+    const resourceSection=el("section","","npc-card-section npc-card-resource-section");
+    resourceSection.append(el("div","Recursos","npc-card-section-title"),vitals);
     const attrs=el("div","","npc-attributes");
+    const attributeNames={forca:"Força",agilidade:"Agilidade",vigor:"Vigor",intelecto:"Intelecto",percepcao:"Percepção",presenca:"Presença"};
     npcAttrKeys.forEach(k=>{
-      const item=el("div",npcAttrLabels[k]);item.append(el("b",String(n.atributos?.[k]??10)),el("small",formatarBonus(bonusAtributo(n.atributos?.[k]??10)),"npc-attribute-bonus"));attrs.append(item);
+      const item=el("div","","npc-attribute-cell");
+      item.title=attributeNames[k];
+      item.append(el("span",npcAttrLabels[k],"npc-attribute-label"),el("b",String(n.atributos?.[k]??10)),el("small",formatarBonus(bonusAtributo(n.atributos?.[k]??10)),"npc-attribute-bonus"));
+      attrs.append(item);
     });
-    const skills=el("details","","npc-skills-view"),summary=el("summary","Habilidades e técnicas · "+(n.habilidades||[]).length);skills.append(summary);
-    if(n.habilidades?.length){
-      n.habilidades.forEach(s=>{
-        const item=el("div","","npc-skill-view-item"),head=el("div","","npc-skill-view-head");
+    const attributeSection=el("section","","npc-card-section npc-card-attribute-section");
+    attributeSection.append(el("div","Atributos e bônus","npc-card-section-title"),attrs);
+    const skillList=Array.isArray(n.habilidades)?n.habilidades:[];
+    const skills=el("details","","npc-skills-view"),summary=el("summary","","npc-skills-summary");
+    summary.append(el("span","Habilidades e técnicas"),el("span",String(skillList.length),"npc-skills-count"));skills.append(summary);
+    if(skillList.length){
+      skillList.forEach(s=>{
+        const description=s.descricao||s.description||"";
+        const item=el(description?"details":"div","","npc-skill-view-item"),head=el(description?"summary":"div","","npc-skill-view-head");
         head.append(el("strong",s.nome||s.name||"Habilidade"),el("span",s.tipo||"Especial","npc-meta"));item.append(head);
         const tags=el("div","","npc-skill-tags");
         if(s.custo)tags.append(el("span",s.custo,"tag"));if(s.formula)tags.append(el("span",s.formula,"tag"));
         if(tags.childElementCount)item.append(tags);
-        if(s.descricao||s.description)item.append(el("p",s.descricao||s.description));skills.append(item);
+        if(description)item.append(el("p",description,"npc-skill-description"));
+        skills.append(item);
       });
     }else skills.append(el("p","Nenhuma habilidade cadastrada.","npc-help"));
     const actions=el("div","","npc-card-actions");
     actions.append(botaoNpc("Editar ficha",()=>abrirEditorNpc(n.id)),botaoNpc("＋ Habilidade",()=>{abrirEditorNpc(n.id);abrirEditorSkill();}),botaoNpc("Guardar",()=>alterarPresencaCena(n.id,false)));
-    c.append(top,vitals,attrs,skills,actions);return c;
+    c.append(top,resourceSection,attributeSection,skills,actions);return c;
   }));
 }
 
