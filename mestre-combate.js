@@ -454,8 +454,88 @@ function renderStored(){
 function moveNpc(id,delta){var i=npcs.findIndex(function(x){return x.id===id;}),j=i+delta;if(i<0||j<0||j>=npcs.length)return;var a=npcs[i];npcs[i]=npcs[j];npcs[j]=a;salvarNpcs();refreshNpcs();notifyMaster("Ordem dos NPCs atualizada.");}
 var originalStored=renderNpcsGuardados;renderNpcsGuardados=renderStored;
 /* Ordenação manual por botões discretos no gerenciador e nos cartões em cena. */
-var originalManager=listarNpcs;listarNpcs=function(){originalManager();var host=$("npc-lista");if(!host)return;Array.from(host.children).forEach(function(item,i){var x=npcs[i];if(!x)return;var stateLabel=item.querySelector(".npc-list-state");if(stateLabel&&x.emCombate){stateLabel.textContent="Em combate";stateLabel.classList.add("in-combat");}var actions=item.querySelector(".npc-list-actions");if(actions&&!actions.querySelector(".npc-order-tools")){var tools=document.createElement("span");tools.className="npc-order-tools";tools.append(btn("↑",function(){moveNpc(x.id,-1);}),btn("↓",function(){moveNpc(x.id,1);}));actions.append(tools);}});var side=host.parentElement;if(side&&!$("npc-manager-search")){var s=document.createElement("input");s.id="npc-manager-search";s.className="battle-search";s.placeholder="Pesquisar NPCs por nome...";s.style.marginBottom="10px";side.insertBefore(s,host);s.addEventListener("input",function(){Array.from(host.children).forEach(function(item){item.hidden=!item.textContent.toLocaleLowerCase("pt-BR").includes(s.value.toLocaleLowerCase("pt-BR"));});});}};
-var originalScene=renderNpcsCombate;renderNpcsCombate=function(){originalScene();var host=$("npcs-combate");if(host){var visible=filtrarNpcs();Array.from(host.children).forEach(function(item,i){var x=visible[i];if(!x)return;var actions=item.querySelector(".npc-card-actions");if(actions&&!actions.querySelector(".npc-order-tools")){var tools=document.createElement("span");tools.className="npc-order-tools";tools.append(btn("↑",function(){moveNpc(x.id,-1);}),btn("↓",function(){moveNpc(x.id,1);}));actions.append(tools);}});}render();};
+var miNpcManagerFilter="todos",miNpcManagerQuery="";
+function miNpcState(npc){return npc.emCombate?"combate":npc.emCena?"cena":"guardado";}
+function miApplyNpcManagerFilters(){
+ var host=$("npc-lista"),side=host&&host.parentElement;if(!host||!side)return;
+ var search=$("npc-manager-search"),query=search?search.value.trim().toLocaleLowerCase("pt-BR"):"";
+ miNpcManagerQuery=query;
+ Array.from(host.querySelectorAll(".npc-list-item")).forEach(function(item){
+  var stateOk=miNpcManagerFilter==="todos"||item.dataset.npcState===miNpcManagerFilter;
+  var text=(item.dataset.npcSearch||item.textContent||"").toLocaleLowerCase("pt-BR");
+  item.hidden=!(stateOk&&(!query||text.includes(query)));
+ });
+ var visible=Array.from(host.querySelectorAll(".npc-list-item:not([hidden])")).length;
+ var counter=$("npc-manager-visible-count");if(counter)counter.textContent=visible+" de "+npcs.length+" NPCs";
+ Array.from(side.querySelectorAll("[data-npc-manager-filter]")).forEach(function(button){
+  var active=button.dataset.npcManagerFilter===miNpcManagerFilter;
+  button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+var originalManager=listarNpcs;
+listarNpcs=function(){
+ originalManager();
+ var host=$("npc-lista");if(!host)return;
+ var side=host.parentElement;
+ if(side&&!$("npc-manager-state-tools")){
+  var tools=document.createElement("div");tools.className="npc-manager-state-tools";tools.id="npc-manager-state-tools";
+  var search=document.createElement("input");search.id="npc-manager-search";search.type="search";search.className="battle-search npc-manager-search";search.placeholder="Pesquisar NPCs por nome, origem ou função...";
+  search.value=miNpcManagerQuery;search.setAttribute("aria-label","Pesquisar NPCs no gerenciador");
+  var filters=document.createElement("div");filters.className="npc-manager-state-filters";
+  [["todos","Todos"],["cena","Em cena"],["guardado","Guardados"],["combate","Em combate"]].forEach(function(entry){
+   var button=btn(entry[1],function(){miNpcManagerFilter=entry[0];miApplyNpcManagerFilters();},"npc-manager-state-filter");
+   button.dataset.npcManagerFilter=entry[0];filters.append(button);
+  });
+  var visible=el("small",npcs.length+" NPCs","npc-manager-visible-count");visible.id="npc-manager-visible-count";
+  tools.append(search,filters,visible);side.insertBefore(tools,host);
+  search.addEventListener("input",miApplyNpcManagerFilters);
+ }
+ Array.from(host.querySelectorAll(".npc-list-item")).forEach(function(item){
+  var x=npcs.find(function(npc){return npc.id===item.dataset.npcId;});if(!x)return;
+  var stateLabel=item.querySelector(".npc-list-state");
+  if(stateLabel){stateLabel.textContent=x.emCombate?"Em combate":x.emCena?"Em cena":"Guardado";stateLabel.classList.toggle("in-combat",!!x.emCombate);stateLabel.classList.toggle("in-scene",!!x.emCena&&!x.emCombate);stateLabel.classList.toggle("is-stored",!x.emCena&&!x.emCombate);}
+  var actions=item.querySelector(".npc-list-actions");
+  if(actions&&!actions.querySelector(".npc-order-tools")){
+   var tools=document.createElement("span");tools.className="npc-order-tools";
+   var index=npcs.findIndex(function(n){return n.id===x.id;});
+   var up=btn("↑",function(){moveNpc(x.id,-1);});up.disabled=index<=0;up.title="Mover NPC para cima";
+   var down=btn("↓",function(){moveNpc(x.id,1);});down.disabled=index>=npcs.length-1;down.title="Mover NPC para baixo";
+   tools.append(up,down);actions.append(tools);
+  }
+ });
+ miApplyNpcManagerFilters();
+};
+function miRenderNpcStateOverview(){
+ var host=$("npc-state-overview");if(!host)return;
+ var scene=npcs.filter(function(n){return !n.emCombate&&!!n.emCena;}).length;
+ var stored=npcs.filter(function(n){return !n.emCombate&&!n.emCena;}).length;
+ var combatCount=npcs.filter(function(n){return !!n.emCombate;}).length;
+ [["npc-state-scene-count",scene],["npc-state-stored-count",stored],["npc-state-combat-count",combatCount],["npc-state-total-count",npcs.length]].forEach(function(pair){var node=$(pair[0]);if(node)node.textContent=String(pair[1]);});
+}
+var originalScene=renderNpcsCombate;
+renderNpcsCombate=function(){
+ originalScene();
+ var host=$("npcs-combate");
+ if(host){
+  var visible=filtrarNpcs();
+  Array.from(host.children).forEach(function(item,i){
+   var x=visible[i];if(!x)return;
+   var actions=item.querySelector(".npc-card-actions");
+   if(actions&&!actions.querySelector(".npc-order-tools")){
+    var tools=document.createElement("span");tools.className="npc-order-tools";
+    var index=npcs.findIndex(function(n){return n.id===x.id;});
+    var up=btn("↑",function(){moveNpc(x.id,-1);});up.disabled=index<=0;up.title="Mover NPC para cima";
+    var down=btn("↓",function(){moveNpc(x.id,1);});down.disabled=index>=npcs.length-1;down.title="Mover NPC para baixo";
+    tools.append(up,down);actions.append(tools);
+   }
+  });
+  var totalScene=npcs.filter(function(n){return !n.emCombate&&!!n.emCena;}).length;
+  var visibleScene=visible.length;
+  var count=$("npc-count");if(count)count.textContent=visibleScene+" de "+totalScene+" em cena";
+ }
+ miRenderNpcStateOverview();
+ render();
+};
 var originalResourceUpdater=alterarRecursoNpc;alterarRecursoNpc=function(id,key,value){originalResourceUpdater(id,key,value);render();};
 var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().filter(function(x){return !x.emCombate;});};
 document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];}});save();render();});
