@@ -83,7 +83,8 @@
   const [, turnos, cor, desc] = form.children;
   const mudar = fn => { fn(); saveState(); desenhar(); };
   const ICONES = { envenenado: "☠️", encharcado: "💧", paralisado: "⚡", queimando: "🔥", sangrando: "🩸", atordoado: "💫", congelado: "❄️" };
-  const vivas = () => state.condicoes = (state.condicoes || []).filter(c => c.turnos > 0);
+  // 0 turnos = permanente (até curar): não conta turno nem expira.
+  const gastar = c => c.turnos > 1 ? [{ ...c, turnos: c.turnos - 1 }] : c.turnos === 1 ? [] : [c];
   const lerForm = () => ({ nome: nome.value.trim(), turnos: Math.max(1, +turnos.value || 1), cor: cor.value, desc: desc.value.trim() });
   const criar = c => mudar(() => state.condicoes = [...(state.condicoes || []), c]);
   const limpar = () => { nome.value = desc.value = ""; editando = null; menu.hidden = true; };
@@ -96,7 +97,7 @@
       mudar(() => state.predefinicoes = [...(state.predefinicoes || []).filter(q => q.nome !== p.nome && q.nome !== editando), p]);
       limpar();
     }),
-    ico("⏭", "Passar um turno", () => mudar(() => { state.condicoes = (state.condicoes || []).map(c => ({ ...c, turnos: c.turnos - 1 })); vivas(); })));
+    ico("⏭", "Passar um turno", () => mudar(() => state.condicoes = (state.condicoes || []).flatMap(gastar))));
 
   function abrirMenu() {
     const lista = state.predefinicoes || [];
@@ -123,8 +124,8 @@
       const t = novo("span", { className: "tag" });
       t.style.borderColor = c.cor; t.title = c.desc || "";
       const b = (texto, fn, titulo) => novo("button", { type: "button", textContent: texto, title: titulo, onclick: () => mudar(fn) });
-      t.append(`${ICONES[c.nome.toLowerCase()] || "✦"} ${c.nome} · ${c.turnos}t`,
-        b("−", () => { state.condicoes[i].turnos = c.turnos - 1; vivas(); }, "Menos um turno"),
+      t.append(`${ICONES[c.nome.toLowerCase()] || "✦"} ${c.nome} · ${c.turnos > 0 ? c.turnos + "t" : "∞"}`,
+        b("−", () => state.condicoes = state.condicoes.flatMap((x, j) => j === i ? gastar(x) : [x]), "Menos um turno"),
         b("+", () => state.condicoes[i].turnos = c.turnos + 1, "Mais um turno"),
         b("×", () => state.condicoes = state.condicoes.filter((_, j) => j !== i), "Excluir"));
       return t;
