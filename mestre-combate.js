@@ -213,9 +213,6 @@ function renderCombatNpcCards(host){
   var ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,identity,badges,ca);
   var quickVitals=el("div","","npc-card-quick-vitals");
   quickVitals.append(combatResourceQuick(n,"hpAtual","❤ Vida"),combatResourceQuick(n,"stAtual","⚡ Estamina"));
-  var vitals=el("div","","battle-resource-stack");vitals.append(combatResource(n,"hpAtual","❤ Vida"),combatResource(n,"stAtual","⚡ Estamina"));
-  var resourceSection=el("section","","npc-card-section npc-card-resource-section");
-  resourceSection.append(el("div","Recursos","npc-card-section-title"),vitals);
   var attrs=el("div","","npc-attributes");
   var attributeNames={forca:"Força",agilidade:"Agilidade",vigor:"Vigor",intelecto:"Intelecto",percepcao:"Percepção",presenca:"Presença"};
   npcAttrKeys.forEach(function(k){
