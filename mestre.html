@@ -1111,9 +1111,6 @@ function renderNpcsCombate(){
     const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,main,badges,ca);
     const quickVitals=el("div","","npc-card-quick-vitals");
     quickVitals.append(recursoNpcCompacto(n,"hp","❤ Vida"),recursoNpcCompacto(n,"st","⚡ Estamina"));
-    const vitals=el("div","","npc-vitals");vitals.append(recursoNpc(n,"hp","❤ Vida"),recursoNpc(n,"st","⚡ Estamina"));
-    const resourceSection=el("section","","npc-card-section npc-card-resource-section");
-    resourceSection.append(el("div","Recursos","npc-card-section-title"),vitals);
     const attrs=el("div","","npc-attributes");
     const attributeNames={forca:"Força",agilidade:"Agilidade",vigor:"Vigor",intelecto:"Intelecto",percepcao:"Percepção",presenca:"Presença"};
     npcAttrKeys.forEach(k=>{
