@@ -1628,7 +1628,8 @@ function miRemoveNpcParticipants(ids){
 window.MI_COMBAT_API={
  isNpcInBattle:miNpcIsInBattle,
  reconcileNpcStates:miReconcileNpcStates,
- removeNpcsFromBattle:miRemoveNpcParticipants
+ removeNpcsFromBattle:miRemoveNpcParticipants,
+ refreshNpcCards:function(){if(state.ativo)render();}
 };
 miReconcileNpcStates();
 
