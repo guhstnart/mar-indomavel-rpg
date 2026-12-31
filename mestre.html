@@ -1043,7 +1043,7 @@ function alterarRecursoNpc(id,chave,valor){
   const n=npcPorId(id);if(!n)return;
   const maxKey=chave==="hpAtual"?"hpMax":"stMax";
   n[chave]=Math.max(0,Math.min(n[maxKey],Math.round(numeric(valor,0))));
-  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.mostrarAvisoMesa?.("Recurso de "+n.nome+" atualizado: "+n[chave]+"/"+n[maxKey]+".");
+  salvarNpcs();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.MI_COMBAT_API?.refreshNpcCards?.();window.mostrarAvisoMesa?.("Recurso de "+n.nome+" atualizado: "+n[chave]+"/"+n[maxKey]+".");
 }
 function recursoNpcCompacto(n,tipo,label){
   const hp=tipo==="hp",key=hp?"hpAtual":"stAtual",maxKey=hp?"hpMax":"stMax";
