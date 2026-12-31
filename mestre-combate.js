@@ -246,7 +246,7 @@ function renderCombatNpcCards(host){
   detailsSummary.setAttribute("aria-label","Expandir recursos, atributos e habilidades de "+n.nome);
   detailsSummary.setAttribute("aria-expanded",String(expandedIds.has(String(n.id))));
   var detailsBody=el("div","","npc-card-details-body");
-  detailsBody.append(resourceSection,attributeSection,skills,actions);
+  detailsBody.append(attributeSection,skills,actions);
   details.open=expandedIds.has(String(n.id));details.append(detailsSummary,detailsBody);
   details.addEventListener("toggle",function(){
    if(details.open)expandedIds.add(String(n.id));else expandedIds.delete(String(n.id));
