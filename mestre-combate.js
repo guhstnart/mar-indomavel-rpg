@@ -144,6 +144,30 @@ function saveCombatNpcResource(npcId,key,value,message){
  npc[key]=next;if(salvarNpcs()===false){npc[key]=old;return false;}
  render();notifyMaster((message||"Recurso atualizado.")+" "+npc.nome+": "+next+"/"+max+".");return true;
 }
+function combatResourceQuick(n,key,label){
+ var hp=key==="hpAtual",maxKey=hp?"hpMax":"stMax";
+ var current=Math.max(0,Number(n[key])||0),max=Math.max(1,Number(n[maxKey])||0);
+ var box=el("section","","npc-card-quick-vital "+(hp?"hp":"st"));
+ var head=el("div","","npc-card-quick-vital-head");
+ head.append(el("span",label,"npc-card-quick-label"),el("strong",current+" / "+max,"npc-card-quick-total"));
+ var track=el("div","","npc-card-quick-track"),fill=el("i");fill.style.width=(Math.max(0,Math.min(100,current/max*100)))+"%";track.append(fill);
+ var controls=el("div","","npc-card-quick-controls"),quantity=document.createElement("input");
+ quantity.type="number";quantity.min="1";quantity.step="1";quantity.value="1";quantity.inputMode="numeric";
+ quantity.setAttribute("aria-label","Quantidade para ajustar "+label+" de "+n.nome);quantity.title="Quantidade a alterar";
+ function adjust(direction){
+  var live=npcPorId(n.id);if(!live)return;
+  var q=Math.floor(Number(quantity.value));if(!Number.isFinite(q)||q<1){quantity.focus();notifyMaster("Informe uma quantidade maior que zero.","info");return;}
+  var before=Math.max(0,Number(live[key])||0),limit=Math.max(0,Number(live[maxKey])||0);
+  var after=direction<0?Math.max(0,before-q):Math.min(limit,before+q);
+  if(after===before){notifyMaster(direction<0?label+" já está zerado.":label+" já está no máximo.","info");return;}
+  saveCombatNpcResource(n.id,key,after,(hp?(direction<0?"Dano":"Cura"):(direction<0?"Estamina gasta":"Estamina recuperada"))+" ("+Math.abs(after-before)+").");
+ }
+ var minus=btn("−",function(){adjust(-1);},"npc-card-quick-minus");
+ minus.title=hp?"Aplicar dano":"Gastar estamina";minus.setAttribute("aria-label",minus.title+" em "+n.nome);
+ var plus=btn("+",function(){adjust(1);},"npc-card-quick-plus");
+ plus.title=hp?"Curar vida":"Recuperar estamina";plus.setAttribute("aria-label",plus.title+" em "+n.nome);
+ controls.append(minus,quantity,plus);box.append(head,track,controls);return box;
+}
 function combatResource(n,key,label){
  var toNumber=function(value){var parsed=Number(value);return Number.isFinite(parsed)?parsed:0;};
  var hp=key==="hpAtual",maxKey=hp?"hpMax":"stMax",max=Math.max(1,toNumber(n[maxKey])),current=Math.max(0,Math.min(max,toNumber(n[key])));
@@ -187,6 +211,8 @@ function renderCombatNpcCards(host){
   badges.append(el("span",({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao]||"Neutro","npc-relation "+(n.relacao||"neutro")));
   badges.append(el("span",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definida"})[n.natureza]||"Não definida","npc-nature-pill"));
   var ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,identity,badges,ca);
+  var quickVitals=el("div","","npc-card-quick-vitals");
+  quickVitals.append(combatResourceQuick(n,"hpAtual","❤ Vida"),combatResourceQuick(n,"stAtual","⚡ Estamina"));
   var vitals=el("div","","battle-resource-stack");vitals.append(combatResource(n,"hpAtual","❤ Vida"),combatResource(n,"stAtual","⚡ Estamina"));
   var resourceSection=el("section","","npc-card-section npc-card-resource-section");
   resourceSection.append(el("div","Recursos","npc-card-section-title"),vitals);
@@ -213,23 +239,25 @@ function renderCombatNpcCards(host){
   });
   else skills.append(el("p","Nenhuma habilidade cadastrada.","npc-help"));
   var actions=el("div","","npc-card-actions");actions.append(botaoNpc("Editar ficha",function(){abrirEditorNpc(n.id);}),botaoNpc("＋ Habilidade",function(){abrirEditorNpc(n.id);abrirEditorSkill();}));
+  var expandedIds=window.__miNpcBattleCardExpandedIds||(window.__miNpcBattleCardExpandedIds=new Set());
   var details=el("details","","npc-card-details");
   var detailsSummary=el("summary","","npc-card-details-summary");
-  var detailsLabel=el("span","Ver detalhes do NPC","npc-card-expand-label");
-  var quickPreview=el("span","❤ "+(n.hpAtual??0)+"/"+(n.hpMax??0)+" · ⚡ "+(n.stAtual??0)+"/"+(n.stMax??0)+" · "+skillList.length+" habilidade(s)","npc-card-expand-preview");
+  var detailsLabel=el("span",expandedIds.has(String(n.id))?"Ocultar detalhes do NPC":"Ver detalhes do NPC","npc-card-expand-label");
+  var quickPreview=el("span",skillList.length+" habilidade(s) · atributos e ficha completa","npc-card-expand-preview");
   var expandIcon=el("span","⌄","npc-card-expand-icon");
   detailsSummary.append(detailsLabel,quickPreview,expandIcon);
   detailsSummary.setAttribute("aria-label","Expandir recursos, atributos e habilidades de "+n.nome);
+  detailsSummary.setAttribute("aria-expanded",String(expandedIds.has(String(n.id))));
   var detailsBody=el("div","","npc-card-details-body");
   detailsBody.append(resourceSection,attributeSection,skills,actions);
-  details.append(detailsSummary,detailsBody);
+  details.open=expandedIds.has(String(n.id));details.append(detailsSummary,detailsBody);
   details.addEventListener("toggle",function(){
-   if(!details.open)return;
-   host.querySelectorAll(".npc-card-details[open]").forEach(function(other){if(other!==details)other.open=false;});
-   detailsLabel.textContent="Ocultar detalhes do NPC";
-   detailsSummary.setAttribute("aria-label","Recolher detalhes de "+n.nome);
+   if(details.open)expandedIds.add(String(n.id));else expandedIds.delete(String(n.id));
+   detailsLabel.textContent=details.open?"Ocultar detalhes do NPC":"Ver detalhes do NPC";
+   detailsSummary.setAttribute("aria-label",(details.open?"Recolher":"Expandir")+" recursos, atributos e habilidades de "+n.nome);
+   detailsSummary.setAttribute("aria-expanded",String(details.open));
   });
-  card.append(top,details);host.append(card);
+  card.append(top,quickVitals,details);host.append(card);
  });
 }
 
@@ -1633,4 +1661,6 @@ render=function(){
 css.textContent += "\n.battle-condition-modal[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(620px,calc(100vw - 28px))!important;max-width:620px!important;max-height:min(88vh,820px)!important;overflow:auto!important;padding:0!important;background:linear-gradient(150deg,#172d3d 0%,#102333 55%,#0d1c29 100%)!important;color:#eaf1f4!important;border:1px solid #9b824f!important;border-radius:16px!important;box-shadow:0 26px 90px #000d!important}\n.battle-condition-modal::backdrop{background:#020a12c9;backdrop-filter:blur(5px)}\n.battle-condition-modal>h3{margin:0!important;padding:19px 22px 6px!important;color:#f3d58d!important;font:24px/1.2 Georgia,serif!important}\n.battle-condition-modal>p{margin:0!important;padding:0 22px 15px!important;color:#b9cbd3!important;font-size:13px!important;line-height:1.5!important;border-bottom:1px solid #ffffff17}\n.battle-condition-modal .battle-effects-list,.battle-condition-modal .battle-effect-form,.battle-condition-modal .battle-condition-detail{margin:15px 20px!important}\n.battle-condition-modal .battle-effect-item,.battle-condition-modal .battle-condition-detail-item{background:linear-gradient(145deg,#142a39,#10212e)!important;border:1px solid #ffffff1c!important;border-radius:10px!important;padding:12px 13px!important}\n.battle-condition-modal .battle-effect-copy strong,.battle-condition-modal .battle-condition-detail-item strong{color:#f0d28a!important;font-size:13px!important}\n.battle-condition-modal .battle-effect-copy small,.battle-condition-modal .battle-condition-detail-item p{color:#d2dfe4!important;font-size:13px!important;line-height:1.5!important}\n.battle-condition-modal .battle-effect-form{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(110px,.34fr)!important;gap:12px!important;padding:15px!important;background:#0b1a25a8!important;border:1px solid #ffffff16!important;border-radius:12px!important}\n.battle-condition-modal .battle-effect-form label{display:grid!important;gap:6px!important;color:#d6e1e5!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important}\n.battle-condition-modal .battle-effect-form input,.battle-condition-modal .battle-effect-form select,.battle-condition-modal .battle-effect-form textarea{width:100%!important;min-height:42px!important;padding:10px 11px!important;border:1px solid #ffffff27!important;border-radius:8px!important;background:#0c1b27!important;color:#f1f5f6!important;font:14px/1.4 system-ui,sans-serif!important}\n.battle-condition-modal .battle-effect-form textarea{min-height:76px!important;resize:vertical}\n.battle-condition-modal .battle-effect-form .battle-preset-field,.battle-condition-modal .battle-effect-form .battle-effect-note,.battle-condition-modal .battle-effect-form .battle-effect-wide{grid-column:1/-1!important}\n.battle-condition-modal .battle-modal-actions{display:flex!important;justify-content:flex-end!important;gap:9px!important;margin:0!important;padding:14px 20px 18px!important;border-top:1px solid #ffffff17!important;background:#0a1924a8!important}\n.battle-condition-modal .battle-modal-actions button{min-height:40px!important;padding:9px 15px!important;border-radius:8px!important;font-size:13px!important;font-weight:700!important}\n.battle-condition-modal .battle-modal-actions .forte{background:linear-gradient(135deg,#9d293a,#711c2a)!important;border-color:#d15c68!important;color:#fff1ed!important}\n.battle-condition-modal :is(button,input,select,textarea):focus-visible{outline:2px solid #f2d38a!important;outline-offset:2px!important}\n@media(max-width:560px){.battle-condition-modal[open]{width:calc(100vw - 18px)!important;max-height:92vh!important}.battle-condition-modal>h3{padding:16px 15px 6px!important;font-size:21px!important}.battle-condition-modal>p{padding:0 15px 12px!important}.battle-condition-modal .battle-effect-form,.battle-condition-modal .battle-effects-list,.battle-condition-modal .battle-condition-detail{margin:11px 12px!important}.battle-condition-modal .battle-effect-form{grid-template-columns:1fr!important;padding:11px!important}.battle-condition-modal .battle-modal-actions{padding:12px!important}.battle-condition-modal .battle-modal-actions button{flex:1}}\n";
 
 css.textContent += "\n/* NPCs em cena: cartões resumidos com expansão vertical sob demanda. */\n.npc-combat-card{gap:10px;padding:14px}\n.npc-combat-card .npc-card-head{padding-bottom:10px;border-bottom:1px solid #ffffff17}\n.npc-card-details{min-width:0;border-top:0}\n.npc-card-details>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 10px;min-height:50px;padding:7px 3px;list-style:none;cursor:pointer;border-radius:8px}\n.npc-card-details>summary::-webkit-details-marker{display:none}\n.npc-card-expand-label{grid-column:1;grid-row:1;color:#f0d79f;font-size:12px;font-weight:800;line-height:1.3}\n.npc-card-expand-preview{grid-column:1;grid-row:2;min-width:0;color:#b8c7cb;font-size:10px;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}\n.npc-card-expand-icon{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border:1px solid #a7834b66;border-radius:8px;background:#a7834b16;color:#f0d79f;font:18px/1 system-ui;transition:transform .16s,background .16s}\n.npc-card-details>summary:hover .npc-card-expand-icon{background:#a7834b2c;border-color:#d0ad70}\n.npc-card-details[open]>summary{margin-bottom:4px;border-bottom:1px solid #ffffff14}\n.npc-card-details[open]>.npc-card-details-body{display:grid;gap:13px;padding-top:10px}\n.npc-card-details[open]>.npc-card-details-body>.npc-card-section{min-width:0}\n.npc-card-details[open] .npc-card-expand-icon{transform:rotate(180deg)}\n@media(max-width:620px){.npc-combat-card{padding:12px;gap:9px}.npc-card-details>summary{min-height:48px}.npc-card-expand-label{font-size:12px}.npc-card-expand-preview{font-size:10px}}\n";
+
+css.textContent += "\n/* Cartões de NPC: grade sem esticar os vizinhos e ajustes rápidos sempre visíveis. */\n.npc-combat-grid{align-items:start!important;grid-auto-rows:max-content}\n.npc-combat-card{align-self:start!important;height:fit-content}\n.npc-card-details{width:100%;align-self:start}\n.npc-card-quick-vitals{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;min-width:0;margin:1px 0 3px}\n.npc-card-quick-vital{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 7px;align-items:center;gap:5px 10px;min-width:0;padding:8px 9px;border:1px solid #ffffff18;border-radius:9px;background:linear-gradient(135deg,#0e0b0d,#191214)}\n.npc-card-quick-vital.hp{border-left:3px solid #c84655}\n.npc-card-quick-vital.st{border-left:3px solid #aa8447}\n.npc-card-quick-vital-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}\n.npc-card-quick-label{color:#edb2b5;font-size:11px;font-weight:800}\n.npc-card-quick-vital.st .npc-card-quick-label{color:#e5c680}\n.npc-card-quick-total{color:#f3e9e2;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}\n.npc-card-quick-track{grid-column:1;grid-row:2;height:7px;min-width:0;border-radius:20px;background:#ffffff16;overflow:hidden}\n.npc-card-quick-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a32a37,#ef6670);transition:width .2s}\n.npc-card-quick-vital.st .npc-card-quick-track i{background:linear-gradient(90deg,#9c7435,#e6c16c)}\n.npc-card-quick-controls{grid-column:2;grid-row:2;display:flex;align-items:center;gap:4px}\n.npc-card-quick-controls input{width:38px;min-width:0;height:26px;padding:3px 2px;text-align:center;font-size:11px;font-weight:750;border:1px solid #ffffff22;border-radius:6px;background:#21191c;color:#f4ece9}\n.npc-card-quick-controls button{width:27px;min-width:27px;height:26px;min-height:26px;padding:0;display:grid;place-items:center;border-radius:7px;font-size:15px;font-weight:850}\n.npc-card-quick-controls .npc-card-quick-minus{background:#392025;border:1px solid #a83c48;color:#ffb5bc}\n.npc-card-quick-controls .npc-card-quick-plus{background:#20352b;border:1px solid #558968;color:#b5e4c3}\n.npc-card-quick-controls button:hover{filter:brightness(1.18)}\n.npc-card-details>summary[aria-expanded=true] .npc-card-expand-icon{transform:rotate(180deg)}\n.npc-card-details[open]>.npc-card-details-body{display:grid;gap:13px}\n.npc-card-details>summary{user-select:none}\n@media(max-width:620px){\n .npc-card-quick-vital{padding:8px}\n .npc-card-quick-controls input{width:36px}\n .npc-card-quick-controls button{width:29px;min-width:29px;height:28px;min-height:28px}\n}\n";
 })();
