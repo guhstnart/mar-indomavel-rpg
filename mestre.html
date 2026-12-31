@@ -563,6 +563,75 @@ main{gap:14px}
  .npc-state-card small{font-size:10px}
  .npc-manager-state-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Biblioteca de NPCs: pastas, seleção múltipla e estados da sessão. */
+.npc-manager-folders{margin:14px 20px 0;padding:14px 15px;border:1px solid #ffffff1b;border-radius:12px;background:linear-gradient(145deg,#171214,#100c0e)}
+.npc-folders-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.npc-folders-heading h3{font:19px Georgia,serif;color:#f0dfbd;margin:3px 0 4px}
+.npc-folders-heading p{margin:0;color:#b7a9aa;font-size:12px;line-height:1.45;max-width:75ch}
+.npc-folders-heading>button{min-height:36px;padding:7px 11px;font-size:12px;white-space:nowrap}
+.npc-folders-list{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.npc-folder-card{display:flex;align-items:center;gap:6px;min-width:0;padding:5px;border:1px solid color-mix(in srgb,var(--folder-color,#a7834b) 45%,transparent);border-left:3px solid var(--folder-color,#a7834b);border-radius:9px;background:#0c090a88}
+.npc-folder-card.active{background:color-mix(in srgb,var(--folder-color,#a7834b) 13%,#171214);border-color:var(--folder-color,#a7834b);box-shadow:0 0 0 1px color-mix(in srgb,var(--folder-color,#a7834b) 18%,transparent)}
+.npc-folder-select{display:flex;align-items:center;gap:8px;min-height:34px;padding:7px 9px;border:0;background:transparent;color:#eee3dc;text-align:left;font-size:12px;font-weight:700}
+.npc-folder-select small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:20px;background:#ffffff12;color:#d7c7c4;font-size:10px}
+.npc-folder-all{border:1px solid #a7834b55;border-radius:8px;background:#a7834b14}
+.npc-folder-actions{display:flex;gap:4px}
+.npc-folder-action{min-height:29px;padding:5px 7px;font-size:10px;background:#21191c}
+.npc-folder-action.danger{color:#efb5b9;border-color:#8c3a48}
+.npc-folder-empty{align-self:center;margin:0;color:#a99b9d;font-size:11px;line-height:1.4}
+.npc-manager-bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0;padding:10px 12px;border:1px solid #a7834b44;border-radius:10px;background:#100c0e}
+.npc-bulk-select-all{display:flex;align-items:center;gap:7px;color:#e5d5c8;font-size:12px;font-weight:650;white-space:nowrap}
+.npc-bulk-select-all input,.npc-list-select{accent-color:#b83a45;width:17px;height:17px;flex:0 0 auto}
+.npc-selected-count{color:#e5c47e;font-size:12px;white-space:nowrap}
+.npc-manager-bulkbar select{min-width:160px;max-width:220px;min-height:34px;padding:6px 9px;background:#21191c;color:#eee3dc;border:1px solid #ffffff24;border-radius:7px;font:12px system-ui}
+.npc-bulk-actions{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.npc-bulk-button{min-height:33px;padding:6px 9px;font-size:11px;font-weight:650}
+.npc-bulk-button.warning{background:#35251d;border-color:#927144;color:#f0d095}
+.npc-bulk-button.danger{background:#321c21;border-color:#8e3b47;color:#f2b9bf}
+.npc-manager-bulkbar button:disabled,.npc-manager-bulkbar select:disabled{opacity:.35;cursor:not-allowed}
+.npc-manager-extra-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.npc-manager-filter-select{min-width:0;width:100%;min-height:36px;padding:7px 8px;background:#21191c;color:#eee3dc;border:1px solid #ffffff22;border-radius:7px;font:12px system-ui}
+.npc-list-item{display:grid;grid-template-columns:20px 42px minmax(0,1fr);align-items:center;gap:8px;cursor:pointer}
+.npc-list-item.selected{border-color:#c49a5b;background:linear-gradient(120deg,#38251f,#211719);box-shadow:inset 3px 0 #d5a65d}
+.npc-list-avatar{display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border:1px solid #b58c4d88;border-radius:10px;background:linear-gradient(145deg,#382127,#171012);color:#e1c17c;font-size:20px}
+.npc-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.npc-list-identity{display:grid;gap:3px;min-width:0}
+.npc-list-identity>strong{overflow-wrap:anywhere}
+.npc-list-identity>small{margin:0}
+.npc-list-state[hidden]{display:none}
+.npc-list-state.is-archived{color:#c8b7ed;border-color:#7960a5;background:#7960a522}
+.npc-folder-dialog{width:min(430px,94vw);padding:0;background:#151012;color:#f1e9e4;border:1px solid #a7834b;border-radius:13px}
+.npc-folder-form{display:grid;gap:13px;padding:17px 19px 20px;margin:0;max-width:none;background:none;border:0}
+.npc-folder-form label{display:grid;gap:6px;color:#d7c9c6;font-size:13px}
+.npc-folder-form input:not([type=color]){min-height:40px;padding:9px 10px;background:#21191c;border:1px solid #ffffff25;border-radius:8px;color:#f4ece9;font:14px system-ui}
+.npc-folder-form input[type=color]{width:100%;height:42px;padding:3px;background:#21191c;border:1px solid #ffffff25;border-radius:8px}
+.npc-folder-form .npc-form-actions{padding-top:10px}
+.npc-avatar-controls-label{font-size:13px;color:#e5c888}
+.npc-avatar-crop-actions{gap:7px}
+.npc-avatar-crop-btn{min-height:34px!important;padding:7px 11px!important;font-size:12px!important}
+.npc-state-overview{grid-template-columns:repeat(5,minmax(0,1fr))}
+.npc-state-card.archived{border-color:#7960a566;background:linear-gradient(145deg,#292237,#17131d)}
+.npc-state-card.archived>span{color:#cbb9ec}
+@media(max-width:1100px){.npc-state-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.npc-manager-folders{margin:11px 14px 0}.npc-state-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ .npc-manager-folders{margin:9px 10px 0;padding:11px}
+ .npc-folders-heading{align-items:flex-start;flex-direction:column}
+ .npc-folders-heading>button{width:100%}
+ .npc-manager-bulkbar{margin:8px 0;padding:9px;align-items:stretch}
+ .npc-bulk-select-all,.npc-selected-count{flex:1}
+ .npc-manager-bulkbar select{max-width:none;width:100%}
+ .npc-bulk-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .npc-bulk-actions button{width:100%;min-height:36px}
+ .npc-manager-extra-filters{grid-template-columns:1fr 1fr}
+ .npc-list-item{grid-template-columns:20px 38px minmax(0,1fr);gap:7px;padding:10px}
+ .npc-list-avatar{width:38px;height:38px}
+ .npc-state-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){.npc-manager-bulkbar{padding:8px}.npc-bulk-actions{gap:5px}.npc-bulk-button{padding:6px 7px;font-size:10px}}
+
 </style>
 </head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
@@ -575,13 +644,14 @@ main{gap:14px}
   <label>Origem<input id="npc-filter-origin" type="search" placeholder="Ex.: Ilha Carvalho" autocomplete="off"></label>
   <div class="npc-filter-footer"><span id="npc-count" aria-live="polite">0 NPCs</span><button type="button" id="npc-filter-clear" class="npc-quiet-button">Limpar filtros</button></div>
 </div><div id="npc-state-overview" class="npc-state-overview" aria-label="Resumo dos estados dos NPCs">
-  <div class="npc-state-card scene"><span>Em cena</span><strong id="npc-state-scene-count">0</strong><small>Disponíveis na área de NPCs</small></div>
-  <div class="npc-state-card stored"><span>Guardados</span><strong id="npc-state-stored-count">0</strong><small>Fora da cena e do combate</small></div>
-  <div class="npc-state-card combat"><span>Em combate</span><strong id="npc-state-combat-count">0</strong><small>Participando da iniciativa</small></div>
-  <div class="npc-state-card total"><span>Total na biblioteca</span><strong id="npc-state-total-count">0</strong><small>NPCs cadastrados</small></div>
+  <div class="npc-state-card scene"><span>Em cena</span><strong id="npc-state-scene-count">0</strong><small>Ativos com os jogadores</small></div>
+  <div class="npc-state-card stored"><span>Guardados</span><strong id="npc-state-stored-count">0</strong><small>Reserva desta sessão</small></div>
+  <div class="npc-state-card combat"><span>Em combate</span><strong id="npc-state-combat-count">0</strong><small>Na iniciativa</small></div>
+  <div class="npc-state-card archived"><span>Arquivados</span><strong id="npc-state-archived-count">0</strong><small>Fora desta sessão</small></div>
+  <div class="npc-state-card total"><span>Total</span><strong id="npc-state-total-count">0</strong><small>NPCs cadastrados</small></div>
 </div><div id="npcs-combate" class="npc-combat-grid"></div>
 <details class="npc-reserve" id="npc-reserve">
-  <summary><span>NPCs guardados</span><span class="npc-reserve-count" id="npc-reserve-count">0</span><span class="npc-reserve-hint">Fora da cena e do combate</span></summary>
+  <summary><span>Reserva da sessão</span><span class="npc-reserve-count" id="npc-reserve-count">0</span><span class="npc-reserve-hint">NPCs que ainda podem voltar nesta sessão</span></summary>
   <div id="npcs-guardados" class="npc-reserve-list"></div>
 </details>
 </section></div>
@@ -592,6 +662,13 @@ main{gap:14px}
     <div><span class="rotulo">Compêndio da mesa</span><h2>Gerenciar NPCs</h2><p>Os NPCs ficam salvos apenas neste computador.</p></div>
     <button type="button" id="npc-fechar" aria-label="Fechar">✕</button>
   </div>
+  <section class="npc-manager-folders" aria-label="Pastas de NPCs">
+    <div class="npc-folders-heading">
+      <div><span class="rotulo">Organização da biblioteca</span><h3>Pastas</h3><p>Organize por região, facção ou grupo. Os NPCs continuam na lista geral e podem pertencer a mais de uma pasta.</p></div>
+      <button type="button" id="npc-folder-create" class="forte">＋ Nova pasta</button>
+    </div>
+    <div id="npc-folders-list" class="npc-folders-list"></div>
+  </section>
   <div class="npc-manager-layout">
     <aside class="npc-manager-side">
       <div class="npc-side-heading"><strong>Personagens criados</strong><button type="button" id="npc-novo" class="forte">＋ Novo</button></div>
@@ -605,7 +682,7 @@ main{gap:14px}
           <h4>Identificação</h4>
           <div class="npc-identity-photo">
             <div class="npc-avatar-preview" id="npc-avatar-preview-box"><span id="npc-avatar-fallback">♟</span><img id="npc-avatar-preview" alt="Prévia do NPC" hidden></div>
-            <div class="npc-avatar-controls"><label for="npc-avatar-file">Imagem ou ícone do NPC</label><input id="npc-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="npc-avatar-crop-actions"><button type="button" id="npc-avatar-crop" class="npc-quiet-button npc-avatar-crop-btn">Ajustar recorte</button><button type="button" id="npc-avatar-remove" class="npc-quiet-button">Remover imagem</button></div><small>A imagem é reduzida e salva apenas neste computador.</small></div>
+            <div class="npc-avatar-controls"><span class="npc-avatar-controls-label">Imagem ou ícone do NPC</span><input id="npc-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><div class="npc-avatar-crop-actions"><button type="button" id="npc-avatar-crop" class="npc-quiet-button npc-avatar-crop-btn">Escolher ícone</button><button type="button" id="npc-avatar-remove" class="npc-quiet-button">Remover imagem</button></div><small>A imagem é reduzida e salva apenas neste computador.</small></div>
           </div>
           <div class="npc-fields">
             <label class="wide">Nome<input id="npc-nome" required maxlength="70" placeholder="Ex.: Capitão da Guarda"></label>
@@ -614,7 +691,7 @@ main{gap:14px}
             <label>Função<input id="npc-funcao" placeholder="Ex.: Mercenário"></label>
             <label>Localidade<input id="npc-cidade" placeholder="Onde pode ser encontrado"></label>
             <label>Origem<input id="npc-origem" placeholder="Ex.: Ilha Carvalho"></label>
-            <label>Disponibilidade na mesa<select id="npc-em-cena"><option value="guardado">Guardado</option><option value="cena">Em cena</option></select></label>
+            <label>Situação na sessão<select id="npc-em-cena"><option value="guardado">Guardado nesta sessão</option><option value="cena">Em cena</option><option value="arquivado">Arquivado · fora desta sessão</option></select></label>
             <label>Relação com os jogadores<select id="npc-relacao"><option value="neutro">Neutro</option><option value="aliado">Aliado</option><option value="inimigo">Inimigo</option></select></label>
           </div>
         </div>
@@ -655,6 +732,15 @@ main{gap:14px}
       </form>
     </section>
   </div>
+</dialog>
+<dialog id="npc-folder-dialog" class="npc-folder-dialog">
+  <div class="npc-manager-head"><div><span class="rotulo">Organização da biblioteca</span><h2 id="npc-folder-dialog-title">Nova pasta</h2></div><button type="button" id="npc-folder-close" aria-label="Fechar">✕</button></div>
+  <form id="npc-folder-form" class="npc-folder-form">
+    <input id="npc-folder-id" type="hidden">
+    <label>Nome da pasta<input id="npc-folder-name" required maxlength="40" placeholder="Ex.: Piratas de Wano"></label>
+    <label>Cor da pasta<input id="npc-folder-color" type="color" value="#a7834b"></label>
+    <div class="npc-form-actions"><button type="submit" class="forte">Salvar pasta</button><button type="button" id="npc-folder-cancel">Cancelar</button></div>
+  </form>
 </dialog>
 <dialog id="npc-skill-dialog" class="npc-skill-modal">
   <div class="npc-manager-head"><div><span class="rotulo">Ficha do NPC</span><h2 id="npc-skill-title">Nova habilidade</h2></div><button type="button" id="npc-skill-close" aria-label="Fechar">✕</button></div>
@@ -863,7 +949,10 @@ function normalizarNpc(n,i){
   return {...dadosAtuais,id:String(dadosAtuais.id||("npc-"+Date.now()+"-"+i)),nome:dadosAtuais.nome||dadosAtuais.name||"NPC sem nome",
     relacao:["aliado","inimigo","neutro"].includes(dadosAtuais.relacao)?dadosAtuais.relacao:"neutro",
     natureza:["humanoide","criatura","nao-definido"].includes(dadosAtuais.natureza)?dadosAtuais.natureza:"nao-definido",
-    emCena:dadosAtuais.emCena!==false,
+    emCena:!dadosAtuais.arquivado&&dadosAtuais.emCena!==false,
+    emCombate:!!dadosAtuais.emCombate,
+    arquivado:!!dadosAtuais.arquivado&&!dadosAtuais.emCombate,
+    pastas:Array.isArray(dadosAtuais.pastas)?Array.from(new Set(dadosAtuais.pastas.map(String))):[],
     origem:dadosAtuais.origem||"",avatarData:typeof dadosAtuais.avatarData==="string"?dadosAtuais.avatarData:"",
     ca:numeric(dadosAtuais.ca??dadosAtuais.CA,10),hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric(dadosAtuais.hpAtual??dadosAtuais.vidaAtual,hpMax))),
     stMax,stAtual:Math.max(0,Math.min(stMax,numeric(dadosAtuais.stAtual??dadosAtuais.estaminaAtual,stMax))),
@@ -1029,16 +1118,17 @@ function renderNpcsCombate(){
 function alterarPresencaCena(id,emCena){
   const n=npcPorId(id);if(!n)return false;
   if(n.emCombate){window.mostrarAvisoMesa?.(n.nome+" está em combate. Remova-o da iniciativa antes de alterar sua disponibilidade.","info");return false;}
-  const next=!!emCena;if(!!n.emCena===next)return false;
-  n.emCena=next;
-  if(salvarNpcs()===false){n.emCena=!next;return false;}
+  const next=!!emCena,oldScene=!!n.emCena,oldArchived=!!n.arquivado;
+  if(oldScene===next&&!oldArchived)return false;
+  n.emCena=next;n.arquivado=false;
+  if(salvarNpcs()===false){n.emCena=oldScene;n.arquivado=oldArchived;return false;}
   renderNpcsCombate();renderNpcsGuardados();listarNpcs();
-  window.mostrarAvisoMesa?.(n.nome+(next?" colocado em cena.":" guardado na biblioteca."));
+  window.mostrarAvisoMesa?.(n.nome+(next?" colocado em cena e incluído na sessão.":" guardado na reserva da sessão."));
   return true;
 }
 function renderNpcsGuardados(){
   const host=$("npcs-guardados"),count=$("npc-reserve-count");if(!host||!count)return;
-  const guardados=npcs.filter(n=>!n.emCena);
+  const guardados=npcs.filter(n=>!n.arquivado&&!n.emCombate&&!n.emCena);
   count.textContent=String(guardados.length);
   if(!guardados.length){host.replaceChildren(el("p","Nenhum NPC guardado. Use “Guardar” em um cartão para retirá-lo da cena sem apagar sua ficha.","npc-help"));return;}
   host.replaceChildren(...guardados.map(n=>{
@@ -1057,7 +1147,7 @@ function limparFiltrosNpcs(){
 }
 function limparNpc(emCenaPadrao=false){
   $("npc-form").reset();$("npc-id").value="";
-  $("npc-relacao").value="neutro";$("npc-natureza").value="nao-definido";$("npc-em-cena").value=emCenaPadrao?"cena":"guardado";
+  $("npc-relacao").value="neutro";$("npc-natureza").value="nao-definido";$("npc-em-cena").value=emCenaPadrao?"cena":"guardado";$("npc-em-cena").disabled=false;
   $("npc-ca").value=10;$("npc-hp-atual").value=30;$("npc-hp-max").value=30;$("npc-st-atual").value=20;$("npc-st-max").value=20;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=10);
   npcSkillsDraft=[];npcAvatarDraft="";$("npc-avatar-file").value="";
@@ -1066,7 +1156,7 @@ function limparNpc(emCenaPadrao=false){
 function preencherEditorNpc(n){
   $("npc-id").value=n.id;$("npc-nome").value=n.nome;$("npc-especie").value=n.especie||"";
   $("npc-cidade").value=n.cidade||"";$("npc-funcao").value=n.funcao||"";
-  $("npc-natureza").value=n.natureza||"nao-definido";$("npc-origem").value=n.origem||"";$("npc-em-cena").value=n.emCena?"cena":"guardado";
+  $("npc-natureza").value=n.natureza||"nao-definido";$("npc-origem").value=n.origem||"";$("npc-em-cena").value=n.arquivado?"arquivado":(n.emCena?"cena":"guardado");$("npc-em-cena").disabled=!!n.emCombate;
   $("npc-relacao").value=n.relacao||"neutro";$("npc-ca").value=n.ca??10;
   $("npc-hp-atual").value=n.hpAtual;$("npc-hp-max").value=n.hpMax;$("npc-st-atual").value=n.stAtual;$("npc-st-max").value=n.stMax;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=n.atributos?.[k]??10);
@@ -1149,10 +1239,12 @@ npcAttrKeys.forEach(k=>$("npc-"+k).addEventListener("input",atualizarBonusEditor
 $("npc-form").onsubmit=e=>{
   e.preventDefault();
   const hpMax=Math.max(1,numeric($("npc-hp-max").value,30)),stMax=Math.max(1,numeric($("npc-st-max").value,20));
-  const existente=npcPorId($("npc-id").value);
+  const existente=npcPorId($("npc-id").value),statusMesa=$("npc-em-cena").value,emCombate=!!existente?.emCombate;
+  const arquivado=emCombate?!!existente.arquivado:statusMesa==="arquivado";
+  const emCena=emCombate?!!existente.emCena:(!arquivado&&statusMesa==="cena");
   const n={id:$("npc-id").value||("npc-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
     nome:$("npc-nome").value.trim(),especie:$("npc-especie").value.trim(),cidade:$("npc-cidade").value.trim(),
-    origem:$("npc-origem").value.trim(),natureza:$("npc-natureza").value,emCena:existente?.emCombate?!!existente.emCena:$("npc-em-cena").value==="cena",emCombate:!!existente?.emCombate,funcao:$("npc-funcao").value.trim(),
+    origem:$("npc-origem").value.trim(),natureza:$("npc-natureza").value,emCena,emCombate,arquivado,pastas:Array.isArray(existente?.pastas)?[...existente.pastas]:[],funcao:$("npc-funcao").value.trim(),
     relacao:$("npc-relacao").value,ca:Math.max(0,numeric($("npc-ca").value,10)),
     hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric($("npc-hp-atual").value,hpMax))),
     stMax,stAtual:Math.max(0,Math.min(stMax,numeric($("npc-st-atual").value,stMax))),
@@ -1175,4 +1267,5 @@ $("npc-skill-form").onsubmit=e=>{
 </script><script src="condicoes-presets.js"></script>
 <script src="alpha-dados.js"></script>
 <script src="mestre-combate.js"></script>
+<script src="mestre-npcs.js"></script>
 <script src="mestre-ajustes.js"></script></body></html>
