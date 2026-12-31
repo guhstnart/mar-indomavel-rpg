@@ -127,10 +127,29 @@
     if (ouvirMestre) { ouvirMestre(); ouvirMestre = null; }
     if (user) {
       let ultima = null;
+      let battleReady = false;
+      let lastBattle = "";
+      try { lastBattle = sessionStorage.getItem("mi-battle-intro-last") || ""; } catch (e) {}
       ouvirMestre = doc.onSnapshot(snap => {
-        const m = snap.data()?.mestreRolou;
+        const data = snap.data() || {};
+        const m = data.mestreRolou;
         if (ultima !== null && m && m.t !== ultima) window.animarRemoto(m.texto);
         ultima = m?.t || 0;
+
+        const battle = data.mestreBatalha;
+        if (!battleReady) {
+          battleReady = true;
+          if (battle?.id) {
+            lastBattle = String(battle.id);
+            try { sessionStorage.setItem("mi-battle-intro-last", lastBattle); } catch (e) {}
+          }
+          return;
+        }
+        if (battle?.status === "iniciada" && battle.id && String(battle.id) !== lastBattle) {
+          lastBattle = String(battle.id);
+          try { sessionStorage.setItem("mi-battle-intro-last", lastBattle); } catch (e) {}
+          window.MI_ANNOUNCE_BATTLE?.(battle);
+        }
       }, e => status("falhou: " + e.code));
     } clearTimeout(timer);
     if (user) {
