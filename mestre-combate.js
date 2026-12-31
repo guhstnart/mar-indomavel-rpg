@@ -440,7 +440,7 @@ function npcPicker(list,late,parent){
    row.append(checkWrap,avatar,info,el("span","1d20 + DES","battle-pick-formula"));list.append(row);
    check.addEventListener("change",function(){if(check.checked)selected.add(x.id);else selected.delete(x.id);row.classList.toggle("is-selected",check.checked);count.textContent=selected.size+" selecionados";});
   });
-  if(!available.length)list.append(el("p",npcs.some(function(x){return !x.emCombate;})?"Nenhum NPC corresponde aos filtros.":"Não há NPCs disponíveis para entrar nesta batalha.","battle-picker-empty"));
+  if(!available.length)list.append(el("p",npcs.some(function(x){return !x.emCombate&&!x.arquivado;})?"Nenhum NPC corresponde aos filtros.":"Não há NPCs disponíveis para entrar nesta batalha.","battle-picker-empty"));
   count.textContent=selected.size+" selecionados";
  }
  bulk.append(btn("Selecionar visíveis",function(){visibleNow.forEach(function(x){selected.add(x.id);});draw();},"battle-quiet-action"),btn("Limpar seleção",function(){selected.clear();draw();},"battle-quiet-action"));
