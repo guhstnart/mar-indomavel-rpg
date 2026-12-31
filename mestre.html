@@ -1144,7 +1144,7 @@ function renderNpcsCombate(){
     const detailsHint=el("span",(Array.isArray(n.habilidades)?n.habilidades.length:0)+" habilidade(s) · atributos e ficha completa","npc-card-expand-preview");
     const icon=el("span","⌄","npc-card-expand-icon");
     detailsSummary.append(detailsLabel,detailsHint,icon);detailsSummary.setAttribute("aria-expanded",String(expandedIds.has(String(n.id))));
-    const detailsBody=el("div","","npc-card-details-body");detailsBody.append(resourceSection,attributeSection,skills,actions);
+    const detailsBody=el("div","","npc-card-details-body");detailsBody.append(attributeSection,skills,actions);
     details.open=expandedIds.has(String(n.id));details.append(detailsSummary,detailsBody);
     details.addEventListener("toggle",()=>{
       if(details.open)expandedIds.add(String(n.id));else expandedIds.delete(String(n.id));
