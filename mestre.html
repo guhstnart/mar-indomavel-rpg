@@ -669,13 +669,16 @@ main{gap:14px}
     </div>
     <div id="npc-folders-list" class="npc-folders-list"></div>
   </section>
-  <div class="npc-manager-layout">
-    <aside class="npc-manager-side">
+  <section class="npc-manager-library">
+    <div class="npc-manager-side">
       <div class="npc-side-heading"><strong>Personagens criados</strong><button type="button" id="npc-novo" class="forte">＋ Novo</button></div>
       <div id="npc-lista" class="npc-manager-list"></div>
-    </aside>
+    </div>
+  </section>
+</dialog>
+<dialog id="npc-editor-dialog" class="npc-editor-dialog">
     <section class="npc-editor">
-      <div class="npc-editor-heading"><div><span class="rotulo">Ficha de personagem</span><h3 id="npc-titulo">Novo NPC</h3></div><span class="npc-local-chip">Salvo localmente</span></div>
+      <div class="npc-editor-heading"><div><span class="rotulo">Ficha de personagem</span><h3 id="npc-titulo">Novo NPC</h3></div><div class="npc-editor-heading-actions"><span class="npc-local-chip">Salvo localmente</span><button type="button" id="npc-editor-close" aria-label="Fechar ficha">✕</button></div></div>
       <form id="npc-form" class="npc-form">
         <input id="npc-id" type="hidden">
         <div class="npc-form-section">
@@ -731,7 +734,6 @@ main{gap:14px}
         <div class="npc-form-actions"><button class="forte" type="submit">Salvar NPC</button><button type="button" id="npc-limpar">Limpar formulário</button></div>
       </form>
     </section>
-  </div>
 </dialog>
 <dialog id="npc-folder-dialog" class="npc-folder-dialog">
   <div class="npc-manager-head"><div><span class="rotulo">Organização da biblioteca</span><h2 id="npc-folder-dialog-title">Nova pasta</h2></div><button type="button" id="npc-folder-close" aria-label="Fechar">✕</button></div>
@@ -1167,7 +1169,7 @@ function preencherEditorNpc(n){
 }
 function abrirEditorNpc(id,emCenaNovo=false){
   const n=npcPorId(id);if(n)preencherEditorNpc(n);else limparNpc(emCenaNovo);
-  if(!$("npcs-dialog").open)$("npcs-dialog").showModal();
+  const dialog=$("npc-editor-dialog");if(dialog&&!dialog.open)dialog.showModal();
 }
 function listarNpcs(){
   const host=$("npc-lista");if(!host)return;
@@ -1219,10 +1221,11 @@ function abrirEditorSkill(id=""){
   $("npc-skill-title").textContent=s?"Editar habilidade":"Nova habilidade";
   $("npc-skill-dialog").showModal();
 }
-$("abrir-npcs").onclick=()=>{limparNpc();$("npcs-dialog").showModal();window.mostrarAvisoMesa?.("Gerenciador de NPCs aberto.");};
+$("abrir-npcs").onclick=()=>{if(!$("npcs-dialog").open)$("npcs-dialog").showModal();listarNpcs();window.mostrarAvisoMesa?.("Compêndio de NPCs aberto.");};
 $("novo-npc-combate").onclick=()=>abrirEditorNpc("",true);
-$("npc-novo").onclick=()=>{limparNpc();window.mostrarAvisoMesa?.("Formulário para novo NPC aberto.");};
+$("npc-novo").onclick=()=>{abrirEditorNpc("",false);window.mostrarAvisoMesa?.("Ficha para novo NPC aberta.");};
 $("npc-fechar").onclick=()=>$("npcs-dialog").close();
+$("npc-editor-close").onclick=()=>$("npc-editor-dialog").close();
 $("npc-limpar").onclick=()=>{limparNpc();window.mostrarAvisoMesa?.("Formulário do NPC limpo.");};
 $("npc-avatar-file").addEventListener("change",e=>processarImagemNpc(e.target.files?.[0]));
 $("npc-avatar-crop").addEventListener("click",()=>{
