@@ -1158,7 +1158,8 @@ function limparNpc(emCenaPadrao=false){
 function preencherEditorNpc(n){
   $("npc-id").value=n.id;$("npc-nome").value=n.nome;$("npc-especie").value=n.especie||"";
   $("npc-cidade").value=n.cidade||"";$("npc-funcao").value=n.funcao||"";
-  $("npc-natureza").value=n.natureza||"nao-definido";$("npc-origem").value=n.origem||"";$("npc-em-cena").value=n.arquivado?"arquivado":(n.emCena?"cena":"guardado");$("npc-em-cena").disabled=!!n.emCombate;
+  const npcNaIniciativa=!!n.emCombate||!!window.MI_COMBAT_API?.isNpcInBattle(n.id);
+  $("npc-natureza").value=n.natureza||"nao-definido";$("npc-origem").value=n.origem||"";$("npc-em-cena").value=n.arquivado?"arquivado":(n.emCena?"cena":"guardado");$("npc-em-cena").disabled=npcNaIniciativa;
   $("npc-relacao").value=n.relacao||"neutro";$("npc-ca").value=n.ca??10;
   $("npc-hp-atual").value=n.hpAtual;$("npc-hp-max").value=n.hpMax;$("npc-st-atual").value=n.stAtual;$("npc-st-max").value=n.stMax;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=n.atributos?.[k]??10);
@@ -1242,7 +1243,7 @@ npcAttrKeys.forEach(k=>$("npc-"+k).addEventListener("input",atualizarBonusEditor
 $("npc-form").onsubmit=e=>{
   e.preventDefault();
   const hpMax=Math.max(1,numeric($("npc-hp-max").value,30)),stMax=Math.max(1,numeric($("npc-st-max").value,20));
-  const existente=npcPorId($("npc-id").value),statusMesa=$("npc-em-cena").value,emCombate=!!existente?.emCombate;
+  const existente=npcPorId($("npc-id").value),statusMesa=$("npc-em-cena").value,emCombate=!!existente&&(!!existente.emCombate||!!window.MI_COMBAT_API?.isNpcInBattle(existente.id));
   const arquivado=emCombate?!!existente.arquivado:statusMesa==="arquivado";
   const emCena=emCombate?!!existente.emCena:(!arquivado&&statusMesa==="cena");
   const n={id:$("npc-id").value||("npc-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
