@@ -1064,7 +1064,7 @@ function miOpenEncounterTemplates(){
   savedList.replaceChildren();savedCount.textContent=templates.length+" modelo"+(templates.length===1?"":"s");
   if(!filtered.length){savedList.append(el("p",templates.length?"Nenhum encontro corresponde à pesquisa.":"Nenhum modelo salvo ainda. Crie uma composição acima para reutilizar durante a campanha.","battle-picker-empty"));return;}
   filtered.forEach(function(template){
-   var ids=Array.isArray(template.npcs)?template.npcs:[],resolved=ids.map(function(id){return npcs.find(function(n){return n.id===id;});}).filter(Boolean),available=resolved.filter(function(n){return !n.emCombate;});
+   var ids=Array.isArray(template.npcs)?template.npcs:[],resolved=ids.map(function(id){return npcs.find(function(n){return n.id===id;});}).filter(Boolean),available=resolved.filter(function(n){return !n.emCombate&&!n.arquivado;});
    var item=document.createElement("article");item.className="battle-template-item";
    var copy=document.createElement("div");copy.className="battle-template-copy";
    var line=document.createElement("div");line.className="battle-template-title-line";line.append(el("strong",template.nome),el("span",ids.length+" NPC"+(ids.length===1?"":"s"),"battle-template-count"));
