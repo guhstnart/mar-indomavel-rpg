@@ -1556,22 +1556,30 @@ function miRemoveNpcParticipants(ids){
   }
   removed.push(p.id);
  });
- if(!removed.length){
-  wanted.forEach(function(id){
-   var npc=npcs.find(function(x){return String(x.id)===id;});
-   if(npc&&npc.emCombate&&!miNpcIsInBattle(npc.id)){npc.emCombate=false;restored++;}
-  });
-  if(restored){if(typeof salvarNpcs==="function")salvarNpcs();refreshNpcs();}
-  return 0;
- }
  state.participantes=participants().filter(function(p){return !(p.tipo==="npc"&&wanted.has(String(p.id)));});
+ /* Recupera também flags antigas que ficaram sem participante correspondente. */
+ var recoveredOrphans=0;
+ wanted.forEach(function(id){
+  var npc=npcs.find(function(x){return String(x.id)===id;});
+  if(npc&&npc.emCombate&&!miNpcIsInBattle(npc.id)){
+   var saved=snapshot[npc.id];
+   npc.emCombate=false;
+   if(saved){
+    if(saved.arquivado!==undefined)npc.arquivado=!!saved.arquivado;
+    if(saved.emCena!==undefined)npc.emCena=!npc.arquivado&&!!saved.emCena;
+   }
+   recoveredOrphans++;
+  }
+ });
  var sorted=ordered(),idx=sorted.findIndex(function(p){return p.tipo+":"+p.id===currentKey;});
  state.atual=idx>=0?idx:Math.min(state.atual,Math.max(0,sorted.length-1));
  if(!sorted.length)state.atual=0;
- save();if(typeof salvarNpcs==="function")salvarNpcs();
- render();refreshNpcs();
- notifyMaster(removed.length+" NPC(s) retirado(s) da iniciativa e devolvido(s) ao estado anterior.");
- return removed.length;
+ if(removed.length||recoveredOrphans){
+  save();if(typeof salvarNpcs==="function")salvarNpcs();
+  render();refreshNpcs();
+  notifyMaster((removed.length+recoveredOrphans)+" NPC(s) retirado(s) da iniciativa/estado preso e devolvido(s) ao estado anterior.");
+ }
+ return removed.length+recoveredOrphans;
 }
 window.MI_COMBAT_API={
  isNpcInBattle:miNpcIsInBattle,
