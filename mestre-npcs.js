@@ -271,8 +271,8 @@ function bulkStatus(action){
  var changed=0,blocked=0;
  selected.forEach(function(npc){
   if(npc.emCombate){blocked++;return;}
-  if(action==="scene"){npc.emCena=true;npc.arquivado=false;changed++;}
-  else if(action==="session"&&(npc.arquivado||npc.emCena)){npc.emCena=false;npc.arquivado=false;changed++;}
+  if(action==="scene"&&(!npc.emCena||npc.arquivado)){npc.emCena=true;npc.arquivado=false;changed++;}
+  else if(action==="session"&&npc.arquivado){npc.emCena=false;npc.arquivado=false;changed++;}
   else if(action==="archive"&&!npc.arquivado){npc.emCena=false;npc.arquivado=true;changed++;}
  });
  if(!changed){notify("Nenhum NPC precisava dessa alteração.", "info");return;}
