@@ -36,7 +36,7 @@ body{
 #app{max-width:1840px;margin:0 auto}
 #app>header{
   position:sticky;top:0;z-index:50;
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;
   align-items:center;gap:10px 13px;
   margin:0 0 18px;padding:11px clamp(14px,2vw,28px);
   border:1px solid var(--mi-line);border-top:0;border-radius:0 0 16px 16px;
@@ -406,14 +406,14 @@ dialog::backdrop{background:rgba(3,6,9,.78);backdrop-filter:blur(5px)}
 }
 @media(max-width:620px){
   #app>header{
-    grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-rows:auto auto;gap:8px;padding:9px 11px;
+    grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:8px;padding:9px 11px;
   }
   #app>header>a{grid-row:1;grid-column:1;width:39px;height:39px}
-  #app>header h1{grid-row:1;grid-column:2/4;font-size:16px}
+  #app>header h1{grid-row:1;grid-column:2/5;font-size:16px}
   #app>header #abrir-npcs{grid-row:2;grid-column:1}
-  #app>header #btn-lock{grid-row:2;grid-column:2}
-  #app>header #sair{grid-row:2;grid-column:3}
+  #app>header #btn-start-combat{grid-row:2;grid-column:2}
+  #app>header #btn-lock{grid-row:2;grid-column:3}
+  #app>header #sair{grid-row:2;grid-column:4}
   #app>header button{width:100%;min-height:38px;padding:7px 6px;font-size:11px}
   #app>main{gap:12px;padding:0 11px 22px}
   .workspace{gap:12px}
@@ -509,3 +509,16 @@ body[data-visual-preview="true"]::after{
 #app .npc-combat-card{
   background:linear-gradient(155deg,#1d2932 0%,#141d24 76%);
 }
+
+#app>header #btn-start-combat{border-color:rgba(173,70,81,.62);background:linear-gradient(135deg,rgba(173,70,81,.26),rgba(73,35,43,.48));color:#f2c1c4}
+#app>header #btn-start-combat:hover{border-color:#d36b75;background:rgba(173,70,81,.30)}
+#app>header #btn-start-combat.is-active{border-color:rgba(196,163,107,.62);background:rgba(196,163,107,.15);color:#ead6aa}
+.npc-cloud-status{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:5px 9px;border:1px solid var(--mi-line);border-radius:20px;background:#111920;color:var(--mi-muted);font-size:11px;font-weight:700}
+.npc-cloud-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#87939c;flex:0 0 7px}
+.npc-cloud-status.is-syncing{color:#e4c98e;border-color:#92784966}
+.npc-cloud-status.is-syncing:before{background:#d6b56e;box-shadow:0 0 8px #d6b56e88}
+.npc-cloud-status.is-synced{color:#a9d9b9;border-color:#56876b77}
+.npc-cloud-status.is-synced:before{background:#70b18b;box-shadow:0 0 8px #70b18b88}
+.npc-cloud-status.is-error{color:#f1b3b8;border-color:#9f4e5866}
+.npc-cloud-status.is-error:before{background:#d65d68;box-shadow:0 0 8px #d65d6888}
+@media(max-width:620px){#app>header #btn-start-combat{font-size:10px;min-width:0;padding:7px 5px}.npc-cloud-status{max-width:calc(100vw - 78px);white-space:normal;line-height:1.35}}
