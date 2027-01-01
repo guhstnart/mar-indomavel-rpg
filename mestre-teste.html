@@ -1038,7 +1038,14 @@ function iniciarEscutaFichas(){
     });
     fichasSnapshotCache.forEach((value,id)=>{if(!presentes.has(id)){fichasSnapshotCache.delete(id);dadosJogadoresMudaram=true;rolagensMudaram=true;}});
     window.MI_PLAYER_DATA = jogadores;
-    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", ids.length===0 ? "Nenhuma ficha de jogador sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
+    const containerFichas=$("fichas");
+    if(cartoes.length){
+      const atuais=Array.from(containerFichas.children);
+      if(atuais.length!==cartoes.length||atuais.some((node,index)=>node!==cartoes[index]))containerFichas.replaceChildren(...cartoes);
+    }else{
+      const mensagem=ids.length===0 ? "Nenhuma ficha de jogador sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.";
+      if(containerFichas.children.length!==1||containerFichas.firstElementChild?.textContent!==mensagem)containerFichas.replaceChildren(el("p",mensagem));
+    }
     if (dadosJogadoresMudaram) document.dispatchEvent(new Event("mi:fichas-atualizadas"));
     if (rolagensMudaram) mural();
   }, erro => {
