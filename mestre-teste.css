@@ -495,3 +495,17 @@ body[data-visual-preview="true"]::after{
 @media(max-width:620px){
   body[data-visual-preview="true"]::after{left:8px;bottom:8px;font-size:9px;padding:6px 8px}
 }
+
+
+/* Refinamento 2: superfícies coerentes entre painel, combate e NPCs. */
+#app .workspace>.painel,
+#app .gm-sidebar>.painel{
+  background:linear-gradient(145deg,rgba(25,36,45,.98),rgba(17,25,32,.98));
+}
+#app .battle-panel{
+  background:linear-gradient(145deg,#192630,#111920);
+  border-color:#354450;
+}
+#app .npc-combat-card{
+  background:linear-gradient(155deg,#1d2932 0%,#141d24 76%);
+}
