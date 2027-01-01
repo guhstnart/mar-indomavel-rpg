@@ -68,3 +68,37 @@ body::after{content:"";position:fixed;inset:0;z-index:99;background:#0b4a78;poin
 @media(prefers-reduced-motion:reduce){body::after{animation:none;display:none}}
 
 footer small{display:block;margin-top:.1rem;font-size:.65em;letter-spacing:.12em;opacity:.8}
+
+
+/* Atalho permanente para a Mesa do Mestre no canto superior direito do lobby. */
+.master-portal{
+  position:fixed;top:calc(clamp(.75rem,2vw,1.4rem) - 6px);right:clamp(.75rem,2vw,1.4rem);z-index:45;
+  display:grid;place-items:center;width:4.35rem;height:4.35rem;padding:.42rem;
+  border:1.5px solid #e4bd68;border-radius:17px;
+  background:linear-gradient(155deg,rgba(8,58,88,.96),rgba(4,29,54,.97));
+  box-shadow:0 5px 18px rgba(1,20,38,.45),inset 0 1px rgba(255,255,255,.16),0 0 0 3px rgba(4,29,54,.28);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.master-portal img{display:block;width:120%;height:120%;object-fit:contain;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s ease}
+.master-portal:hover,.master-portal:focus-visible{
+  transform:translateY(-2px);border-color:#ffe3a1;
+  box-shadow:0 8px 22px rgba(1,20,38,.55),0 0 0 3px rgba(217,170,79,.22),0 0 18px rgba(242,190,87,.25);
+  filter:brightness(1.08);
+}
+.master-portal:hover img{transform:rotate(-5deg) scale(1.06)}
+.master-portal:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.master-portal:after{
+  content:"Mesa do Mestre";position:absolute;top:calc(100% + 9px);right:0;
+  padding:.38rem .68rem;border:1px solid #d9aa4f;border-radius:7px;
+  background:rgba(4,29,54,.96);color:#f8e6bf;
+  font:700 .82rem/1.2 "Alegreya",Georgia,serif;white-space:nowrap;
+  opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);transition:opacity .16s ease,transform .16s ease,visibility .16s;
+}
+.master-portal:hover:after,.master-portal:focus-visible:after{opacity:1;visibility:visible;transform:translateY(0)}
+@media(max-width:600px){
+  .master-portal{top:.5rem;right:.7rem;width:3.65rem;height:3.65rem;padding:.35rem;border-radius:14px}
+  .master-portal:after{font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){.master-portal,.master-portal img,.master-portal:after{transition:none}}

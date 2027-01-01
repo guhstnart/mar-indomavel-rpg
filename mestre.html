@@ -5,7 +5,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(circle at 0 100%,#3a0f18,#0c0809 55%);min-height:100vh;color:#f1e9e4;font:14px "Segoe UI",system-ui,sans-serif}
 header,.painel,form{background:#151012e6;border:1px solid #ffffff14;border-radius:12px}
-header{display:flex;align-items:center;gap:14px;margin:12px;padding:10px 18px}header img{height:44px}header .spacer{flex:1}.cor-personagem{appearance:none;-webkit-appearance:none;width:30px;height:30px;min-width:30px;padding:0;border:2px solid #d8b56a;border-radius:50%;overflow:hidden;background:transparent;cursor:pointer;box-shadow:0 0 0 3px #0005;transition:transform .18s,border-color .18s}.cor-personagem:hover{transform:scale(1.08);border-color:#fff}.cor-personagem::-webkit-color-swatch-wrapper{padding:0}.cor-personagem::-webkit-color-swatch{border:0;border-radius:50%}.cor-personagem::-moz-color-swatch{border:0;border-radius:50%}h1{font-size:20px;margin:0;flex:1}
+header{display:flex;align-items:center;gap:14px;margin:12px;padding:10px 18px}header img{height:54px}header .spacer{flex:1}.cor-personagem{appearance:none;-webkit-appearance:none;width:30px;height:30px;min-width:30px;padding:0;border:2px solid #d8b56a;border-radius:50%;overflow:hidden;background:transparent;cursor:pointer;box-shadow:0 0 0 3px #0005;transition:transform .18s,border-color .18s}.cor-personagem:hover{transform:scale(1.08);border-color:#fff}.cor-personagem::-webkit-color-swatch-wrapper{padding:0}.cor-personagem::-webkit-color-swatch{border:0;border-radius:50%}.cor-personagem::-moz-color-swatch{border:0;border-radius:50%}h1{font-size:20px;margin:0;flex:1}
 button,input,a.btn{font:inherit;color:inherit;background:#221a1d;border:1px solid #ffffff1f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none}
 .forte{background:#7a1f2a;border-color:#e0404f}
 form{max-width:340px;margin:12vh auto;padding:24px;display:grid;gap:10px}
@@ -633,14 +633,17 @@ main{gap:14px}
 @media(max-width:390px){.npc-manager-bulkbar{padding:8px}.npc-bulk-actions{gap:5px}.npc-bulk-button{padding:6px 7px;font-size:10px}}
 
 </style>
+<link rel="stylesheet" href="mestre.css?v=1">
 </head><body>
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
-<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs" type="button">NPCs</button><button id="btn-lock" type="button" title="Bloquear a Mesa e exigir nova senha">Bloquear</button><button id="sair" type="button">Sair</button></header>
+<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs" type="button">NPCs</button><button id="btn-start-combat" type="button" class="header-combat-start" title="Preparar e iniciar um combate">⚔ Iniciar combate</button><button id="btn-lock" type="button" title="Bloquear a Mesa e exigir nova senha">Bloquear</button><button id="sair" type="button">Sair</button></header>
 <main><div class="workspace"><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><div class="section-heading"><div><h2>Jogadores</h2><p class="section-subtitle">Fichas conectadas à mesa.</p></div></div><div id="fichas">Carregando…</div></section><section class="painel npc-stage"><div class="section-heading"><div><h2>NPCs em cena</h2><p class="section-subtitle">Organize aliados, inimigos e personagens neutros durante o combate.</p></div><button class="forte" id="novo-npc-combate" type="button">＋ Criar NPC</button></div><div class="npc-toolbar">
-  <label class="npc-filter-search">Pesquisar por nome<input id="npc-search" type="search" placeholder="Digite o nome do NPC..." autocomplete="off"></label>
+  <label class="npc-filter-search">Pesquisar NPCs<input id="npc-search" type="search" placeholder="Nome, função, espécie, hierarquia..." autocomplete="off"></label>
   <label>Relação<select id="npc-filter-relation"><option value="todos">Todas</option><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option><option value="neutro">Neutros</option></select></label>
   <label>Natureza<select id="npc-filter-nature"><option value="todas">Todas</option><option value="humanoide">Humanoides</option><option value="criatura">Criaturas</option><option value="nao-definido">Não definida</option></select></label>
+  <label>Hierarquia de combate<select id="npc-filter-combat-hierarchy"><option value="todas">Todas as ameaças</option><option value="figurante">Figurante</option><option value="lacaio">Lacaio (Minion)</option><option value="comum">Comum (Soldado)</option><option value="elite">Elite (Veterano)</option><option value="subchefe">Sub-chefe (Tenente / Mini-Boss)</option><option value="chefe">Chefe (Boss)</option><option value="calamidade">Calamidade (Lendário / World Boss)</option></select></label>
+  <label>Hierarquia narrativa<select id="npc-filter-narrative-hierarchy"><option value="todas">Todos os papéis</option><option value="servico">Serviço (Mercador / Ferreiro)</option><option value="contato">Contato (Informante / Contratante)</option><option value="apoio">Apoio (Escudeiro / Mascote)</option><option value="parceiro">Parceiro (Aliado)</option><option value="patrono">Patrono (Mentor)</option><option value="rival">Rival (Nêmesis)</option><option value="antagonista">Antagonista (Vilão Principal / BBEG)</option></select></label>
   <label>Origem<input id="npc-filter-origin" type="search" placeholder="Ex.: Ilha Carvalho" autocomplete="off"></label>
   <div class="npc-filter-footer"><span id="npc-count" aria-live="polite">0 NPCs</span><button type="button" id="npc-filter-clear" class="npc-quiet-button">Limpar filtros</button></div>
 </div><div id="npc-state-overview" class="npc-state-overview" aria-label="Resumo dos estados dos NPCs">
@@ -659,7 +662,7 @@ main{gap:14px}
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
 <dialog id="detalhe"></dialog><dialog id="npcs-dialog" class="npc-manager">
   <div class="npc-manager-head">
-    <div><span class="rotulo">Compêndio da mesa</span><h2>Gerenciar NPCs</h2><p>Os NPCs ficam salvos apenas neste computador.</p></div>
+    <div><span class="rotulo">Compêndio da mesa</span><h2>Gerenciar NPCs</h2><p>Biblioteca sincronizada entre computadores pela conta do Mestre.</p><span id="npc-cloud-status" class="npc-cloud-status is-syncing" role="status" aria-live="polite">Aguardando conexão com a nuvem…</span></div>
     <button type="button" id="npc-fechar" aria-label="Fechar">✕</button>
   </div>
   <section class="npc-manager-folders" aria-label="Pastas de NPCs">
@@ -681,7 +684,7 @@ main{gap:14px}
       <div class="npc-editor-heading"><div><span class="rotulo">Ficha de personagem</span><h3 id="npc-titulo">Novo NPC</h3></div><div class="npc-editor-heading-actions"><span class="npc-local-chip">Salvo localmente</span><button type="button" id="npc-editor-close" aria-label="Fechar ficha">✕</button></div></div>
       <form id="npc-form" class="npc-form">
         <input id="npc-id" type="hidden">
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-identification-section">
           <h4>Identificação</h4>
           <div class="npc-identity-photo">
             <div class="npc-avatar-preview" id="npc-avatar-preview-box"><span id="npc-avatar-fallback">♟</span><img id="npc-avatar-preview" alt="Prévia do NPC" hidden></div>
@@ -698,7 +701,45 @@ main{gap:14px}
             <label>Relação com os jogadores<select id="npc-relacao"><option value="neutro">Neutro</option><option value="aliado">Aliado</option><option value="inimigo">Inimigo</option></select></label>
           </div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-hierarchy-section">
+          <h4>Hierarquia do NPC</h4>
+          <div class="npc-fields">
+            <label>Hierarquia de Combate (Ameaças)
+              <select id="npc-hierarchy-combat">
+                <option value="">Não definida</option><option value="figurante">Figurante</option><option value="lacaio">Lacaio (Minion)</option><option value="comum">Comum (Soldado)</option><option value="elite">Elite (Veterano)</option><option value="subchefe">Sub-chefe (Tenente / Mini-Boss)</option><option value="chefe">Chefe (Boss)</option><option value="calamidade">Calamidade (Lendário / World Boss)</option>
+              </select>
+            </label>
+            <label>Hierarquia Narrativa (Aliados e História)
+              <select id="npc-hierarchy-narrative">
+                <option value="">Não definida</option><option value="servico">Serviço (Mercador / Ferreiro)</option><option value="contato">Contato (Informante / Contratante)</option><option value="apoio">Apoio (Escudeiro / Mascote)</option><option value="parceiro">Parceiro (Aliado)</option><option value="patrono">Patrono (Mentor)</option><option value="rival">Rival (Nêmesis)</option><option value="antagonista">Antagonista (Vilão Principal / BBEG)</option>
+              </select>
+            </label>
+          </div>
+          <p class="npc-help">As duas classificações são opcionais e independentes. Elas organizam o NPC, mas não alteram automaticamente vida, dano, turnos ou habilidades.</p>
+          <details class="npc-hierarchy-guide"><summary>Consultar as definições das hierarquias</summary>
+            <div class="npc-hierarchy-guide-grid">
+              <section><strong>Hierarquia de Combate (Ameaças)</strong><ul>
+                <li><b>Figurante:</b> compõe o cenário; não precisa de nome nem ficha e cai com qualquer golpe.</li>
+                <li><b>Lacaio (Minion):</b> inimigo fraco usado em bandos; cai com 1 de dano ou um único acerto.</li>
+                <li><b>Comum (Soldado):</b> inimigo padrão, com ficha básica e habilidades simples.</li>
+                <li><b>Elite (Veterano):</b> oponente mais perigoso, com mais vida e uma habilidade especial ou equipamento melhor.</li>
+                <li><b>Sub-chefe (Tenente / Mini-Boss):</b> líder de esquadrão ou guardião de uma sala; exige estratégia.</li>
+                <li><b>Chefe (Boss):</b> grande obstáculo de masmorra ou arco, com ficha completa, fases ou ações extras.</li>
+                <li><b>Calamidade (Lendário / World Boss):</b> entidade colossal que exige rituais, fraquezas específicas ou fuga.</li>
+              </ul></section>
+              <section><strong>Hierarquia Narrativa (Aliados e História)</strong><ul>
+                <li><b>Serviço:</b> mercador, ferreiro ou NPC funcional que vende itens, cura ou passa boatos.</li>
+                <li><b>Contato:</b> informante ou contratante que entrega missões, pistas e movimenta investigações.</li>
+                <li><b>Apoio:</b> escudeiro ou mascote que ajuda em viagens, testes ou bônus simples.</li>
+                <li><b>Parceiro:</b> aliado que luta ao lado do grupo com ficha simplificada.</li>
+                <li><b>Patrono:</b> mentor que treina, financia ou protege, mas raramente luta junto.</li>
+                <li><b>Rival:</b> nêmesis ou competidor recorrente que cresce junto com os jogadores.</li>
+                <li><b>Antagonista:</b> vilão principal, cérebro por trás dos problemas da campanha.</li>
+              </ul></section>
+            </div>
+          </details>
+        </div>
+        <div class="npc-form-section" id="npc-resources-section">
           <h4>Combate e recursos</h4>
           <div class="npc-fields npc-resource-fields">
             <label>Classe de armadura<input id="npc-ca" type="number" min="0" step="1" value="10"></label>
@@ -709,7 +750,7 @@ main{gap:14px}
           </div>
           <p class="npc-help">Os valores atuais também podem ser ajustados diretamente nos cartões de combate, sem abrir esta ficha.</p>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-attributes-section">
           <h4>Atributos</h4>
           <div class="npc-fields npc-attribute-fields">
             <label class="npc-attribute-field">Força<input id="npc-forca" type="number" value="10"><small id="npc-bonus-forca" class="npc-bonus-live">Bônus: +0</small></label>
@@ -720,11 +761,11 @@ main{gap:14px}
             <label class="npc-attribute-field">Presença<input id="npc-presenca" type="number" value="10"><small id="npc-bonus-presenca" class="npc-bonus-live">Bônus: +0</small></label>
           </div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-skills-section">
           <div class="npc-side-heading"><div><h4>Habilidades e técnicas</h4><p class="npc-help">Cadastre ataques, passivas, reações ou qualquer habilidade especial.</p></div><button type="button" id="npc-skill-add">＋ Adicionar</button></div>
           <div id="npc-skills-list" class="npc-skill-editor-list"></div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-additional-section">
           <h4>Informações adicionais</h4>
           <div class="npc-fields">
             <label class="wide">História / lore<textarea id="npc-lore" placeholder="História, motivações e informações importantes..."></textarea></label>
@@ -804,7 +845,75 @@ let coresPersonagens=(()=>{try{return JSON.parse(localStorage.getItem(CORES_KEY)
 window.MI_PLAYER_COLORS=coresPersonagens;
 let npcs=(()=>{try{const v=JSON.parse(localStorage.getItem(NPC_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
 const salvarCores=()=>localStorage.setItem(CORES_KEY,JSON.stringify(coresPersonagens));
-const salvarNpcs=()=>{try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));return true;}catch(err){alert("Não foi possível salvar os NPCs neste navegador. O armazenamento local pode estar cheio; tente usar imagens menores.");return false;}};
+
+const NPC_CLOUD_PREFIX="mi_npc_item_",NPC_CLOUD_FOLDERS_ID="mi_npc_folders_v1";
+let npcCloudReady=false,npcCloudApplying=false,npcCloudTimer=null,npcCloudRemote=new Map(),npcCloudDirty=new Set(),npcCloudDeleted=new Set();
+let npcCloudFoldersRemote=[],npcCloudFoldersDirty=false,npcCloudRemoteSignature="",npcCloudFoldersSignature="__missing__";
+function isNpcCloudDocId(id){return id===NPC_CLOUD_FOLDERS_ID||String(id||"").startsWith(NPC_CLOUD_PREFIX);}
+function npcCloudDocId(id){return NPC_CLOUD_PREFIX+encodeURIComponent(String(id));}
+function npcCloudSafeNpc(npc){return JSON.parse(JSON.stringify(Object.assign({},npc,{emCombate:false})));}
+// Firestore pode devolver mapas com as chaves em ordem diferente da ordem local.
+// A assinatura canônica evita falsos "dados alterados" e redesenhos sem necessidade.
+function npcCloudCanonical(value){
+ if(Array.isArray(value))return value.map(npcCloudCanonical);
+ if(value&&typeof value==="object"){const sorted={};Object.keys(value).sort().forEach(key=>{if(value[key]!==undefined)sorted[key]=npcCloudCanonical(value[key]);});return sorted;}
+ return value;
+}
+function npcCloudStableSignature(value){return JSON.stringify(npcCloudCanonical(value));}
+function npcCloudNpcSignature(npc){return npcCloudStableSignature(npcCloudSafeNpc(npc));}
+function npcCloudFolderSignature(folders){return npcCloudStableSignature(folders);}
+function npcCloudGetFolders(){return window.MI_NPC_LIBRARY_API?.getFolders?.()||[];}
+function setNpcCloudStatus(state,message){const node=$("npc-cloud-status");if(node){node.className="npc-cloud-status is-"+state;node.textContent=message;}}
+function persistNpcCloudLocally(){npcCloudApplying=true;try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));}catch(error){console.warn("Falha ao gravar cópia local da biblioteca recebida da nuvem.",error);}finally{npcCloudApplying=false;}}
+function scanNpcCloudDirty(){
+ const local=new Map(npcs.map(npc=>[String(npc.id),npc]));
+ local.forEach((npc,id)=>{const remote=npcCloudRemote.get(id);if(!remote||npcCloudNpcSignature(npc)!==npcCloudNpcSignature(remote)){npcCloudDirty.add(id);npcCloudDeleted.delete(id);}});
+ npcCloudRemote.forEach((npc,id)=>{if(!local.has(id)){npcCloudDeleted.add(id);npcCloudDirty.delete(id);}});
+}
+function queueNpcCloudSave(kind){
+ if(!npcCloudReady||npcCloudApplying)return;
+ if(kind==="folders")npcCloudFoldersDirty=npcCloudFolderSignature(npcCloudGetFolders())!==npcCloudFoldersSignature;else scanNpcCloudDirty();
+ if(npcCloudTimer)clearTimeout(npcCloudTimer);
+ if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Alterações pendentes · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,1000);}
+ else setNpcCloudStatus("synced","Sincronizado entre computadores");
+}
+window.miQueueNpcCloudSave=queueNpcCloudSave;
+async function flushNpcCloud(){
+ if(!npcCloudReady||npcCloudApplying)return;npcCloudTimer=null;
+ if(!auth.currentUser||auth.currentUser.email!=="mestre@marindomavel.com"){setNpcCloudStatus("error","Sem sessão do Mestre · cópia local preservada");return;}
+ scanNpcCloudDirty();
+ const operations=[],sentNpc=new Map(),sentDeleted=new Set();
+ npcCloudDirty.forEach(id=>{const npc=npcs.find(item=>String(item.id)===id);if(npc){const payload=npcCloudSafeNpc(npc);sentNpc.set(id,payload);operations.push({type:"set",id,data:{miTipo:"npc",npc:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}});}});
+ npcCloudDeleted.forEach(id=>{if(!npcs.some(item=>String(item.id)===id)){sentDeleted.add(id);operations.push({type:"delete",id});}});
+ let sentFolders=null;
+ if(npcCloudFoldersDirty){sentFolders=npcCloudGetFolders().map(f=>({id:String(f.id),nome:String(f.nome),cor:String(f.cor||"#a7834b")}));operations.push({type:"folders",data:{miTipo:"npc-folders",pastas:sentFolders,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}});}
+ if(!operations.length){setNpcCloudStatus("synced","Sincronizado entre computadores");return;}
+ try{
+  const collection=firebase.firestore().collection("fichas");
+  for(let offset=0;offset<operations.length;offset+=400){const batch=firebase.firestore().batch();operations.slice(offset,offset+400).forEach(op=>{if(op.type==="set")batch.set(collection.doc(npcCloudDocId(op.id)),op.data);else if(op.type==="delete")batch.delete(collection.doc(npcCloudDocId(op.id)));else batch.set(collection.doc(NPC_CLOUD_FOLDERS_ID),op.data);});await batch.commit();}
+  sentNpc.forEach((npc,id)=>{npcCloudRemote.set(id,npc);if(npcs.some(item=>String(item.id)===id&&npcCloudNpcSignature(item)===npcCloudNpcSignature(npc)))npcCloudDirty.delete(id);});
+  sentDeleted.forEach(id=>{npcCloudRemote.delete(id);npcCloudDeleted.delete(id);});
+  if(sentFolders){npcCloudFoldersRemote=sentFolders;npcCloudFoldersSignature=npcCloudFolderSignature(sentFolders);if(npcCloudFolderSignature(npcCloudGetFolders())===npcCloudFoldersSignature)npcCloudFoldersDirty=false;}
+  npcCloudRemoteSignature=JSON.stringify(Array.from(npcCloudRemote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)]));
+  if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Há novas alterações · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,500);}
+  else setNpcCloudStatus("synced","Sincronizado entre computadores");
+ }catch(error){console.error("Falha ao sincronizar a biblioteca de NPCs:",error);setNpcCloudStatus("error","Falha na nuvem · NPCs continuam salvos neste computador");window.mostrarAvisoMesa?.("Não foi possível sincronizar a biblioteca de NPCs. As alterações continuam salvas neste computador. Verifique a conexão e as permissões do Firestore.","info");}
+}
+function applyNpcCloudSnapshot(docs){
+ const remote=new Map();let foldersFound=false,remoteFolders=[];
+ docs.forEach(doc=>{const data=doc.data()||{};if(doc.id===NPC_CLOUD_FOLDERS_ID){foldersFound=true;remoteFolders=Array.isArray(data.pastas)?data.pastas.filter(f=>f&&f.id&&f.nome).map(f=>({id:String(f.id),nome:String(f.nome),cor:/^#[0-9a-f]{6}$/i.test(f.cor||"")?f.cor:"#a7834b"})):[];}else if(doc.id.startsWith(NPC_CLOUD_PREFIX)&&data.miTipo==="npc"&&data.npc&&data.npc.id)remote.set(String(data.npc.id),data.npc);});
+ const remoteSig=JSON.stringify(Array.from(remote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)])),folderSig=foldersFound?npcCloudFolderSignature(remoteFolders):"__missing__",first=!npcCloudReady;
+ if(!first&&remoteSig===npcCloudRemoteSignature&&folderSig===npcCloudFoldersSignature)return;
+ const localById=new Map(npcs.map(npc=>[String(npc.id),npc])),merged=[];
+ remote.forEach((cloudNpc,id)=>{const local=localById.get(id);if(npcCloudDirty.has(id)&&local)merged.push(local);else merged.push(normalizarNpc(Object.assign({},cloudNpc,{emCombate:!!(local&&local.emCombate)}),merged.length));});
+ localById.forEach((local,id)=>{if(!remote.has(id)&&(first||npcCloudDirty.has(id)||local.emCombate)&&!npcCloudDeleted.has(id))merged.push(local);});
+ npcs=merged;npcCloudRemote=remote;npcCloudRemoteSignature=remoteSig;npcCloudFoldersRemote=remoteFolders;npcCloudFoldersSignature=folderSig;
+ if(window.MI_NPC_LIBRARY_API?.applyFoldersFromCloud){if(first){const union=remoteFolders.slice();npcCloudGetFolders().forEach(f=>{if(!union.some(x=>x.id===f.id))union.push(f);});window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(union);npcCloudFoldersDirty=npcCloudFolderSignature(union)!==npcCloudFolderSignature(remoteFolders);}else if(!npcCloudFoldersDirty)window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(foldersFound?remoteFolders:[]);}
+ npcCloudReady=true;persistNpcCloudLocally();scanNpcCloudDirty();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.MI_COMBAT_API?.refreshNpcCards?.();
+ if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Mesclando biblioteca · sincronizando…");if(npcCloudTimer)clearTimeout(npcCloudTimer);npcCloudTimer=setTimeout(flushNpcCloud,550);}else setNpcCloudStatus("synced","Sincronizado entre computadores");
+}
+
+const salvarNpcs=()=>{try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));queueNpcCloudSave("npcs");return true;}catch(err){alert("Não foi possível salvar os NPCs neste navegador. O armazenamento local pode estar cheio; tente usar imagens menores.");return false;}};
 window.registrarRolagem = texto => {
   const geral = $("geral").checked, t = Date.now();
   minhas.push({ t, quem: `👑 Mestre (${geral ? "mesa" : "secreta"})`, texto }); mural();
@@ -856,8 +965,11 @@ function cartao(id, f) {
   const c = el("article", "", "ficha"), topo = el("div", "", "topo"), attr = el("div", "", "attr");
   const ca = el("div", "CA", "selo"); ca.append(el("b", f.ca));
   const nome=el("h2",f.name||id),nameLine=el("div","","ficha-name-line"),logo=document.createElement("img");logo.src="SimboloRpg2.png";logo.alt="";logo.title="Jogador";nameLine.append(logo,nome);const cor=el("input","","cor-personagem");cor.type="color";cor.value=coresPersonagens[id]||"#e0b35a";cor.title="Cor de destaque deste jogador";
-  const aplicarCor=()=>{const value=cor.value;coresPersonagens[id]=value;window.MI_PLAYER_COLORS[id]=value;salvarCores();nome.style.color=value;nome.style.textShadow="0 0 13px "+value+"88";c.style.setProperty("--player-accent",value);c.classList.add("player-coloured");window.dispatchEvent(new CustomEvent("mi:player-color-changed",{detail:{id,color:value}}));mural();};
-  aplicarCor();cor.oninput=aplicarCor;topo.append(nameLine,cor,ca);
+  const pintarCor=(value)=>{nome.style.color=value;nome.style.textShadow="0 0 13px "+value+"88";c.style.setProperty("--player-accent",value);c.classList.add("player-coloured");};
+  pintarCor(cor.value);
+  cor.oninput=()=>pintarCor(cor.value);
+  cor.onchange=()=>{const value=cor.value;coresPersonagens[id]=value;window.MI_PLAYER_COLORS[id]=value;salvarCores();pintarCor(value);window.dispatchEvent(new CustomEvent("mi:player-color-changed",{detail:{id,color:value}}));mural();};
+  c.dataset.fichaId=id;topo.append(nameLine,cor,ca);
   const barra = (rotulo, atual, max, tipo) => {
     const [titulo, b] = recurso(rotulo, atual, max, tipo), linha = el("div", "", "linha"), caixa = el("div");
     titulo.textContent = "";
@@ -893,33 +1005,61 @@ function cartao(id, f) {
   };
   $("dados").append(b);
 });
+const fichasSnapshotCache = new Map();
 function iniciarEscutaFichas(){
   parar?.(); parar = null;
   $("fichas").replaceChildren(el("p", "Conectando às fichas..."));
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
-    // Um documento inválido não pode interromper o carregamento das outras fichas.
-    deles = []; ids = todas.docs.map(d => d.id);
-    const cartoes = [], jogadores = [];
+    // Metadados de combate também chegam por este listener. Só remontamos cartões
+    // quando o JSON da ficha muda; rolagens e metadados seguem caminhos separados.
+    deles = [];
+    ids = todas.docs.filter(d=>!isNpcCloudDocId(d.id)).map(d => d.id);
+    applyNpcCloudSnapshot(todas.docs.filter(d=>isNpcCloudDocId(d.id)));
+    const cartoes = [], jogadores = [], presentes = new Set();
+    let dadosJogadoresMudaram = false, rolagensMudaram = false;
     todas.forEach(d => {
+      if(isNpcCloudDocId(d.id))return;
+      presentes.add(d.id);
       try {
         const dados = d.data() || {};
         const raw = dados.json;
+        const jsonSignature = typeof raw === "string" ? raw : JSON.stringify(raw ?? null);
+        const rollData = Array.isArray(dados.rolagens) ? dados.rolagens : [];
+        const rollsSignature = JSON.stringify(rollData);
+        const anterior = fichasSnapshotCache.get(d.id);
         const f = typeof raw === "string" ? JSON.parse(raw || "null") : (raw && typeof raw === "object" ? raw : null);
-        (Array.isArray(dados.rolagens) ? dados.rolagens : []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
+        if (!anterior || anterior.jsonSignature !== jsonSignature) dadosJogadoresMudaram = true;
+        if (!anterior || anterior.rollsSignature !== rollsSignature) rolagensMudaram = true;
         if (f && typeof f === "object") {
-          cartoes.push(cartao(d.id, f));
+          let card = anterior && anterior.jsonSignature === jsonSignature ? anterior.card : null;
+          if (!card) card = cartao(d.id, f);
+          cartoes.push(card);
           jogadores.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{},condicoes:Array.isArray(f.condicoes)?f.condicoes:[],hpAtual:f.hpAtual,hpMax:f.hpMax,stAtual:f.stAtual,stMax:f.stMax});
+          rollData.forEach(r => deles.push({ ...r, quem: f.name || d.id, personagemId:d.id }));
+          fichasSnapshotCache.set(d.id,{jsonSignature,rollsSignature,card});
+        } else {
+          fichasSnapshotCache.delete(d.id);
+          if(anterior)dadosJogadoresMudaram = true;
         }
       } catch (erroFicha) {
         console.error("Não foi possível montar a ficha "+d.id, erroFicha);
       }
     });
+    fichasSnapshotCache.forEach((value,id)=>{if(!presentes.has(id)){fichasSnapshotCache.delete(id);dadosJogadoresMudaram=true;rolagensMudaram=true;}});
     window.MI_PLAYER_DATA = jogadores;
-    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", todas.empty ? "Nenhuma ficha sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
-    document.dispatchEvent(new Event("mi:fichas-atualizadas"));
-    mural();
+    const containerFichas=$("fichas");
+    if(cartoes.length){
+      const atuais=Array.from(containerFichas.children);
+      if(atuais.length!==cartoes.length||atuais.some((node,index)=>node!==cartoes[index]))containerFichas.replaceChildren(...cartoes);
+    }else{
+      const mensagem=ids.length===0 ? "Nenhuma ficha de jogador sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.";
+      if(containerFichas.children.length!==1||containerFichas.firstElementChild?.textContent!==mensagem)containerFichas.replaceChildren(el("p",mensagem));
+    }
+    if (dadosJogadoresMudaram) document.dispatchEvent(new Event("mi:fichas-atualizadas"));
+    if (rolagensMudaram) mural();
   }, erro => {
     console.error("Falha ao sincronizar fichas da Mesa do Mestre:", erro);
+    setNpcCloudStatus("error","Falha de conexão com a nuvem · cópia local preservada");
     const aviso = el("p", "Não foi possível atualizar as fichas. Verifique a conexão e as permissões do Firestore; as fichas já exibidas foram mantidas.");
     const retry = el("button", "Tentar novamente", "forte");
     retry.type = "button";
@@ -932,14 +1072,40 @@ auth.onAuthStateChanged(user => {
   const ok = user?.email === "mestre@marindomavel.com";
   $("app").hidden = !ok; $("login").hidden = ok;
   parar?.(); parar = null;
-  if (!ok) return;
+  if (!ok) { npcCloudReady=false; if(npcCloudTimer)clearTimeout(npcCloudTimer); setNpcCloudStatus("error","Entre como Mestre para sincronizar a biblioteca"); return; }
+  setNpcCloudStatus("syncing","Conectando à biblioteca na nuvem…");
   renderNpcsCombate();renderNpcsGuardados();listarNpcs();
-  iniciarEscutaFichas();
+  if(window.MI_NPC_LIBRARY_API)iniciarEscutaFichas();else document.addEventListener("mi:npc-library-ready",function(){if(auth.currentUser?.email==="mestre@marindomavel.com")iniciarEscutaFichas();},{once:true});
 });
 
 
 const npcAttrKeys=["forca","agilidade","vigor","intelecto","percepcao","presenca"];
 const npcAttrLabels={forca:"FOR",agilidade:"AGI",vigor:"VIG",intelecto:"INT",percepcao:"PER",presenca:"PRE"};
+const npcHierarchyCombat={
+ figurante:{label:"Figurante",search:"figurante ambientação cenário pedestre guarda portão"},
+ lacaio:{label:"Lacaio (Minion)",search:"lacaio minion inimigo fraco bando dano acerto"},
+ comum:{label:"Comum (Soldado)",search:"comum soldado inimigo padrão ficha básica"},
+ elite:{label:"Elite (Veterano)",search:"elite veterano mais vida habilidade especial equipamento melhor"},
+ subchefe:{label:"Sub-chefe (Tenente / Mini-Boss)",search:"sub-chefe subchefe tenente mini-boss mini boss líder guardião estratégia"},
+ chefe:{label:"Chefe (Boss)",search:"chefe boss masmorra arco fases ações extras"},
+ calamidade:{label:"Calamidade (Lendário / World Boss)",search:"calamidade lendário lendaria world boss entidade colossal ritual fraqueza fuga"}
+};
+const npcHierarchyNarrative={
+ servico:{label:"Serviço (Mercador / Ferreiro)",search:"serviço servico mercador ferreiro vende itens cura boatos"},
+ contato:{label:"Contato (Informante / Contratante)",search:"contato informante contratante missão missões pistas investigação"},
+ apoio:{label:"Apoio (Escudeiro / Mascote)",search:"apoio escudeiro mascote viagem testes bônus bonus"},
+ parceiro:{label:"Parceiro (Aliado)",search:"parceiro aliado luta ficha simplificada"},
+ patrono:{label:"Patrono (Mentor)",search:"patrono mentor treina financia protege"},
+ rival:{label:"Rival (Nêmesis)",search:"rival nêmesis nemesis competidor inimigo pessoal"},
+ antagonista:{label:"Antagonista (Vilão Principal / BBEG)",search:"antagonista vilão principal bbeg cérebro campanha"}
+};
+function npcHierarchySearchText(n){
+ const combat=npcHierarchyCombat[n.hierarquiaCombate]||null,narrative=npcHierarchyNarrative[n.hierarquiaNarrativa]||null;
+ return [n.hierarquiaCombate,combat?.label,combat?.search,n.hierarquiaNarrativa,narrative?.label,narrative?.search].filter(Boolean).join(" ");
+}
+function npcSearchText(n){
+ return [n.nome,n.especie,n.funcao,n.relacao,n.natureza,n.origem,n.cidade,npcHierarchySearchText(n)].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+}
 const numeric=(v,def=0)=>Number.isFinite(Number(v))?Number(v):def;
 const bonusAtributo=v=>Math.floor((numeric(v,10)-10)/2);
 const formatarBonus=v=>(v>=0?"+":"")+v;
@@ -951,6 +1117,8 @@ function normalizarNpc(n,i){
   return {...dadosAtuais,id:String(dadosAtuais.id||("npc-"+Date.now()+"-"+i)),nome:dadosAtuais.nome||dadosAtuais.name||"NPC sem nome",
     relacao:["aliado","inimigo","neutro"].includes(dadosAtuais.relacao)?dadosAtuais.relacao:"neutro",
     natureza:["humanoide","criatura","nao-definido"].includes(dadosAtuais.natureza)?dadosAtuais.natureza:"nao-definido",
+    hierarquiaCombate:Object.prototype.hasOwnProperty.call(npcHierarchyCombat,dadosAtuais.hierarquiaCombate)?dadosAtuais.hierarquiaCombate:"",
+    hierarquiaNarrativa:Object.prototype.hasOwnProperty.call(npcHierarchyNarrative,dadosAtuais.hierarquiaNarrativa)?dadosAtuais.hierarquiaNarrativa:"",
     emCena:!dadosAtuais.arquivado&&dadosAtuais.emCena!==false,
     emCombate:!!dadosAtuais.emCombate,
     arquivado:!!dadosAtuais.arquivado&&!dadosAtuais.emCombate,
@@ -1072,16 +1240,20 @@ function recursoNpcCompacto(n,tipo,label){
   controls.append(less,quantity,more);box.append(head,track,controls);return box;
 }
 function filtrarNpcs(){
-  const nome=$("npc-search").value.trim().toLocaleLowerCase("pt-BR");
+  const query=$("npc-search").value.trim().toLocaleLowerCase("pt-BR");
   const relacao=$("npc-filter-relation").value,natureza=$("npc-filter-nature").value;
+  const filtroCombate=$("npc-filter-combat-hierarchy").value,filtroNarrativa=$("npc-filter-narrative-hierarchy").value;
   const origem=$("npc-filter-origin").value.trim().toLocaleLowerCase("pt-BR");
   const filtrados=npcs.filter(n=>n.emCena).filter(n=>{
-    const nomeOk=!nome||n.nome.toLocaleLowerCase("pt-BR").includes(nome);
+    const texto=npcSearchText(n);
+    const nomeOk=!query||texto.includes(query);
     const relacaoOk=relacao==="todos"||n.relacao===relacao;
     const naturezaOk=natureza==="todas"||n.natureza===natureza;
+    const combateOk=filtroCombate==="todas"||n.hierarquiaCombate===filtroCombate;
+    const narrativaOk=filtroNarrativa==="todas"||n.hierarquiaNarrativa===filtroNarrativa;
     const origemTexto=(n.origem+" "+(n.cidade||"")).toLocaleLowerCase("pt-BR");
     const origemOk=!origem||origemTexto.includes(origem);
-    return nomeOk&&relacaoOk&&naturezaOk&&origemOk;
+    return nomeOk&&relacaoOk&&naturezaOk&&combateOk&&narrativaOk&&origemOk;
   });
   return filtrados;
 }
@@ -1108,6 +1280,8 @@ function renderNpcsCombate(){
     const rel=el("span",({aliado:"Aliado",inimigo:"Inimigo",neutro:"Neutro"})[n.relacao],"npc-relation "+n.relacao);
     const nature=el("span",({humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Não definida"})[n.natureza]||"Não definida","npc-nature-pill");
     badges.append(rel,nature);
+    if(n.hierarquiaCombate){const level=npcHierarchyCombat[n.hierarquiaCombate];if(level){const pill=el("span","Ameaça · "+level.label.split(" (")[0],"npc-hierarchy-pill threat");pill.title=level.label;badges.append(pill);}}
+    if(n.hierarquiaNarrativa){const role=npcHierarchyNarrative[n.hierarquiaNarrativa];if(role){const pill=el("span","Narrativa · "+role.label.split(" (")[0],"npc-hierarchy-pill narrative");pill.title=role.label;badges.append(pill);}}
     const ca=el("div","","npc-ca");ca.append("CA",el("b",String(n.ca??"—")));top.append(avatar,main,badges,ca);
     const quickVitals=el("div","","npc-card-quick-vitals");
     quickVitals.append(recursoNpcCompacto(n,"hp","❤ Vida"),recursoNpcCompacto(n,"st","⚡ Estamina"));
@@ -1182,12 +1356,12 @@ function renderNpcsGuardados(){
   }));
 }
 function limparFiltrosNpcs(){
-  $("npc-search").value="";$("npc-filter-relation").value="todos";$("npc-filter-nature").value="todas";$("npc-filter-origin").value="";
+  $("npc-search").value="";$("npc-filter-relation").value="todos";$("npc-filter-nature").value="todas";$("npc-filter-combat-hierarchy").value="todas";$("npc-filter-narrative-hierarchy").value="todas";$("npc-filter-origin").value="";
   renderNpcsCombate();
 }
 function limparNpc(emCenaPadrao=false){
   $("npc-form").reset();$("npc-id").value="";
-  $("npc-relacao").value="neutro";$("npc-natureza").value="nao-definido";$("npc-em-cena").value=emCenaPadrao?"cena":"guardado";$("npc-em-cena").disabled=false;
+  $("npc-relacao").value="neutro";$("npc-natureza").value="nao-definido";$("npc-hierarchy-combat").value="";$("npc-hierarchy-narrative").value="";$("npc-em-cena").value=emCenaPadrao?"cena":"guardado";$("npc-em-cena").disabled=false;
   $("npc-ca").value=10;$("npc-hp-atual").value=30;$("npc-hp-max").value=30;$("npc-st-atual").value=20;$("npc-st-max").value=20;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=10);
   npcSkillsDraft=[];npcAvatarDraft="";$("npc-avatar-file").value="";
@@ -1198,7 +1372,7 @@ function preencherEditorNpc(n){
   $("npc-cidade").value=n.cidade||"";$("npc-funcao").value=n.funcao||"";
   const npcNaIniciativa=!!n.emCombate||!!window.MI_COMBAT_API?.isNpcInBattle(n.id);
   $("npc-natureza").value=n.natureza||"nao-definido";$("npc-origem").value=n.origem||"";$("npc-em-cena").value=n.arquivado?"arquivado":(n.emCena?"cena":"guardado");$("npc-em-cena").disabled=npcNaIniciativa;
-  $("npc-relacao").value=n.relacao||"neutro";$("npc-ca").value=n.ca??10;
+  $("npc-relacao").value=n.relacao||"neutro";$("npc-hierarchy-combat").value=n.hierarquiaCombate||"";$("npc-hierarchy-narrative").value=n.hierarquiaNarrativa||"";$("npc-ca").value=n.ca??10;
   $("npc-hp-atual").value=n.hpAtual;$("npc-hp-max").value=n.hpMax;$("npc-st-atual").value=n.stAtual;$("npc-st-max").value=n.stMax;
   npcAttrKeys.forEach(k=>$("npc-"+k).value=n.atributos?.[k]??10);
   $("npc-lore").value=n.lore||"";$("npc-notas").value=n.notas||"";
@@ -1275,6 +1449,8 @@ $("npc-avatar-remove").onclick=()=>{npcAvatarDraft="";$("npc-avatar-file").value
 $("npc-search").addEventListener("input",renderNpcsCombate);
 $("npc-filter-relation").addEventListener("change",renderNpcsCombate);
 $("npc-filter-nature").addEventListener("change",renderNpcsCombate);
+$("npc-filter-combat-hierarchy").addEventListener("change",renderNpcsCombate);
+$("npc-filter-narrative-hierarchy").addEventListener("change",renderNpcsCombate);
 $("npc-filter-origin").addEventListener("input",renderNpcsCombate);
 $("npc-filter-clear").onclick=limparFiltrosNpcs;
 npcAttrKeys.forEach(k=>$("npc-"+k).addEventListener("input",atualizarBonusEditor));
@@ -1287,7 +1463,7 @@ $("npc-form").onsubmit=e=>{
   const n={id:$("npc-id").value||("npc-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
     nome:$("npc-nome").value.trim(),especie:$("npc-especie").value.trim(),cidade:$("npc-cidade").value.trim(),
     origem:$("npc-origem").value.trim(),natureza:$("npc-natureza").value,emCena,emCombate,arquivado,pastas:Array.isArray(existente?.pastas)?[...existente.pastas]:[],funcao:$("npc-funcao").value.trim(),
-    relacao:$("npc-relacao").value,ca:Math.max(0,numeric($("npc-ca").value,10)),
+    relacao:$("npc-relacao").value,hierarquiaCombate:$("npc-hierarchy-combat").value,hierarquiaNarrativa:$("npc-hierarchy-narrative").value,ca:Math.max(0,numeric($("npc-ca").value,10)),
     hpMax,hpAtual:Math.max(0,Math.min(hpMax,numeric($("npc-hp-atual").value,hpMax))),
     stMax,stAtual:Math.max(0,Math.min(stMax,numeric($("npc-st-atual").value,stMax))),
     avatarData:npcAvatarDraft,
@@ -1308,6 +1484,6 @@ $("npc-skill-form").onsubmit=e=>{
 };
 </script><script src="condicoes-presets.js"></script>
 <script src="alpha-dados.js"></script>
-<script src="mestre-combate.js"></script>
-<script src="mestre-npcs.js"></script>
+<script src="mestre-combate.js?v=7"></script>
+<script src="mestre-npcs.js?v=5"></script>
 <script src="mestre-ajustes.js"></script></body></html>
