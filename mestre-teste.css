@@ -522,3 +522,20 @@ body[data-visual-preview="true"]::after{
 .npc-cloud-status.is-error{color:#f1b3b8;border-color:#9f4e5866}
 .npc-cloud-status.is-error:before{background:#d65d68;box-shadow:0 0 8px #d65d6888}
 @media(max-width:620px){#app>header #btn-start-combat{font-size:10px;min-width:0;padding:7px 5px}.npc-cloud-status{max-width:calc(100vw - 78px);white-space:normal;line-height:1.35}}
+
+/* Filtros e etiquetas das hierarquias de NPC. */
+.npc-toolbar{grid-template-columns:minmax(180px,1.35fr) repeat(2,minmax(110px,.8fr)) repeat(2,minmax(150px,1.05fr)) minmax(140px,1fr)}
+.npc-card-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0;max-width:310px}
+.npc-hierarchy-pill{display:inline-flex;align-items:center;max-width:100%;padding:3px 7px;border:1px solid;border-radius:20px;font-size:9px;line-height:1.25;font-weight:750;white-space:normal}
+.npc-hierarchy-pill.threat{color:#ffb2b8;border-color:#a9415277;background:#a9415222}
+.npc-hierarchy-pill.narrative{color:#c9b9f0;border-color:#7960a577;background:#7960a522}
+.npc-hierarchy-guide{margin-top:10px;padding:9px 10px;border:1px solid #ffffff18;border-radius:8px;background:#0002}
+.npc-hierarchy-guide>summary{cursor:pointer;color:#e7ca8e;font-size:11px;font-weight:750}
+.npc-hierarchy-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.npc-hierarchy-guide-grid section{min-width:0}
+.npc-hierarchy-guide-grid strong{display:block;color:#e7ca8e;font-size:11px;margin-bottom:5px}
+.npc-hierarchy-guide-grid ul{margin:0;padding-left:17px;color:#c9bebd;font-size:10px;line-height:1.5}
+.npc-hierarchy-guide-grid li+li{margin-top:4px}
+@media(max-width:1050px){.npc-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.npc-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.npc-filter-search,.npc-toolbar>label:last-of-type{grid-column:1/-1}.npc-hierarchy-guide-grid{grid-template-columns:1fr}.npc-card-badges{justify-content:flex-start;max-width:100%}}
+@media(max-width:390px){.npc-toolbar{grid-template-columns:1fr}.npc-filter-search,.npc-toolbar>label:last-of-type,.npc-filter-footer{grid-column:1}}
