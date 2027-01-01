@@ -21,10 +21,25 @@ function identityMarker(p){
  if(p.tipo==="player"){marker.classList.add("player");marker.title="Jogador";var image=document.createElement("img");image.src="SimboloRpg2.png";image.alt="Jogador";marker.append(image);}
  else{var npc=participantNpc(p),relation=npc&&npc.relacao||"neutro";
   if(relation==="aliado"){marker.classList.add("ally");marker.title="NPC aliado";marker.innerHTML='<svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="10" r="4.2" fill="currentColor" fill-opacity=".16"/><circle cx="23" cy="12" r="3.2" fill="currentColor" fill-opacity=".12"/><path d="M3.5 27c.4-5.1 3-8 7.5-8s7.1 2.9 7.5 8M18 20c4.9-2.2 9.3.5 10.1 5.7"/></svg>';}
-  else if(relation==="inimigo"){marker.classList.add("enemy");marker.title="NPC inimigo · esqueleto pirata";marker.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M5 9.5c2.6-4.3 7-6.2 11.5-6.2s8.9 1.9 11.5 6.2l-3.3 2.2c-4.8-2.2-11.6-2.2-16.4 0L5 9.5Z" fill="#641522" stroke="#d84b60" stroke-width="1.4"/><path d="M24.5 8.3c3.2-.2 5.2.8 6.1 2.4-2.3.3-3.8 1.3-5 3.1" fill="none" stroke="#e65d70" stroke-width="1.7" stroke-linecap="round"/><path d="M16 8.2c-6.2 0-10.5 4.5-10.5 10.1 0 3.7 1.5 6.1 4 7.8v2.1c0 .9.7 1.6 1.6 1.6h9.8c.9 0 1.6-.7 1.6-1.6v-2.1c2.5-1.7 4-4.1 4-7.8C26.5 12.7 22.2 8.2 16 8.2Z" fill="#aa3045" stroke="#ef7582" stroke-width="1.5"/><path d="M9.5 17.1c1.7-1.4 3.8-1.4 5.2.1-.2 2.7-1.6 4-3.3 4-1.8 0-2.8-1.5-1.9-4.1Zm8.3.1c1.4-1.5 3.5-1.5 5.2-.1.9 2.6-.1 4.1-1.9 4.1-1.7 0-3.1-1.3-3.3-4Z" fill="#26080e"/><path d="m16 21.7-1.7 2.6h3.4L16 21.7Z" fill="#26080e"/><path d="M11.5 27.8h9" stroke="#26080e" stroke-width="1.7" stroke-linecap="round"/></svg>';}
+  else if(relation==="inimigo"){marker.classList.add("enemy");marker.title="NPC inimigo · espadas cruzadas";marker.innerHTML='<svg viewBox="0 0 32 32" width="25" height="25" fill="none" aria-hidden="true"><path d="M4 2.5 8.7 4 26.5 21.8 22.7 25.6 5 7.8 4 2.5Z" fill="#c92f48" stroke="#ff7d8d" stroke-width="1.1" stroke-linejoin="round"/><path d="m28 2.5-4.7 1.5L5.5 21.8l3.8 3.8L27 7.8l1-5.3Z" fill="#c92f48" stroke="#ff7d8d" stroke-width="1.1" stroke-linejoin="round"/><path d="m20.4 20.3 7.1 7.1m-3.4-9.9 4.7 4.7M11.6 20.3l-7.1 7.1m3.4-9.9-4.7 4.7" stroke="#ffb5bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 14 4 4" stroke="#7b1428" stroke-width="1.4" stroke-linecap="round"/></svg>';}
   else{marker.classList.add("neutral");marker.title="NPC neutro";marker.innerHTML='<svg viewBox="0 0 32 32" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="10" r="5" fill="currentColor" fill-opacity=".15"/><path d="M5 28c.5-6.3 4.4-9.5 11-9.5S26.5 21.7 27 28"/></svg>';}
  }
  return marker;
+}
+
+function miniResourceBars(p){
+ var source=p.tipo==="npc"?participantNpc(p):player(p.id);if(!source)return null;
+ var wrap=el("div","","battle-mini-vitals");
+ [{key:"hp",label:"Vida",icon:"♥",color:"hp"},{key:"st",label:"Estamina",icon:"⚡",color:"st"}].forEach(function(spec){
+  var current=source[spec.key==="hp"?"hpAtual":"stAtual"],maximum=source[spec.key==="hp"?"hpMax":"stMax"];
+  maximum=n(maximum);current=n(current);if(maximum<=0)return;
+  current=Math.max(0,Math.min(maximum,current));
+  var item=el("span","","battle-mini-vital "+spec.color),icon=el("span",spec.icon,"battle-mini-vital-icon");
+  var track=el("span","","battle-mini-vital-track"),fill=el("i");fill.style.width=(current/maximum*100)+"%";
+  track.append(fill);item.append(icon,track);item.title=spec.label+": "+current+" / "+maximum;
+  item.setAttribute("role","img");item.setAttribute("aria-label",p.nome+" · "+spec.label+": "+current+" de "+maximum);wrap.append(item);
+ });
+ return wrap.childElementCount?wrap:null;
 }
 function showConditionDetails(p,condition){
  var d=modal(esc(condition.nome||"Condição"),"Detalhes do efeito ativo em "+esc(p.nome)+".");d.classList.add("battle-condition-modal");
@@ -354,6 +369,8 @@ function syncTurnToSheets(){
  });
 }
 function render(){
+ var headerCombatButton=$("btn-start-combat");
+ if(headerCombatButton){headerCombatButton.textContent=state.ativo?"⚔ Ver combate":"⚔ Iniciar combate";headerCombatButton.classList.toggle("is-active",!!state.ativo);headerCombatButton.title=state.ativo?"Ir para o combate em andamento":"Preparar e iniciar um combate";headerCombatButton.setAttribute("aria-label",headerCombatButton.title);}
  if(!body)return;syncTurnToSheets();tools.replaceChildren();
  if(!state.ativo){tools.append(btn("＋ Preparar combate",startSetup,"forte"));body.innerHTML='<div class="battle-empty"><strong>O campo de batalha está vazio.</strong><br>Selecione jogadores já cadastrados e NPCs. Os NPCs rolam iniciativa em lote.</div>';$("battle-status").textContent="Pronto para iniciar uma nova batalha.";return;}
  var list=ordered();if(state.atual>=list.length)state.atual=0;
@@ -383,7 +400,7 @@ function render(){
   var nameTitle=el("div",p.nome+(i===state.atual?" · Agora":""),"battle-name");
   if(playerColor){nameTitle.style.color=playerColor;row.style.setProperty("--battle-accent",playerColor);}
   var details=el("span",p.tipo==="npc"?"NPC · 1d20: "+p.natural+" "+(p.bonus>=0?"+":"")+p.bonus+" DES":"Jogador · iniciativa informada","battle-detail");
-  nameCopy.append(nameTitle,details);name.append(identity,nameCopy);
+  nameCopy.append(nameTitle,details);var miniVitals=miniResourceBars(p);if(miniVitals)nameCopy.append(miniVitals);name.append(identity,nameCopy);
   if(p.tipo==="npc"){var currentNpc=participantNpc(p);row.classList.add("type-npc","relation-"+((currentNpc&&currentNpc.relacao)||"neutro"));}else row.classList.add("type-player");
   var total=document.createElement("div");total.className="battle-total";total.textContent=p.iniciativa;
   var effectWrap=document.createElement("div");effectWrap.className="battle-row-effects";
@@ -1623,12 +1640,15 @@ function miRemoveNpcParticipants(ids){
  return removed.length+recoveredOrphans;
 }
 window.MI_COMBAT_API={
+ openSetup:function(){if(state.ativo){$("battle-panel")?.scrollIntoView({behavior:"smooth",block:"start"});return;}startSetup();},
  isNpcInBattle:miNpcIsInBattle,
  reconcileNpcStates:miReconcileNpcStates,
  removeNpcsFromBattle:miRemoveNpcParticipants,
  refreshNpcCards:function(){if(state.ativo)render();}
 };
 miReconcileNpcStates();
+var headerCombatButton=$("btn-start-combat");
+if(headerCombatButton)headerCombatButton.addEventListener("click",function(){window.MI_COMBAT_API.openSetup();});
 
 /* O início e o fim da batalha são compartilhados com as fichas dos jogadores. */
 function miPublishBattleSignal(status,sessionId){
@@ -1662,3 +1682,4 @@ css.textContent += "\n/* NPCs em cena: cartões resumidos com expansão vertical
 
 css.textContent += "\n/* Cartões de NPC: grade sem esticar os vizinhos e ajustes rápidos sempre visíveis. */\n.npc-combat-grid{align-items:start!important;grid-auto-rows:max-content}\n.npc-combat-card{align-self:start!important;height:fit-content}\n.npc-card-details{width:100%;align-self:start}\n.npc-card-quick-vitals{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;min-width:0;margin:1px 0 3px}\n.npc-card-quick-vital{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 8px auto;align-items:center;gap:7px;min-width:0;padding:9px 10px;border:1px solid #ffffff18;border-radius:9px;background:linear-gradient(135deg,#111920,#19242d)}\n.npc-card-quick-vital.hp{border-left:3px solid #c84655}\n.npc-card-quick-vital.st{border-left:3px solid #aa8447}\n.npc-card-quick-vital-head{grid-column:1;grid-row:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}\n.npc-card-quick-label{color:#edb2b5;font-size:11px;font-weight:800}\n.npc-card-quick-vital.st .npc-card-quick-label{color:#e5c680}\n.npc-card-quick-total{color:#f3e9e2;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}\n.npc-card-quick-track{grid-column:1;grid-row:2;height:8px;min-width:0;border-radius:20px;background:#ffffff16;overflow:hidden}\n.npc-card-quick-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a32a37,#ef6670);transition:width .2s}\n.npc-card-quick-vital.st .npc-card-quick-track i{background:linear-gradient(90deg,#9c7435,#e6c16c)}\n.npc-card-quick-controls{grid-column:1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px;width:100%}\n.npc-card-quick-controls input{width:44px;min-width:44px;height:30px;margin:0;justify-self:center;padding:3px 2px;text-align:center;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;border:1px solid #ffffff22;border-radius:6px;background:#111920;color:#f4ece9}\n.npc-card-quick-controls button{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;display:grid;place-items:center;border-radius:7px;font-size:16px;font-weight:850}\n.npc-card-quick-controls .npc-card-quick-minus{justify-self:end;background:#392025;border:1px solid #a83c48;color:#ffb5bc}\n.npc-card-quick-controls .npc-card-quick-plus{justify-self:start;background:#20352b;border:1px solid #558968;color:#b5e4c3}\n.npc-card-quick-controls button:hover{filter:brightness(1.18)}\n.npc-card-details>summary[aria-expanded=true] .npc-card-expand-icon{transform:rotate(180deg)}\n.npc-card-details[open]>.npc-card-details-body{display:grid;gap:13px}\n.npc-card-details>summary{user-select:none}\n@media(max-width:620px){\n .npc-card-quick-vital{padding:8px}\n .npc-card-quick-controls{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:6px}\n .npc-card-quick-controls input{width:44px;min-width:44px}\n .npc-card-quick-controls button{width:29px;min-width:29px;height:29px;min-height:29px}\n}\n";
 })();
+css.textContent += "\n.battle-name-copy{min-width:0;display:grid;align-content:center;gap:3px}\n.battle-mini-vitals{display:flex;align-items:center;gap:8px;max-width:148px;margin-top:3px}\n.battle-mini-vital{display:flex;align-items:center;gap:4px;flex:1;min-width:0}\n.battle-mini-vital-icon{font-size:9px;line-height:1;flex:0 0 auto}\n.battle-mini-vital-track{display:block;flex:1;min-width:20px;height:5px;border-radius:20px;background:#ffffff18;overflow:hidden}\n.battle-mini-vital-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9c303c,#ef6670);transition:width .2s}\n.battle-mini-vital.st .battle-mini-vital-track i{background:linear-gradient(90deg,#92703b,#e5c16c)}\n.battle-mini-vital.hp .battle-mini-vital-icon{color:#f07883}\n.battle-mini-vital.st .battle-mini-vital-icon{color:#e3c174}\n.battle-row.current .battle-mini-vital-track{background:#ffffff24}\n.battle-row-identity.enemy{background:#320e17;border-color:#db4058;box-shadow:0 0 12px #d927452e}\n@media(max-width:620px){.battle-mini-vitals{max-width:132px;gap:6px}.battle-mini-vital-track{height:5px}}\n";
