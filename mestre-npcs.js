@@ -14,7 +14,7 @@ function makeButton(label,handler,cls){
  var button=document.createElement("button");button.type="button";button.textContent=label;button.className=cls||"";button.addEventListener("click",handler);return button;
 }
 function saveFolders(){
- try{localStorage.setItem(FOLDERS_KEY,JSON.stringify(folders));return true;}
+ try{localStorage.setItem(FOLDERS_KEY,JSON.stringify(folders));window.miQueueNpcCloudSave?.("folders");return true;}
  catch(error){alert("Não foi possível salvar as pastas neste navegador.");return false;}
 }
 function isInBattle(npc){
@@ -352,6 +352,16 @@ if(window.MI_COMBAT_API&&window.MI_COMBAT_API.reconcileNpcStates)window.MI_COMBA
 bindFolderDialog();
 renderFolders();
 listarNpcs();
+window.MI_NPC_LIBRARY_API={
+ getFolders:function(){return folders.map(function(folder){return {id:folder.id,nome:folder.nome,cor:folder.cor};});},
+ applyFoldersFromCloud:function(items){
+  folders=(Array.isArray(items)?items:[]).filter(function(folder){return folder&&folder.id&&folder.nome;}).map(function(folder){return {id:String(folder.id),nome:String(folder.nome),cor:/^#[0-9a-f]{6}$/i.test(folder.cor||"")?folder.cor:"#a7834b"};});
+  try{localStorage.setItem(FOLDERS_KEY,JSON.stringify(folders));}catch(error){console.warn("Não foi possível atualizar cópia local das pastas.",error);}
+  if(activeFolder&&!folders.some(function(folder){return folder.id===activeFolder;}))activeFolder="";
+  renderFolders();updateBulkBar();applyFilters();
+ }
+};
+document.dispatchEvent(new Event("mi:npc-library-ready"));
 
 var miNpcLibraryPolish=document.createElement("style");
 miNpcLibraryPolish.id="mi-npc-library-polish";
