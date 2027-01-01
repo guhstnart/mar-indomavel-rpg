@@ -261,17 +261,26 @@ function renderCombatNpcCards(host){
   var quickPreview=el("span",skillList.length+" habilidade(s) · atributos e ficha completa","npc-card-expand-preview");
   var expandIcon=el("span","⌄","npc-card-expand-icon");
   detailsSummary.append(detailsLabel,quickPreview,expandIcon);
-  detailsSummary.setAttribute("aria-label","Expandir recursos, atributos e habilidades de "+n.nome);
-  detailsSummary.setAttribute("aria-expanded",String(expandedIds.has(String(n.id))));
   var detailsBody=el("div","","npc-card-details-body");
-  detailsBody.append(attributeSection,skills,actions);
-  details.open=expandedIds.has(String(n.id));details.append(detailsSummary,detailsBody);
-  details.addEventListener("toggle",function(){
-   if(details.open)expandedIds.add(String(n.id));else expandedIds.delete(String(n.id));
-   detailsLabel.textContent=details.open?"Ocultar detalhes do NPC":"Ver detalhes do NPC";
-   detailsSummary.setAttribute("aria-label",(details.open?"Recolher":"Expandir")+" recursos, atributos e habilidades de "+n.nome);
-   detailsSummary.setAttribute("aria-expanded",String(details.open));
+  function setNpcCardExpanded(open){
+   details.open=!!open;
+   if(open)expandedIds.add(String(n.id));else expandedIds.delete(String(n.id));
+   detailsLabel.textContent=open?"Ocultar detalhes do NPC":"Ver detalhes do NPC";
+   detailsSummary.setAttribute("aria-label",(open?"Recolher":"Expandir")+" recursos, atributos e habilidades de "+n.nome);
+   detailsSummary.setAttribute("aria-expanded",String(!!open));
+  }
+  details.open=expandedIds.has(String(n.id));
+  detailsSummary.setAttribute("aria-label",(details.open?"Recolher":"Expandir")+" recursos, atributos e habilidades de "+n.nome);
+  detailsSummary.setAttribute("aria-expanded",String(details.open));
+  detailsSummary.addEventListener("click",function(event){
+   event.preventDefault();
+   setNpcCardExpanded(!details.open);
   });
+  var collapseRow=el("div","","npc-card-collapse-row");
+  collapseRow.append(btn("− Recolher ficha",function(){setNpcCardExpanded(false);},"npc-card-collapse-button"));
+  detailsBody.append(collapseRow,attributeSection,skills,actions);
+  details.append(detailsSummary,detailsBody);
+  details.addEventListener("toggle",function(){setNpcCardExpanded(details.open);});
   card.append(top,quickVitals,details);host.append(card);
  });
 }
@@ -1690,3 +1699,7 @@ css.textContent += "\n.battle-name-copy{min-width:0;display:grid;align-content:c
 
 /* Barras compactas da iniciativa: somente trilhos, sem símbolos/emojis. */
 css.textContent += "\n.battle-name-copy{min-width:0;display:grid;align-content:center;gap:4px;flex:1 1 auto;width:100%}\n.battle-mini-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:7px;width:min(148px,100%);max-width:148px;min-width:88px;margin-top:3px}\n.battle-mini-vital{display:block;min-width:0;width:100%;height:7px}\n.battle-mini-vital-track{display:block;width:100%;min-width:0;height:7px;border-radius:20px;background:#3a3438;border:1px solid #ffffff20;overflow:hidden}\n.battle-mini-vital-track i{display:block;height:100%;min-width:0;border-radius:20px;transition:width .2s}\n.battle-mini-vital.hp .battle-mini-vital-track i{background:linear-gradient(90deg,#8e1e2d,#ef5968);box-shadow:0 0 5px #e84b5d55}\n.battle-mini-vital.st .battle-mini-vital-track i{background:linear-gradient(90deg,#8a642d,#f0c568);box-shadow:0 0 5px #d9ad5855}\n@media(max-width:620px){.battle-mini-vitals{width:min(136px,100%);min-width:78px;gap:6px}.battle-mini-vital,.battle-mini-vital-track{height:6px}}\n";
+
+
+/* Expansão de NPC no combate: recolher pela faixa ou pelo botão interno. */
+css.textContent += "\n.npc-card-collapse-row{display:flex;justify-content:flex-end;align-items:center;margin:0 0 -3px}\n.npc-card-collapse-button{min-height:30px;padding:5px 10px;border:1px solid #a7834b66;border-radius:7px;background:#a7834b14;color:#e8d19e;font-size:11px;font-weight:750;cursor:pointer}\n.npc-card-collapse-button:hover{background:#a7834b2a;border-color:#d0ad70}\n.npc-card-details>summary{cursor:pointer;pointer-events:auto}\n.npc-card-details[open]>.npc-card-details-body{display:grid;gap:11px}\n";
