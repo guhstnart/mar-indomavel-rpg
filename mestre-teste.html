@@ -852,7 +852,16 @@ let npcCloudFoldersRemote=[],npcCloudFoldersDirty=false,npcCloudRemoteSignature=
 function isNpcCloudDocId(id){return id===NPC_CLOUD_FOLDERS_ID||String(id||"").startsWith(NPC_CLOUD_PREFIX);}
 function npcCloudDocId(id){return NPC_CLOUD_PREFIX+encodeURIComponent(String(id));}
 function npcCloudSafeNpc(npc){return JSON.parse(JSON.stringify(Object.assign({},npc,{emCombate:false})));}
-function npcCloudNpcSignature(npc){return JSON.stringify(npcCloudSafeNpc(npc));}
+// Firestore pode devolver mapas com as chaves em ordem diferente da ordem local.
+// A assinatura canônica evita falsos "dados alterados" e redesenhos sem necessidade.
+function npcCloudCanonical(value){
+ if(Array.isArray(value))return value.map(npcCloudCanonical);
+ if(value&&typeof value==="object"){const sorted={};Object.keys(value).sort().forEach(key=>{if(value[key]!==undefined)sorted[key]=npcCloudCanonical(value[key]);});return sorted;}
+ return value;
+}
+function npcCloudStableSignature(value){return JSON.stringify(npcCloudCanonical(value));}
+function npcCloudNpcSignature(npc){return npcCloudStableSignature(npcCloudSafeNpc(npc));}
+function npcCloudFolderSignature(folders){return npcCloudStableSignature(folders);}
 function npcCloudGetFolders(){return window.MI_NPC_LIBRARY_API?.getFolders?.()||[];}
 function setNpcCloudStatus(state,message){const node=$("npc-cloud-status");if(node){node.className="npc-cloud-status is-"+state;node.textContent=message;}}
 function persistNpcCloudLocally(){npcCloudApplying=true;try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));}catch(error){console.warn("Falha ao gravar cópia local da biblioteca recebida da nuvem.",error);}finally{npcCloudApplying=false;}}
@@ -863,9 +872,9 @@ function scanNpcCloudDirty(){
 }
 function queueNpcCloudSave(kind){
  if(!npcCloudReady||npcCloudApplying)return;
- if(kind==="folders")npcCloudFoldersDirty=JSON.stringify(npcCloudGetFolders())!==npcCloudFoldersSignature;else scanNpcCloudDirty();
+ if(kind==="folders")npcCloudFoldersDirty=npcCloudFolderSignature(npcCloudGetFolders())!==npcCloudFoldersSignature;else scanNpcCloudDirty();
  if(npcCloudTimer)clearTimeout(npcCloudTimer);
- if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Alterações pendentes · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,650);}
+ if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Alterações pendentes · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,1000);}
  else setNpcCloudStatus("synced","Sincronizado entre computadores");
 }
 window.miQueueNpcCloudSave=queueNpcCloudSave;
@@ -884,7 +893,7 @@ async function flushNpcCloud(){
   for(let offset=0;offset<operations.length;offset+=400){const batch=firebase.firestore().batch();operations.slice(offset,offset+400).forEach(op=>{if(op.type==="set")batch.set(collection.doc(npcCloudDocId(op.id)),op.data);else if(op.type==="delete")batch.delete(collection.doc(npcCloudDocId(op.id)));else batch.set(collection.doc(NPC_CLOUD_FOLDERS_ID),op.data);});await batch.commit();}
   sentNpc.forEach((npc,id)=>{npcCloudRemote.set(id,npc);if(npcs.some(item=>String(item.id)===id&&npcCloudNpcSignature(item)===npcCloudNpcSignature(npc)))npcCloudDirty.delete(id);});
   sentDeleted.forEach(id=>{npcCloudRemote.delete(id);npcCloudDeleted.delete(id);});
-  if(sentFolders){npcCloudFoldersRemote=sentFolders;npcCloudFoldersSignature=JSON.stringify(sentFolders);if(JSON.stringify(npcCloudGetFolders())===npcCloudFoldersSignature)npcCloudFoldersDirty=false;}
+  if(sentFolders){npcCloudFoldersRemote=sentFolders;npcCloudFoldersSignature=npcCloudFolderSignature(sentFolders);if(npcCloudFolderSignature(npcCloudGetFolders())===npcCloudFoldersSignature)npcCloudFoldersDirty=false;}
   npcCloudRemoteSignature=JSON.stringify(Array.from(npcCloudRemote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)]));
   if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Há novas alterações · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,500);}
   else setNpcCloudStatus("synced","Sincronizado entre computadores");
@@ -893,13 +902,13 @@ async function flushNpcCloud(){
 function applyNpcCloudSnapshot(docs){
  const remote=new Map();let foldersFound=false,remoteFolders=[];
  docs.forEach(doc=>{const data=doc.data()||{};if(doc.id===NPC_CLOUD_FOLDERS_ID){foldersFound=true;remoteFolders=Array.isArray(data.pastas)?data.pastas.filter(f=>f&&f.id&&f.nome).map(f=>({id:String(f.id),nome:String(f.nome),cor:/^#[0-9a-f]{6}$/i.test(f.cor||"")?f.cor:"#a7834b"})):[];}else if(doc.id.startsWith(NPC_CLOUD_PREFIX)&&data.miTipo==="npc"&&data.npc&&data.npc.id)remote.set(String(data.npc.id),data.npc);});
- const remoteSig=JSON.stringify(Array.from(remote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)])),folderSig=foldersFound?JSON.stringify(remoteFolders):"__missing__",first=!npcCloudReady;
+ const remoteSig=JSON.stringify(Array.from(remote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)])),folderSig=foldersFound?npcCloudFolderSignature(remoteFolders):"__missing__",first=!npcCloudReady;
  if(!first&&remoteSig===npcCloudRemoteSignature&&folderSig===npcCloudFoldersSignature)return;
  const localById=new Map(npcs.map(npc=>[String(npc.id),npc])),merged=[];
  remote.forEach((cloudNpc,id)=>{const local=localById.get(id);if(npcCloudDirty.has(id)&&local)merged.push(local);else merged.push(normalizarNpc(Object.assign({},cloudNpc,{emCombate:!!(local&&local.emCombate)}),merged.length));});
  localById.forEach((local,id)=>{if(!remote.has(id)&&(first||npcCloudDirty.has(id)||local.emCombate)&&!npcCloudDeleted.has(id))merged.push(local);});
  npcs=merged;npcCloudRemote=remote;npcCloudRemoteSignature=remoteSig;npcCloudFoldersRemote=remoteFolders;npcCloudFoldersSignature=folderSig;
- if(window.MI_NPC_LIBRARY_API?.applyFoldersFromCloud){if(first){const union=remoteFolders.slice();npcCloudGetFolders().forEach(f=>{if(!union.some(x=>x.id===f.id))union.push(f);});window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(union);npcCloudFoldersDirty=JSON.stringify(union)!==JSON.stringify(remoteFolders);}else if(!npcCloudFoldersDirty)window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(foldersFound?remoteFolders:[]);}
+ if(window.MI_NPC_LIBRARY_API?.applyFoldersFromCloud){if(first){const union=remoteFolders.slice();npcCloudGetFolders().forEach(f=>{if(!union.some(x=>x.id===f.id))union.push(f);});window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(union);npcCloudFoldersDirty=npcCloudFolderSignature(union)!==npcCloudFolderSignature(remoteFolders);}else if(!npcCloudFoldersDirty)window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(foldersFound?remoteFolders:[]);}
  npcCloudReady=true;persistNpcCloudLocally();scanNpcCloudDirty();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.MI_COMBAT_API?.refreshNpcCards?.();
  if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Mesclando biblioteca · sincronizando…");if(npcCloudTimer)clearTimeout(npcCloudTimer);npcCloudTimer=setTimeout(flushNpcCloud,550);}else setNpcCloudStatus("synced","Sincronizado entre computadores");
 }
