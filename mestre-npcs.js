@@ -5,6 +5,28 @@ var FOLDERS_KEY="mi_mestre_npc_pastas_v1";
 var folders=[];
 var activeFolder="";
 var selectedIds=new Set();
+var COMBAT_HIERARCHY={
+ figurante:{label:"Figurante",search:"figurante ambientação cenário pedestre guarda portão"},
+ lacaio:{label:"Lacaio (Minion)",search:"lacaio minion inimigo fraco bando dano acerto"},
+ comum:{label:"Comum (Soldado)",search:"comum soldado inimigo padrão ficha básica"},
+ elite:{label:"Elite (Veterano)",search:"elite veterano vida habilidade especial equipamento"},
+ subchefe:{label:"Sub-chefe (Tenente / Mini-Boss)",search:"sub-chefe subchefe tenente mini-boss mini boss líder guardião"},
+ chefe:{label:"Chefe (Boss)",search:"chefe boss masmorra arco fases ações extras"},
+ calamidade:{label:"Calamidade (Lendário / World Boss)",search:"calamidade lendário world boss entidade colossal ritual fraqueza fuga"}
+};
+var NARRATIVE_HIERARCHY={
+ servico:{label:"Serviço (Mercador / Ferreiro)",search:"serviço servico mercador ferreiro vende itens cura boatos"},
+ contato:{label:"Contato (Informante / Contratante)",search:"contato informante contratante missão missões pistas investigação"},
+ apoio:{label:"Apoio (Escudeiro / Mascote)",search:"apoio escudeiro mascote viagem testes bônus bonus"},
+ parceiro:{label:"Parceiro (Aliado)",search:"parceiro aliado luta ficha simplificada"},
+ patrono:{label:"Patrono (Mentor)",search:"patrono mentor treina financia protege"},
+ rival:{label:"Rival (Nêmesis)",search:"rival nêmesis nemesis competidor inimigo pessoal"},
+ antagonista:{label:"Antagonista (Vilão Principal / BBEG)",search:"antagonista vilão principal bbeg cérebro campanha"}
+};
+function hierarchySearch(npc){
+ var combat=COMBAT_HIERARCHY[npc.hierarquiaCombate],narrative=NARRATIVE_HIERARCHY[npc.hierarquiaNarrativa];
+ return [npc.hierarquiaCombate,combat&&combat.label,combat&&combat.search,npc.hierarquiaNarrativa,narrative&&narrative.label,narrative&&narrative.search].filter(Boolean).join(" ");
+}
 try{
  var raw=JSON.parse(localStorage.getItem(FOLDERS_KEY)||"[]");
  if(Array.isArray(raw))folders=raw.filter(function(f){return f&&f.id&&f.nome;}).map(function(f){return {id:String(f.id),nome:String(f.nome),cor:/^#[0-9a-f]{6}$/i.test(f.cor||"")?f.cor:"#a7834b"};});
@@ -125,8 +147,8 @@ function buildExtraFilters(){
  var tools=byId("npc-manager-state-tools");if(!tools)return;
  var search=byId("npc-manager-search");
  if(search){
-  search.placeholder="Nome, localidade, função, espécie ou relação...";
-  search.setAttribute("aria-label","Pesquisar NPCs por nome, localidade, função, espécie ou relação");
+  search.placeholder="Nome, função, espécie, ameaça, papel narrativo ou origem...";
+  search.setAttribute("aria-label","Pesquisar NPCs por nome, função, espécie, hierarquia de combate ou narrativa, origem e localidade");
   if(search.dataset.libraryBound!=="1"){
    search.dataset.libraryBound="1";search.addEventListener("input",applyFilters);
   }
@@ -146,7 +168,9 @@ function buildExtraFilters(){
  }
  var relation=selectFilter("npc-manager-relation","Filtrar NPCs por relação",[["todos","Todas as relações"],["aliado","Aliados"],["inimigo","Inimigos"],["neutro","Neutros"]]);
  var nature=selectFilter("npc-manager-nature","Filtrar NPCs por natureza",[["todas","Todas as naturezas"],["humanoide","Humanoides"],["criatura","Criaturas"],["nao-definido","Não definida"]]);
- extra.replaceChildren(relation,nature);
+ var combat=selectFilter("npc-manager-combat-hierarchy","Filtrar NPCs por hierarquia de combate",[["todas","Todas as ameaças"],["figurante","Figurante"],["lacaio","Lacaio (Minion)"],["comum","Comum (Soldado)"],["elite","Elite (Veterano)"],["subchefe","Sub-chefe"],["chefe","Chefe (Boss)"],["calamidade","Calamidade"]]);
+ var narrative=selectFilter("npc-manager-narrative-hierarchy","Filtrar NPCs por hierarquia narrativa",[["todas","Todos os papéis"],["servico","Serviço"],["contato","Contato"],["apoio","Apoio"],["parceiro","Parceiro"],["patrono","Patrono"],["rival","Rival"],["antagonista","Antagonista"]]);
+ extra.replaceChildren(relation,nature,combat,narrative);
 }
 function buildBulkBar(){
  var host=byId("npc-manager-bulkbar"),list=byId("npc-lista");
@@ -219,7 +243,9 @@ function applyFilters(){
  var list=byId("npc-lista");if(!list)return;
  var search=byId("npc-manager-search"),query=search?search.value.trim().toLocaleLowerCase("pt-BR"):"";
  var relation=byId("npc-manager-relation"),nature=byId("npc-manager-nature");
+ var combat=byId("npc-manager-combat-hierarchy"),narrative=byId("npc-manager-narrative-hierarchy");
  var rel=relation?relation.value:"todos",nat=nature?nature.value:"todas";
+ var combatValue=combat?combat.value:"todas",narrativeValue=narrative?narrative.value:"todas";
  var stateTools=byId("npc-manager-state-tools");
  var active=stateTools&&stateTools.querySelector("[data-npc-manager-filter].active");
  var stateFilter=active?active.dataset.npcManagerFilter:"todos";
@@ -229,9 +255,11 @@ function applyFilters(){
   var stateOk=stateFilter==="todos"||stateOf(npc)===stateFilter;
   var relationOk=rel==="todos"||npc.relacao===rel;
   var natureOk=nat==="todas"||npc.natureza===nat;
+  var combatOk=combatValue==="todas"||npc.hierarquiaCombate===combatValue;
+  var narrativeOk=narrativeValue==="todas"||npc.hierarquiaNarrativa===narrativeValue;
   var folderOk=!activeFolder&&(true)||activeFolder&&(Array.isArray(npc.pastas)&&npc.pastas.indexOf(activeFolder)>=0);
   var text=(item.dataset.npcSearch||"").toLocaleLowerCase("pt-BR");
-  item.hidden=!(stateOk&&relationOk&&natureOk&&folderOk&&(!query||text.indexOf(query)>=0));
+  item.hidden=!(stateOk&&relationOk&&natureOk&&combatOk&&narrativeOk&&folderOk&&(!query||text.indexOf(query)>=0));
  });
  var visible=list.querySelectorAll(".npc-list-item:not([hidden])").length;
  var counter=byId("npc-manager-visible-count");if(counter)counter.textContent=visible+" de "+scoped.length+" NPCs";
@@ -259,7 +287,10 @@ function decorateList(){
   var natureNames={humanoide:"Humanoide",criatura:"Criatura","nao-definido":"Natureza não definida"};
   var relation=document.createElement("span");relation.className="npc-list-trait relation-"+(npc.relacao||"neutro");relation.textContent=relationNames[npc.relacao]||"Neutro";
   var nature=document.createElement("span");nature.className="npc-list-trait";nature.textContent=natureNames[npc.natureza]||"Natureza não definida";
-  traits.append(relation,nature);identity.append(traits);
+  traits.append(relation,nature);
+  if(npc.hierarquiaCombate&&COMBAT_HIERARCHY[npc.hierarquiaCombate]){var threat=document.createElement("span");threat.className="npc-list-trait hierarchy-combat";threat.textContent="Ameaça · "+COMBAT_HIERARCHY[npc.hierarquiaCombate].label.split(" (")[0];threat.title=COMBAT_HIERARCHY[npc.hierarquiaCombate].label;traits.append(threat);}
+  if(npc.hierarquiaNarrativa&&NARRATIVE_HIERARCHY[npc.hierarquiaNarrativa]){var role=document.createElement("span");role.className="npc-list-trait hierarchy-narrative";role.textContent="Narrativa · "+NARRATIVE_HIERARCHY[npc.hierarquiaNarrativa].label.split(" (")[0];role.title=NARRATIVE_HIERARCHY[npc.hierarquiaNarrativa].label;traits.append(role);}
+  identity.append(traits);
   var details=[npc.especie,npc.funcao].filter(Boolean).join(" · ");
   if(details){var detail=document.createElement("small");detail.className="npc-list-detail";detail.textContent=details;identity.append(detail);}
   var location=[npc.origem?"Origem: "+npc.origem:"",npc.cidade?"Local: "+npc.cidade:""].filter(Boolean).join(" · ");
@@ -267,7 +298,7 @@ function decorateList(){
   var state=stateOf(npc),label=state==="combate"?"Em combate":state==="cena"?"Em cena":state==="arquivado"?"Arquivado":"Guardado nesta sessão";
   var status=document.createElement("span");status.className="npc-list-state "+(state==="combate"?"in-combat":state==="cena"?"in-scene":state==="arquivado"?"is-archived":"is-stored");status.textContent=label;identity.append(status);
   item.dataset.npcState=state;item.dataset.npcRelation=npc.relacao||"neutro";item.dataset.npcNature=npc.natureza||"nao-definido";
-  item.dataset.npcSearch=[npc.nome,npc.especie,npc.funcao,npc.relacao,npc.natureza,npc.origem,npc.cidade,state].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+  item.dataset.npcSearch=[npc.nome,npc.especie,npc.funcao,npc.relacao,npc.natureza,npc.origem,npc.cidade,state,hierarchySearch(npc)].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
   item.replaceChildren(selectHit,avatar,identity);
   item.classList.toggle("selected",selectedIds.has(id));
   item.setAttribute("role","group");item.setAttribute("aria-label","NPC "+npc.nome);
@@ -372,5 +403,9 @@ miNpcLibraryPolish.textContent += "\n.npc-list-item{grid-template-columns:44px 6
 
 /* Refinamento 2: editor em duas colunas e superfícies em grafite naval. */
 miNpcLibraryPolish.textContent += "\n.npc-manager{background:linear-gradient(150deg,#192630,#10171d 78%)}\n.npc-manager-head{background:linear-gradient(110deg,#202c36,#151e26 72%)}\n.npc-manager-bulkbar{background:linear-gradient(110deg,#1b2730,#111920)}\n.npc-list-item{background:linear-gradient(145deg,#202b34,#141c23)}\n.npc-list-item:hover{background:linear-gradient(145deg,#293640,#19232b)}\n.npc-list-item.selected{background:linear-gradient(135deg,#30362f,#1b252b)}\n.npc-editor-dialog{background:linear-gradient(150deg,#1a252e,#10171d)}\n.npc-editor-heading{background:linear-gradient(180deg,#1a252e 80%,#1a252e00)}\n.npc-editor-dialog .npc-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:\"identification resources\" \"attributes skills\" \"additional additional\" \"actions actions\";align-items:start;gap:12px}\n.npc-editor-dialog .npc-form-section{min-width:0;align-self:start;background:linear-gradient(145deg,#17232b,#111920);border-color:#2d3b46}\n#npc-identification-section{grid-area:identification}\n#npc-resources-section{grid-area:resources}\n#npc-attributes-section{grid-area:attributes}\n#npc-skills-section{grid-area:skills}\n#npc-additional-section{grid-area:additional}\n.npc-editor-dialog .npc-form-actions{grid-area:actions;display:flex;justify-content:flex-end;gap:9px}\n#npc-additional-section textarea{min-height:112px}\n@media(max-width:700px){.npc-editor-dialog .npc-form{grid-template-columns:minmax(0,1fr);grid-template-areas:\"identification\" \"resources\" \"attributes\" \"skills\" \"additional\" \"actions\";gap:10px}.npc-editor-dialog .npc-form-actions{justify-content:stretch}.npc-editor-dialog .npc-form-actions>*{flex:1}}";
+
+
+/* Hierarquias de NPC: filtros, etiquetas e layout do editor. */
+miNpcLibraryPolish.textContent += "\n.npc-manager-extra-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}\n.npc-manager-filter-select{width:100%;min-width:0;max-width:none}\n.npc-list-trait.hierarchy-combat{color:#ffb0b7;border-color:#a9415277;background:#a9415222}\n.npc-list-trait.hierarchy-narrative{color:#c9b9f0;border-color:#7960a577;background:#7960a522}\n.npc-editor-dialog .npc-form{grid-template-areas:\"identification resources\" \"hierarchy hierarchy\" \"attributes skills\" \"additional additional\" \"actions actions\"}\n#npc-hierarchy-section{grid-area:hierarchy}\n.npc-hierarchy-guide{margin-top:10px;padding:9px 10px;border:1px solid #ffffff18;border-radius:8px;background:#0002}\n.npc-hierarchy-guide>summary{cursor:pointer;color:#e7ca8e;font-size:11px;font-weight:750}\n.npc-hierarchy-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}\n.npc-hierarchy-guide-grid section{min-width:0}\n.npc-hierarchy-guide-grid strong{display:block;color:#e7ca8e;font-size:11px;margin-bottom:5px}\n.npc-hierarchy-guide-grid ul{margin:0;padding-left:17px;color:#c9bebd;font-size:10px;line-height:1.5}\n.npc-hierarchy-guide-grid li+li{margin-top:4px}\n@media(max-width:700px){.npc-manager-extra-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.npc-editor-dialog .npc-form{grid-template-areas:\"identification\" \"hierarchy\" \"resources\" \"attributes\" \"skills\" \"additional\" \"actions\"}.npc-hierarchy-guide-grid{grid-template-columns:1fr}}\n";
 
 })();
