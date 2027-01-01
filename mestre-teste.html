@@ -977,7 +977,7 @@ function iniciarEscutaFichas(){
       }
     });
     window.MI_PLAYER_DATA = jogadores;
-    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", todas.empty ? "Nenhuma ficha sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
+    $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", ids.length===0 ? "Nenhuma ficha de jogador sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
     document.dispatchEvent(new Event("mi:fichas-atualizadas"));
     mural();
   }, erro => {
