@@ -10,7 +10,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("Não foi possível salvar o combate neste navegador.");}}
 function desValue(attrs){if(!attrs)return 10;var keys=Object.keys(attrs),key=keys.find(function(k){return /^(des|dex|agi|destreza|agilidade|agility|dexterity)$/i.test(k);});if(!key)return 10;var v=attrs[key];return n(v&&typeof v==="object"?(v.base!=null?v.base:(v.valor!=null?v.valor:v.value)):v)||10;}
 function mod(v){return Math.floor((n(v)-10)/2);}
-function player(id){return fichas.find(function(f){return f.id===id;});}
+function player(id){var live=window.MI_PLAYER_DATA||fichas||[];return live.find(function(f){return String(f.id)===String(id);})||fichas.find(function(f){return String(f.id)===String(id);});}
 function btn(label,fn,cls){var b=document.createElement("button");b.type="button";b.textContent=label;b.className=cls||"";b.addEventListener("click",fn);return b;}
 function participants(){return state.participantes||[];}
 function ordered(){var list=participants().slice();return state.ordemManual?list:list.sort(function(a,b){return b.iniciativa-a.iniciativa||b.des-a.des||a.seq-b.seq;});}
@@ -28,19 +28,37 @@ function identityMarker(p){
 }
 
 function miniResourceBars(p){
- var source=p.tipo==="npc"?participantNpc(p):player(p.id);if(!source)return null;
- var wrap=el("div","","battle-mini-vitals");
- [{key:"hp",label:"Vida",color:"hp"},{key:"st",label:"Estamina",color:"st"}].forEach(function(spec){
-  var current=source[spec.key==="hp"?"hpAtual":"stAtual"],maximum=source[spec.key==="hp"?"hpMax":"stMax"];
-  maximum=n(maximum);current=n(current);if(maximum<=0)return;
+ var source=p.tipo==="npc"?(participantNpc(p)||p):(player(p.id)||p);
+ if(!source)return null;
+ var wrap=document.createElement("span");
+ wrap.className="battle-mini-vitals";
+ wrap.style.cssText="display:flex;flex-direction:column;gap:4px;width:116px;max-width:100%;min-width:74px;margin-top:4px;flex:0 1 116px;align-self:flex-start;";
+ [{key:"hp",label:"Vida",currentKeys:["hpAtual"],maxKeys:["hpMax"],color:"#e34c5d"},{key:"st",label:"Estamina",currentKeys:["stAtual"],maxKeys:["stMax"],color:"#d9ad57"}].forEach(function(spec){
+  function read(keys){
+   for(var i=0;i<keys.length;i++){
+    var value=source[keys[i]];
+    if((value===undefined||value===null||value==="")&&p!==source)value=p[keys[i]];
+    if(value!==undefined&&value!==null&&value!==""){
+     var parsed=Number(value);if(Number.isFinite(parsed))return parsed;
+    }
+   }
+   return null;
+  }
+  var current=read(spec.currentKeys),maximum=read(spec.maxKeys);
+  if(current===null||maximum===null||maximum<=0)return;
   current=Math.max(0,Math.min(maximum,current));
-  var item=el("span","","battle-mini-vital "+spec.color);
-  var track=el("span","","battle-mini-vital-track"),fill=el("i");
-  fill.style.width=(current/maximum*100)+"%";
-  track.append(fill);item.append(track);
+  var item=document.createElement("span");
+  item.className="battle-mini-vital "+spec.key;
+  item.style.cssText="display:block;width:100%;height:6px;min-height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.13);";
+  var track=document.createElement("span");
+  track.style.cssText="display:block;width:100%;height:6px;min-height:6px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.13);";
+  var fill=document.createElement("span");
+  fill.style.cssText="display:block;height:100%;width:"+Math.max(0,Math.min(100,current/maximum*100))+"%;min-width:0;border-radius:99px;background:"+spec.color+";box-shadow:0 0 5px "+spec.color+"88;";
+  track.appendChild(fill);item.appendChild(track);
   item.title=spec.label+": "+current+" / "+maximum;
-  item.setAttribute("role","img");item.setAttribute("aria-label",p.nome+" · "+spec.label+": "+current+" de "+maximum);
-  wrap.append(item);
+  item.setAttribute("role","img");
+  item.setAttribute("aria-label",p.nome+" · "+spec.label+": "+current+" de "+maximum);
+  wrap.appendChild(item);
  });
  return wrap.childElementCount?wrap:null;
 }
@@ -482,7 +500,7 @@ function makePlayerPicker(d){
 }
 function readPlayers(list){
  var ids=list._selectedPlayerIds?Array.from(list._selectedPlayerIds):Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){return c.value;});
- return ids.map(function(id){var f=player(id),input=list.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!f)throw new Error("A ficha de um jogador selecionado não está mais disponível.");if(!input||input.value.trim()==="")throw new Error("Informe a iniciativa total de cada jogador selecionado.");return {id:f.id,nome:f.name||f.id,tipo:"player",iniciativa:n(input.value),des:desValue(f.attributes),condicoes:Array.isArray(f.condicoes)?f.condicoes:[],seq:++state.seq};});
+ return ids.map(function(id){var f=player(id),input=list.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!f)throw new Error("A ficha de um jogador selecionado não está mais disponível.");if(!input||input.value.trim()==="")throw new Error("Informe a iniciativa total de cada jogador selecionado.");return {id:f.id,nome:f.name||f.id,tipo:"player",iniciativa:n(input.value),des:desValue(f.attributes),condicoes:Array.isArray(f.condicoes)?f.condicoes:[],hpAtual:f.hpAtual,hpMax:f.hpMax,stAtual:f.stAtual,stMax:f.stMax,seq:++state.seq};});
 }
 function npcPicker(list,late,parent){
  var section=document.createElement("section");section.className="battle-pick-section battle-npc-section-picker";
@@ -519,7 +537,7 @@ function npcPicker(list,late,parent){
 }
 function readNpcs(list){
  var ids=list._selectedNpcIds?Array.from(list._selectedNpcIds):Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(function(c){return c.value;});
- return ids.map(function(id){var x=npcs.find(function(z){return z.id===id&&!z.emCombate&&!z.arquivado;});if(!x)return null;var natural=1+Math.floor(Math.random()*20),des=desValue(x.atributos),bonus=mod(des);return {id:x.id,nome:x.nome,tipo:"npc",natural:natural,des:des,bonus:bonus,iniciativa:natural+bonus,seq:++state.seq,emCenaOriginal:!!x.emCena,arquivadoOriginal:!!x.arquivado};}).filter(Boolean);
+ return ids.map(function(id){var x=npcs.find(function(z){return z.id===id&&!z.emCombate&&!z.arquivado;});if(!x)return null;var natural=1+Math.floor(Math.random()*20),des=desValue(x.atributos),bonus=mod(des);return {id:x.id,nome:x.nome,tipo:"npc",natural:natural,des:des,bonus:bonus,iniciativa:natural+bonus,hpAtual:x.hpAtual,hpMax:x.hpMax,stAtual:x.stAtual,stMax:x.stMax,seq:++state.seq,emCenaOriginal:!!x.emCena,arquivadoOriginal:!!x.arquivado};}).filter(Boolean);
 }
 function startSetup(){
  var d=modal("Preparar combate","Monte o grupo da batalha. Selecione os jogadores e informe suas iniciativas; os NPCs selecionados rolam em lote.");d.classList.add("battle-setup-modal");
@@ -1703,3 +1721,5 @@ css.textContent += "\n.battle-name-copy{min-width:0;display:grid;align-content:c
 
 /* Expansão de NPC no combate: recolher pela faixa ou pelo botão interno. */
 css.textContent += "\n.npc-card-collapse-row{display:flex;justify-content:flex-end;align-items:center;margin:0 0 -3px}\n.npc-card-collapse-button{min-height:30px;padding:5px 10px;border:1px solid #a7834b66;border-radius:7px;background:#a7834b14;color:#e8d19e;font-size:11px;font-weight:750;cursor:pointer}\n.npc-card-collapse-button:hover{background:#a7834b2a;border-color:#d0ad70}\n.npc-card-details>summary{cursor:pointer;pointer-events:auto}\n.npc-card-details[open]>.npc-card-details-body{display:grid;gap:11px}\n";
+
+/* Barras da iniciativa usam estilos inline para não depender de regras externas ou ordem de CSS. */
