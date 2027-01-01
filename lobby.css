@@ -80,13 +80,13 @@ footer small{display:block;margin-top:.1rem;font-size:.65em;letter-spacing:.12em
   backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,filter .2s ease;
 }
-.master-portal svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s ease}
+.master-portal img{display:block;width:120%;height:120%;object-fit:contain;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s ease}
 .master-portal:hover,.master-portal:focus-visible{
   transform:translateY(-2px);border-color:#ffe3a1;
   box-shadow:0 8px 22px rgba(1,20,38,.55),0 0 0 3px rgba(217,170,79,.22),0 0 18px rgba(242,190,87,.25);
   filter:brightness(1.08);
 }
-.master-portal:hover svg{transform:rotate(-5deg) scale(1.06)}
+.master-portal:hover img{transform:rotate(-5deg) scale(1.06)}
 .master-portal:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .master-portal:after{
   content:"Mesa do Mestre";position:absolute;top:calc(100% + 9px);right:0;
@@ -101,4 +101,4 @@ footer small{display:block;margin-top:.1rem;font-size:.65em;letter-spacing:.12em
   .master-portal{top:.7rem;right:.7rem;width:3.65rem;height:3.65rem;padding:.35rem;border-radius:14px}
   .master-portal:after{font-size:.75rem}
 }
-@media(prefers-reduced-motion:reduce){.master-portal,.master-portal svg,.master-portal:after{transition:none}}
+@media(prefers-reduced-motion:reduce){.master-portal,.master-portal img,.master-portal:after{transition:none}}
