@@ -956,8 +956,11 @@ function cartao(id, f) {
   const c = el("article", "", "ficha"), topo = el("div", "", "topo"), attr = el("div", "", "attr");
   const ca = el("div", "CA", "selo"); ca.append(el("b", f.ca));
   const nome=el("h2",f.name||id),nameLine=el("div","","ficha-name-line"),logo=document.createElement("img");logo.src="SimboloRpg2.png";logo.alt="";logo.title="Jogador";nameLine.append(logo,nome);const cor=el("input","","cor-personagem");cor.type="color";cor.value=coresPersonagens[id]||"#e0b35a";cor.title="Cor de destaque deste jogador";
-  const aplicarCor=()=>{const value=cor.value;coresPersonagens[id]=value;window.MI_PLAYER_COLORS[id]=value;salvarCores();nome.style.color=value;nome.style.textShadow="0 0 13px "+value+"88";c.style.setProperty("--player-accent",value);c.classList.add("player-coloured");window.dispatchEvent(new CustomEvent("mi:player-color-changed",{detail:{id,color:value}}));mural();};
-  aplicarCor();cor.oninput=aplicarCor;topo.append(nameLine,cor,ca);
+  const pintarCor=(value)=>{nome.style.color=value;nome.style.textShadow="0 0 13px "+value+"88";c.style.setProperty("--player-accent",value);c.classList.add("player-coloured");};
+  pintarCor(cor.value);
+  cor.oninput=()=>pintarCor(cor.value);
+  cor.onchange=()=>{const value=cor.value;coresPersonagens[id]=value;window.MI_PLAYER_COLORS[id]=value;salvarCores();pintarCor(value);window.dispatchEvent(new CustomEvent("mi:player-color-changed",{detail:{id,color:value}}));mural();};
+  c.dataset.fichaId=id;topo.append(nameLine,cor,ca);
   const barra = (rotulo, atual, max, tipo) => {
     const [titulo, b] = recurso(rotulo, atual, max, tipo), linha = el("div", "", "linha"), caixa = el("div");
     titulo.textContent = "";
@@ -993,33 +996,51 @@ function cartao(id, f) {
   };
   $("dados").append(b);
 });
+const fichasSnapshotCache = new Map();
 function iniciarEscutaFichas(){
   parar?.(); parar = null;
   $("fichas").replaceChildren(el("p", "Conectando às fichas..."));
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
-    // Um documento inválido não pode interromper o carregamento das outras fichas.
-    deles = []; ids = todas.docs.filter(d=>!isNpcCloudDocId(d.id)).map(d => d.id);
+    // Metadados de combate também chegam por este listener. Só remontamos cartões
+    // quando o JSON da ficha muda; rolagens e metadados seguem caminhos separados.
+    deles = [];
+    ids = todas.docs.filter(d=>!isNpcCloudDocId(d.id)).map(d => d.id);
     applyNpcCloudSnapshot(todas.docs.filter(d=>isNpcCloudDocId(d.id)));
-    const cartoes = [], jogadores = [];
+    const cartoes = [], jogadores = [], presentes = new Set();
+    let dadosJogadoresMudaram = false, rolagensMudaram = false;
     todas.forEach(d => {
       if(isNpcCloudDocId(d.id))return;
+      presentes.add(d.id);
       try {
         const dados = d.data() || {};
         const raw = dados.json;
+        const jsonSignature = typeof raw === "string" ? raw : JSON.stringify(raw ?? null);
+        const rollData = Array.isArray(dados.rolagens) ? dados.rolagens : [];
+        const rollsSignature = JSON.stringify(rollData);
+        const anterior = fichasSnapshotCache.get(d.id);
         const f = typeof raw === "string" ? JSON.parse(raw || "null") : (raw && typeof raw === "object" ? raw : null);
-        (Array.isArray(dados.rolagens) ? dados.rolagens : []).forEach(r => deles.push({ ...r, quem: f?.name || d.id, personagemId:d.id }));
+        if (!anterior || anterior.jsonSignature !== jsonSignature) dadosJogadoresMudaram = true;
+        if (!anterior || anterior.rollsSignature !== rollsSignature) rolagensMudaram = true;
         if (f && typeof f === "object") {
-          cartoes.push(cartao(d.id, f));
+          let card = anterior && anterior.jsonSignature === jsonSignature ? anterior.card : null;
+          if (!card) card = cartao(d.id, f);
+          cartoes.push(card);
           jogadores.push({id:d.id,name:f.name||d.id,attributes:f.attributes||{},condicoes:Array.isArray(f.condicoes)?f.condicoes:[],hpAtual:f.hpAtual,hpMax:f.hpMax,stAtual:f.stAtual,stMax:f.stMax});
+          rollData.forEach(r => deles.push({ ...r, quem: f.name || d.id, personagemId:d.id }));
+          fichasSnapshotCache.set(d.id,{jsonSignature,rollsSignature,card});
+        } else {
+          fichasSnapshotCache.delete(d.id);
+          if(anterior)dadosJogadoresMudaram = true;
         }
       } catch (erroFicha) {
         console.error("Não foi possível montar a ficha "+d.id, erroFicha);
       }
     });
+    fichasSnapshotCache.forEach((value,id)=>{if(!presentes.has(id)){fichasSnapshotCache.delete(id);dadosJogadoresMudaram=true;rolagensMudaram=true;}});
     window.MI_PLAYER_DATA = jogadores;
     $("fichas").replaceChildren(...(cartoes.length ? cartoes : [el("p", ids.length===0 ? "Nenhuma ficha de jogador sincronizada ainda." : "Não foi possível carregar as fichas válidas. Confira os dados salvos.")]));
-    document.dispatchEvent(new Event("mi:fichas-atualizadas"));
-    mural();
+    if (dadosJogadoresMudaram) document.dispatchEvent(new Event("mi:fichas-atualizadas"));
+    if (rolagensMudaram) mural();
   }, erro => {
     console.error("Falha ao sincronizar fichas da Mesa do Mestre:", erro);
     setNpcCloudStatus("error","Falha de conexão com a nuvem · cópia local preservada");
