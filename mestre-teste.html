@@ -846,7 +846,7 @@ window.MI_PLAYER_COLORS=coresPersonagens;
 let npcs=(()=>{try{const v=JSON.parse(localStorage.getItem(NPC_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
 const salvarCores=()=>localStorage.setItem(CORES_KEY,JSON.stringify(coresPersonagens));
 
-const NPC_CLOUD_PREFIX="__mi_npc_item__",NPC_CLOUD_FOLDERS_ID="__mi_npc_folders__";
+const NPC_CLOUD_PREFIX="mi_npc_item_",NPC_CLOUD_FOLDERS_ID="mi_npc_folders_v1";
 let npcCloudReady=false,npcCloudApplying=false,npcCloudTimer=null,npcCloudRemote=new Map(),npcCloudDirty=new Set(),npcCloudDeleted=new Set();
 let npcCloudFoldersRemote=[],npcCloudFoldersDirty=false,npcCloudRemoteSignature="",npcCloudFoldersSignature="__missing__";
 function isNpcCloudDocId(id){return id===NPC_CLOUD_FOLDERS_ID||String(id||"").startsWith(NPC_CLOUD_PREFIX);}
