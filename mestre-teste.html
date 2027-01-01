@@ -682,7 +682,7 @@ main{gap:14px}
       <div class="npc-editor-heading"><div><span class="rotulo">Ficha de personagem</span><h3 id="npc-titulo">Novo NPC</h3></div><div class="npc-editor-heading-actions"><span class="npc-local-chip">Salvo localmente</span><button type="button" id="npc-editor-close" aria-label="Fechar ficha">✕</button></div></div>
       <form id="npc-form" class="npc-form">
         <input id="npc-id" type="hidden">
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-identification-section">
           <h4>Identificação</h4>
           <div class="npc-identity-photo">
             <div class="npc-avatar-preview" id="npc-avatar-preview-box"><span id="npc-avatar-fallback">♟</span><img id="npc-avatar-preview" alt="Prévia do NPC" hidden></div>
@@ -699,7 +699,7 @@ main{gap:14px}
             <label>Relação com os jogadores<select id="npc-relacao"><option value="neutro">Neutro</option><option value="aliado">Aliado</option><option value="inimigo">Inimigo</option></select></label>
           </div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-resources-section">
           <h4>Combate e recursos</h4>
           <div class="npc-fields npc-resource-fields">
             <label>Classe de armadura<input id="npc-ca" type="number" min="0" step="1" value="10"></label>
@@ -710,7 +710,7 @@ main{gap:14px}
           </div>
           <p class="npc-help">Os valores atuais também podem ser ajustados diretamente nos cartões de combate, sem abrir esta ficha.</p>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-attributes-section">
           <h4>Atributos</h4>
           <div class="npc-fields npc-attribute-fields">
             <label class="npc-attribute-field">Força<input id="npc-forca" type="number" value="10"><small id="npc-bonus-forca" class="npc-bonus-live">Bônus: +0</small></label>
@@ -721,11 +721,11 @@ main{gap:14px}
             <label class="npc-attribute-field">Presença<input id="npc-presenca" type="number" value="10"><small id="npc-bonus-presenca" class="npc-bonus-live">Bônus: +0</small></label>
           </div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-skills-section">
           <div class="npc-side-heading"><div><h4>Habilidades e técnicas</h4><p class="npc-help">Cadastre ataques, passivas, reações ou qualquer habilidade especial.</p></div><button type="button" id="npc-skill-add">＋ Adicionar</button></div>
           <div id="npc-skills-list" class="npc-skill-editor-list"></div>
         </div>
-        <div class="npc-form-section">
+        <div class="npc-form-section" id="npc-additional-section">
           <h4>Informações adicionais</h4>
           <div class="npc-fields">
             <label class="wide">História / lore<textarea id="npc-lore" placeholder="História, motivações e informações importantes..."></textarea></label>
