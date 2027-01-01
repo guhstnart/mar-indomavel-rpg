@@ -72,7 +72,7 @@ footer small{display:block;margin-top:.1rem;font-size:.65em;letter-spacing:.12em
 
 /* Atalho permanente para a Mesa do Mestre no canto superior direito do lobby. */
 .master-portal{
-  position:fixed;top:clamp(.75rem,2vw,1.4rem);right:clamp(.75rem,2vw,1.4rem);z-index:45;
+  position:fixed;top:calc(clamp(.75rem,2vw,1.4rem) - 6px);right:clamp(.75rem,2vw,1.4rem);z-index:45;
   display:grid;place-items:center;width:4.35rem;height:4.35rem;padding:.42rem;
   border:1.5px solid #e4bd68;border-radius:17px;
   background:linear-gradient(155deg,rgba(8,58,88,.96),rgba(4,29,54,.97));
@@ -98,7 +98,7 @@ footer small{display:block;margin-top:.1rem;font-size:.65em;letter-spacing:.12em
 }
 .master-portal:hover:after,.master-portal:focus-visible:after{opacity:1;visibility:visible;transform:translateY(0)}
 @media(max-width:600px){
-  .master-portal{top:.7rem;right:.7rem;width:3.65rem;height:3.65rem;padding:.35rem;border-radius:14px}
+  .master-portal{top:.5rem;right:.7rem;width:3.65rem;height:3.65rem;padding:.35rem;border-radius:14px}
   .master-portal:after{font-size:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.master-portal,.master-portal img,.master-portal:after{transition:none}}
