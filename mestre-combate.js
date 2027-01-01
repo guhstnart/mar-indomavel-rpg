@@ -678,7 +678,7 @@ renderNpcsCombate=function(){
 var originalResourceUpdater=alterarRecursoNpc;alterarRecursoNpc=function(id,key,value){originalResourceUpdater(id,key,value);render();};
 var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().filter(function(x){return !x.emCombate;});};
 document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];var changed=false;participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){var next={nome:f.name||f.id,condicoes:Array.isArray(f.condicoes)?f.condicoes:[],hpAtual:f.hpAtual,hpMax:f.hpMax,stAtual:f.stAtual,stMax:f.stMax};if(p.nome!==next.nome||JSON.stringify(p.condicoes||[])!==JSON.stringify(next.condicoes)||p.hpAtual!==next.hpAtual||p.hpMax!==next.hpMax||p.stAtual!==next.stAtual||p.stMax!==next.stMax){Object.assign(p,next);changed=true;}}});if(changed){save();render();}});
-window.addEventListener("mi:player-color-changed",function(event){var id=event&&event.detail&&event.detail.id;if(id){var row=document.querySelector(".battle-row[data-player-id=\""+CSS.escape(String(id))+"\"]");if(row)row.classList.add("player-color-updated");}});
+window.addEventListener("mi:player-color-changed",function(){render();});
 window.gerenciarCondicoesMestre=function(id){var f=player(id),p=participants().find(function(x){return x.tipo==="player"&&x.id===id;})||{id:id,nome:f&&f.name||id,tipo:"player",condicoes:f&&f.condicoes||[]};managePlayerConditions(p);};
 /* Correção do layout dos cartões de iniciativa: 5 elementos no DOM. */
 css.textContent+=String.raw`
