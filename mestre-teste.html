@@ -633,11 +633,11 @@ main{gap:14px}
 @media(max-width:390px){.npc-manager-bulkbar{padding:8px}.npc-bulk-actions{gap:5px}.npc-bulk-button{padding:6px 7px;font-size:10px}}
 
 </style>
-<link rel="stylesheet" href="mestre-teste.css?v=2">
+<link rel="stylesheet" href="mestre-teste.css?v=3">
 </head><body data-visual-preview="true">
 <form id="login"><h1>Mesa do Mestre</h1><input id="senha" type="password" placeholder="Senha do mestre" aria-label="Senha do mestre" required><button class="forte">Entrar</button><div id="erro" role="alert"></div></form>
 <div id="app" hidden>
-<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs" type="button">NPCs</button><button id="btn-lock" type="button" title="Bloquear a Mesa e exigir nova senha">Bloquear</button><button id="sair" type="button">Sair</button></header>
+<header><a href="https://guhstnart.github.io/mar-indomavel-rpg/index.html" title="Ir para o lobby"><img src="logo.png" alt="Lobby do Mar Indomável" onerror="this.replaceWith('⚓ Lobby')"></a><h1>Mar Indomável · Mesa do Mestre</h1><button id="abrir-npcs" type="button">NPCs</button><button id="btn-start-combat" type="button" class="header-combat-start" title="Preparar e iniciar um combate">⚔ Iniciar combate</button><button id="btn-lock" type="button" title="Bloquear a Mesa e exigir nova senha">Bloquear</button><button id="sair" type="button">Sair</button></header>
 <main><div class="workspace"><img class="banner" src="mesa.jpg" alt="Arte da mesa" onerror="this.remove()"><section class="painel"><div class="section-heading"><div><h2>Jogadores</h2><p class="section-subtitle">Fichas conectadas à mesa.</p></div></div><div id="fichas">Carregando…</div></section><section class="painel npc-stage"><div class="section-heading"><div><h2>NPCs em cena</h2><p class="section-subtitle">Organize aliados, inimigos e personagens neutros durante o combate.</p></div><button class="forte" id="novo-npc-combate" type="button">＋ Criar NPC</button></div><div class="npc-toolbar">
   <label class="npc-filter-search">Pesquisar por nome<input id="npc-search" type="search" placeholder="Digite o nome do NPC..." autocomplete="off"></label>
   <label>Relação<select id="npc-filter-relation"><option value="todos">Todas</option><option value="aliado">Aliados</option><option value="inimigo">Inimigos</option><option value="neutro">Neutros</option></select></label>
@@ -660,7 +660,7 @@ main{gap:14px}
 <section class="painel"><h2>Mural de rolagens</h2><ul id="mural"></ul></section></aside></main></div>
 <dialog id="detalhe"></dialog><dialog id="npcs-dialog" class="npc-manager">
   <div class="npc-manager-head">
-    <div><span class="rotulo">Compêndio da mesa</span><h2>Gerenciar NPCs</h2><p>Os NPCs ficam salvos apenas neste computador.</p></div>
+    <div><span class="rotulo">Compêndio da mesa</span><h2>Gerenciar NPCs</h2><p>Biblioteca sincronizada entre computadores pela conta do Mestre.</p><span id="npc-cloud-status" class="npc-cloud-status is-syncing" role="status" aria-live="polite">Aguardando conexão com a nuvem…</span></div>
     <button type="button" id="npc-fechar" aria-label="Fechar">✕</button>
   </div>
   <section class="npc-manager-folders" aria-label="Pastas de NPCs">
@@ -805,7 +805,66 @@ let coresPersonagens=(()=>{try{return JSON.parse(localStorage.getItem(CORES_KEY)
 window.MI_PLAYER_COLORS=coresPersonagens;
 let npcs=(()=>{try{const v=JSON.parse(localStorage.getItem(NPC_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
 const salvarCores=()=>localStorage.setItem(CORES_KEY,JSON.stringify(coresPersonagens));
-const salvarNpcs=()=>{try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));return true;}catch(err){alert("Não foi possível salvar os NPCs neste navegador. O armazenamento local pode estar cheio; tente usar imagens menores.");return false;}};
+
+const NPC_CLOUD_PREFIX="__mi_npc_item__",NPC_CLOUD_FOLDERS_ID="__mi_npc_folders__";
+let npcCloudReady=false,npcCloudApplying=false,npcCloudTimer=null,npcCloudRemote=new Map(),npcCloudDirty=new Set(),npcCloudDeleted=new Set();
+let npcCloudFoldersRemote=[],npcCloudFoldersDirty=false,npcCloudRemoteSignature="",npcCloudFoldersSignature="__missing__";
+function isNpcCloudDocId(id){return id===NPC_CLOUD_FOLDERS_ID||String(id||"").startsWith(NPC_CLOUD_PREFIX);}
+function npcCloudDocId(id){return NPC_CLOUD_PREFIX+encodeURIComponent(String(id));}
+function npcCloudSafeNpc(npc){return JSON.parse(JSON.stringify(Object.assign({},npc,{emCombate:false})));}
+function npcCloudNpcSignature(npc){return JSON.stringify(npcCloudSafeNpc(npc));}
+function npcCloudGetFolders(){return window.MI_NPC_LIBRARY_API?.getFolders?.()||[];}
+function setNpcCloudStatus(state,message){const node=$("npc-cloud-status");if(node){node.className="npc-cloud-status is-"+state;node.textContent=message;}}
+function persistNpcCloudLocally(){npcCloudApplying=true;try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));}catch(error){console.warn("Falha ao gravar cópia local da biblioteca recebida da nuvem.",error);}finally{npcCloudApplying=false;}}
+function scanNpcCloudDirty(){
+ const local=new Map(npcs.map(npc=>[String(npc.id),npc]));
+ local.forEach((npc,id)=>{const remote=npcCloudRemote.get(id);if(!remote||npcCloudNpcSignature(npc)!==npcCloudNpcSignature(remote)){npcCloudDirty.add(id);npcCloudDeleted.delete(id);}});
+ npcCloudRemote.forEach((npc,id)=>{if(!local.has(id)){npcCloudDeleted.add(id);npcCloudDirty.delete(id);}});
+}
+function queueNpcCloudSave(kind){
+ if(!npcCloudReady||npcCloudApplying)return;
+ if(kind==="folders")npcCloudFoldersDirty=JSON.stringify(npcCloudGetFolders())!==npcCloudFoldersSignature;else scanNpcCloudDirty();
+ if(npcCloudTimer)clearTimeout(npcCloudTimer);
+ if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Alterações pendentes · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,650);}
+ else setNpcCloudStatus("synced","Sincronizado entre computadores");
+}
+window.miQueueNpcCloudSave=queueNpcCloudSave;
+async function flushNpcCloud(){
+ if(!npcCloudReady||npcCloudApplying)return;npcCloudTimer=null;
+ if(!auth.currentUser||auth.currentUser.email!=="mestre@marindomavel.com"){setNpcCloudStatus("error","Sem sessão do Mestre · cópia local preservada");return;}
+ scanNpcCloudDirty();
+ const operations=[],sentNpc=new Map(),sentDeleted=new Set();
+ npcCloudDirty.forEach(id=>{const npc=npcs.find(item=>String(item.id)===id);if(npc){const payload=npcCloudSafeNpc(npc);sentNpc.set(id,payload);operations.push({type:"set",id,data:{miTipo:"npc",npc:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}});}});
+ npcCloudDeleted.forEach(id=>{if(!npcs.some(item=>String(item.id)===id)){sentDeleted.add(id);operations.push({type:"delete",id});}});
+ let sentFolders=null;
+ if(npcCloudFoldersDirty){sentFolders=npcCloudGetFolders().map(f=>({id:String(f.id),nome:String(f.nome),cor:String(f.cor||"#a7834b")}));operations.push({type:"folders",data:{miTipo:"npc-folders",pastas:sentFolders,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}});}
+ if(!operations.length){setNpcCloudStatus("synced","Sincronizado entre computadores");return;}
+ try{
+  const collection=firebase.firestore().collection("fichas");
+  for(let offset=0;offset<operations.length;offset+=400){const batch=firebase.firestore().batch();operations.slice(offset,offset+400).forEach(op=>{if(op.type==="set")batch.set(collection.doc(npcCloudDocId(op.id)),op.data);else if(op.type==="delete")batch.delete(collection.doc(npcCloudDocId(op.id)));else batch.set(collection.doc(NPC_CLOUD_FOLDERS_ID),op.data);});await batch.commit();}
+  sentNpc.forEach((npc,id)=>{npcCloudRemote.set(id,npc);if(npcs.some(item=>String(item.id)===id&&npcCloudNpcSignature(item)===npcCloudNpcSignature(npc)))npcCloudDirty.delete(id);});
+  sentDeleted.forEach(id=>{npcCloudRemote.delete(id);npcCloudDeleted.delete(id);});
+  if(sentFolders){npcCloudFoldersRemote=sentFolders;npcCloudFoldersSignature=JSON.stringify(sentFolders);if(JSON.stringify(npcCloudGetFolders())===npcCloudFoldersSignature)npcCloudFoldersDirty=false;}
+  npcCloudRemoteSignature=JSON.stringify(Array.from(npcCloudRemote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)]));
+  if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Há novas alterações · sincronizando…");npcCloudTimer=setTimeout(flushNpcCloud,500);}
+  else setNpcCloudStatus("synced","Sincronizado entre computadores");
+ }catch(error){console.error("Falha ao sincronizar a biblioteca de NPCs:",error);setNpcCloudStatus("error","Falha na nuvem · NPCs continuam salvos neste computador");window.mostrarAvisoMesa?.("Não foi possível sincronizar a biblioteca de NPCs. As alterações continuam salvas neste computador. Verifique a conexão e as permissões do Firestore.","info");}
+}
+function applyNpcCloudSnapshot(docs){
+ const remote=new Map();let foldersFound=false,remoteFolders=[];
+ docs.forEach(doc=>{const data=doc.data()||{};if(doc.id===NPC_CLOUD_FOLDERS_ID){foldersFound=true;remoteFolders=Array.isArray(data.pastas)?data.pastas.filter(f=>f&&f.id&&f.nome).map(f=>({id:String(f.id),nome:String(f.nome),cor:/^#[0-9a-f]{6}$/i.test(f.cor||"")?f.cor:"#a7834b"})):[];}else if(doc.id.startsWith(NPC_CLOUD_PREFIX)&&data.miTipo==="npc"&&data.npc&&data.npc.id)remote.set(String(data.npc.id),data.npc);});
+ const remoteSig=JSON.stringify(Array.from(remote.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,n])=>[id,npcCloudNpcSignature(n)])),folderSig=foldersFound?JSON.stringify(remoteFolders):"__missing__",first=!npcCloudReady;
+ if(!first&&remoteSig===npcCloudRemoteSignature&&folderSig===npcCloudFoldersSignature)return;
+ const localById=new Map(npcs.map(npc=>[String(npc.id),npc])),merged=[];
+ remote.forEach((cloudNpc,id)=>{const local=localById.get(id);if(npcCloudDirty.has(id)&&local)merged.push(local);else merged.push(normalizarNpc(Object.assign({},cloudNpc,{emCombate:!!(local&&local.emCombate)}),merged.length));});
+ localById.forEach((local,id)=>{if(!remote.has(id)&&(first||npcCloudDirty.has(id)||local.emCombate)&&!npcCloudDeleted.has(id))merged.push(local);});
+ npcs=merged;npcCloudRemote=remote;npcCloudRemoteSignature=remoteSig;npcCloudFoldersRemote=remoteFolders;npcCloudFoldersSignature=folderSig;
+ if(window.MI_NPC_LIBRARY_API?.applyFoldersFromCloud){if(first){const union=remoteFolders.slice();npcCloudGetFolders().forEach(f=>{if(!union.some(x=>x.id===f.id))union.push(f);});window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(union);npcCloudFoldersDirty=JSON.stringify(union)!==JSON.stringify(remoteFolders);}else if(!npcCloudFoldersDirty)window.MI_NPC_LIBRARY_API.applyFoldersFromCloud(foldersFound?remoteFolders:[]);}
+ npcCloudReady=true;persistNpcCloudLocally();scanNpcCloudDirty();renderNpcsCombate();renderNpcsGuardados();listarNpcs();window.MI_COMBAT_API?.refreshNpcCards?.();
+ if(npcCloudDirty.size||npcCloudDeleted.size||npcCloudFoldersDirty){setNpcCloudStatus("syncing","Mesclando biblioteca · sincronizando…");if(npcCloudTimer)clearTimeout(npcCloudTimer);npcCloudTimer=setTimeout(flushNpcCloud,550);}else setNpcCloudStatus("synced","Sincronizado entre computadores");
+}
+
+const salvarNpcs=()=>{try{localStorage.setItem(NPC_KEY,JSON.stringify(npcs));queueNpcCloudSave("npcs");return true;}catch(err){alert("Não foi possível salvar os NPCs neste navegador. O armazenamento local pode estar cheio; tente usar imagens menores.");return false;}};
 window.registrarRolagem = texto => {
   const geral = $("geral").checked, t = Date.now();
   minhas.push({ t, quem: `👑 Mestre (${geral ? "mesa" : "secreta"})`, texto }); mural();
@@ -899,9 +958,11 @@ function iniciarEscutaFichas(){
   $("fichas").replaceChildren(el("p", "Conectando às fichas..."));
   parar = firebase.firestore().collection("fichas").onSnapshot(todas => {
     // Um documento inválido não pode interromper o carregamento das outras fichas.
-    deles = []; ids = todas.docs.map(d => d.id);
+    deles = []; ids = todas.docs.filter(d=>!isNpcCloudDocId(d.id)).map(d => d.id);
+    applyNpcCloudSnapshot(todas.docs.filter(d=>isNpcCloudDocId(d.id)));
     const cartoes = [], jogadores = [];
     todas.forEach(d => {
+      if(isNpcCloudDocId(d.id))return;
       try {
         const dados = d.data() || {};
         const raw = dados.json;
@@ -921,6 +982,7 @@ function iniciarEscutaFichas(){
     mural();
   }, erro => {
     console.error("Falha ao sincronizar fichas da Mesa do Mestre:", erro);
+    setNpcCloudStatus("error","Falha de conexão com a nuvem · cópia local preservada");
     const aviso = el("p", "Não foi possível atualizar as fichas. Verifique a conexão e as permissões do Firestore; as fichas já exibidas foram mantidas.");
     const retry = el("button", "Tentar novamente", "forte");
     retry.type = "button";
@@ -933,9 +995,10 @@ auth.onAuthStateChanged(user => {
   const ok = user?.email === "mestre@marindomavel.com";
   $("app").hidden = !ok; $("login").hidden = ok;
   parar?.(); parar = null;
-  if (!ok) return;
+  if (!ok) { npcCloudReady=false; if(npcCloudTimer)clearTimeout(npcCloudTimer); setNpcCloudStatus("error","Entre como Mestre para sincronizar a biblioteca"); return; }
+  setNpcCloudStatus("syncing","Conectando à biblioteca na nuvem…");
   renderNpcsCombate();renderNpcsGuardados();listarNpcs();
-  iniciarEscutaFichas();
+  if(window.MI_NPC_LIBRARY_API)iniciarEscutaFichas();else document.addEventListener("mi:npc-library-ready",function(){if(auth.currentUser?.email==="mestre@marindomavel.com")iniciarEscutaFichas();},{once:true});
 });
 
 
@@ -1309,6 +1372,6 @@ $("npc-skill-form").onsubmit=e=>{
 };
 </script><script src="condicoes-presets.js"></script>
 <script src="alpha-dados.js"></script>
-<script src="mestre-combate.js?v=2"></script>
-<script src="mestre-npcs.js?v=2"></script>
+<script src="mestre-combate.js?v=3"></script>
+<script src="mestre-npcs.js?v=3"></script>
 <script src="mestre-ajustes.js"></script></body></html>
