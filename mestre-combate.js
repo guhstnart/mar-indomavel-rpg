@@ -677,7 +677,7 @@ renderNpcsCombate=function(){
 };
 var originalResourceUpdater=alterarRecursoNpc;alterarRecursoNpc=function(id,key,value){originalResourceUpdater(id,key,value);render();};
 var originalFilter=filtrarNpcs;filtrarNpcs=function(){return originalFilter().filter(function(x){return !x.emCombate;});};
-document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];}});save();render();});
+document.addEventListener("mi:fichas-atualizadas",function(){fichas=window.MI_PLAYER_DATA||[];participants().filter(function(p){return p.tipo==="player";}).forEach(function(p){var f=player(p.id);if(f){p.nome=f.name||f.id;p.condicoes=Array.isArray(f.condicoes)?f.condicoes:[];p.hpAtual=f.hpAtual;p.hpMax=f.hpMax;p.stAtual=f.stAtual;p.stMax=f.stMax;}});save();render();});
 window.addEventListener("mi:player-color-changed",function(){render();});
 window.gerenciarCondicoesMestre=function(id){var f=player(id),p=participants().find(function(x){return x.tipo==="player"&&x.id===id;})||{id:id,nome:f&&f.name||id,tipo:"player",condicoes:f&&f.condicoes||[]};managePlayerConditions(p);};
 /* Correção do layout dos cartões de iniciativa: 5 elementos no DOM. */
